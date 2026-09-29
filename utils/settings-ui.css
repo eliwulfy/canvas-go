@@ -50,8 +50,13 @@
 .sct-settings .row .text { flex: 1; min-width: 0; }
 .sct-settings .name { font-weight: 600; }
 .sct-settings .desc { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
-.sct-settings .options { margin: 10px 0 0; padding: 8px 12px; border-radius: 8px; background: var(--soft); }
-.sct-settings .options .row + .row { margin-top: 8px; }
+.sct-settings .options { margin: 10px 0 0; padding: 0 12px; border-radius: 8px; background: var(--soft); }
+.sct-settings .options summary {
+    padding: 8px 0; color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; list-style-position: inside;
+}
+.sct-settings .options[open] summary { border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.sct-settings .options[open] { padding-bottom: 10px; }
+.sct-settings .options .row + .row { margin-top: 10px; }
 .sct-settings .options.disabled { opacity: 0.5; pointer-events: none; }
 .sct-settings select {
     padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px;

@@ -91,14 +91,16 @@ export default defineContentScript({
       syncThemeToViewers();
     }
 
-    // Schuifbalken van de Canvas-pagina verbergen, enkel op pagina's met een PDF-preview.
-    const style = document.createElement('style');
-    style.textContent = `
-      html.sct-has-docpreview, html.sct-has-docpreview body, html.sct-has-docpreview #wrapper,
-      html.sct-has-docpreview #main, html.sct-has-docpreview #content { scrollbar-width: none !important; }
-      html.sct-has-docpreview ::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
-    `;
-    document.head.appendChild(style);
+    // Schuifbalken van de Canvas-pagina verbergen (optie), enkel op pagina's met een PDF-preview.
+    if (settings.pdfHideScrollbars) {
+      const style = document.createElement('style');
+      style.textContent = `
+        html.sct-has-docpreview, html.sct-has-docpreview body, html.sct-has-docpreview #wrapper,
+        html.sct-has-docpreview #main, html.sct-has-docpreview #content { scrollbar-width: none !important; }
+        html.sct-has-docpreview ::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+      `;
+      document.head.appendChild(style);
+    }
 
     // #doc_preview wordt door Canvas pas na het laden ingevoegd: even kijken (max 15 s), dan stoppen.
     // Enkel een goedkope getElementById per batch mutaties.
@@ -141,7 +143,7 @@ export default defineContentScript({
       if (e.ctrlKey && (e.key === '0' || e.key === 'Numpad0')) {
         e.preventDefault();
         postToViewers({ type: 'SCT_RESET_ZOOM' });
-      } else if (!e.ctrlKey && !e.altKey && !e.metaKey && e.key.toLowerCase() === 'd') {
+      } else if (settings.pdfToolDark && !e.ctrlKey && !e.altKey && !e.metaKey && e.key.toLowerCase() === 'd') {
         postToViewers({ type: 'SCT_TOGGLE_DARK_SLIDES' });
       }
     });

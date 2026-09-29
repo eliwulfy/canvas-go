@@ -20,6 +20,15 @@ export default defineContentScript({
     const config = {
       enabled: settings.pdfViewer,
       notes: settings.pdfNotes,
+      darkMode: settings.pdfDarkMode,
+      dark: settings.pdfToolDark,
+      spare: settings.pdfSpareImages,
+      search: settings.pdfSearch,
+      progress: settings.pdfProgress,
+      remember: settings.pdfRememberPosition,
+      arrows: settings.pdfArrowKeys,
+      slidesSmaller: settings.pdfSlidesSmaller,
+      hideScrollbars: settings.pdfHideScrollbars,
       pdfLibUrl: browser.runtime.getURL('/vendor/pdf-lib.min.js'),
       strings,
     };

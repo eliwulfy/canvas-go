@@ -5,9 +5,6 @@
 
 
   "feat_pdfViewer": { "message": "Better PDF viewer" },
-  "feat_pdfViewer_desc": { "message": "Smooth zoom (Ctrl+scroll, pinch), remembers your position, arrow keys per slide, search with highlighting, dark slides and a reading progress bar." },
-  "feat_moduleShortcut": { "message": "Modules button on dashboard" },
-  "feat_moduleShortcut_desc": { "message": "Adds a button to every course card on the dashboard that takes you straight to the modules." },
 
   "modules": { "message": "Modules" },
 
@@ -149,5 +146,32 @@
   "sc_escape": { "message": "Stop highlighter / close panel / deselect" },
   "k_shiftClick": { "message": "Shift + click Download" },
   "sc_original": { "message": "Download the original PDF without notes" },
-  "sc_note": { "message": "Shortcuts in the PDF viewer work when you have clicked in the viewer first." }
+  "sc_note": { "message": "Shortcuts in the PDF viewer work when you have clicked in the viewer first." },
+
+  "ui_options": { "message": "Options" },
+  "feat_moduleShortcut": { "message": "Shortcuts to Modules" },
+  "feat_moduleShortcut_desc": { "message": "Quick buttons that take you straight to the modules of a course." },
+  "opt_moduleShortcutDashboard": { "message": "On the dashboard course cards" },
+  "opt_moduleShortcutTray": { "message": "In the Courses menu of the sidebar" },
+  "feat_pdfViewer_desc": { "message": "Smooth zoom (Ctrl+scroll, pinch), dark slides, search, notes and more in the PDF viewer. Choose below which tools you want." },
+  "opt_pdfDarkMode": { "message": "Dark slides when opening" },
+  "opt_pdfDarkMode_system": { "message": "Follow system" },
+  "opt_pdfDarkMode_on": { "message": "Always" },
+  "opt_pdfDarkMode_off": { "message": "Never" },
+  "opt_pdfToolDark": { "message": "Dark slides button (D)" },
+  "opt_pdfToolDark_desc": { "message": "Switch the slides between light and dark." },
+  "opt_pdfSpareImages": { "message": "Keep photos in colour" },
+  "opt_pdfSpareImages_desc": { "message": "Button to show photos in their original colours in dark mode." },
+  "opt_pdfSearch": { "message": "Search (Ctrl+F)" },
+  "opt_pdfSearch_desc": { "message": "Search in all slides with highlighted matches." },
+  "opt_pdfProgress": { "message": "Progress bar" },
+  "opt_pdfProgress_desc": { "message": "Thin line under the toolbar that shows how far you are in the document." },
+  "opt_pdfRememberPosition": { "message": "Remember position" },
+  "opt_pdfRememberPosition_desc": { "message": "Reopen every PDF where you left off, at the same zoom." },
+  "opt_pdfArrowKeys": { "message": "Arrow keys per slide" },
+  "opt_pdfArrowKeys_desc": { "message": "Arrow keys and Page Up/Down jump exactly one slide." },
+  "opt_pdfSlidesSmaller": { "message": "Open slides one step smaller" },
+  "opt_pdfSlidesSmaller_desc": { "message": "Landscape documents (presentations) open slightly zoomed out so a whole slide fits." },
+  "opt_pdfHideScrollbars": { "message": "Hide scrollbars" },
+  "opt_pdfHideScrollbars_desc": { "message": "Hides the scrollbars in and around the PDF viewer for a cleaner look." }
 }

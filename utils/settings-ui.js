@@ -71,19 +71,25 @@ export async function renderSettings(container, { dark = false, onClose, showRel
     const box = el('div', { class: 'feature' }, row);
     let optionsBox = null;
     if (f.options) {
-      optionsBox = el('div', { class: 'options' + (settings[f.key] ? '' : ' disabled') });
+      // Uitklapbaar: bij features met veel opties blijft het overzicht compact.
+      optionsBox = el('details', { class: 'options' + (settings[f.key] ? '' : ' disabled') },
+        el('summary', { text: t('ui_options') + ' (' + f.options.length + ')' }));
       for (const o of f.options) {
         const label = t('opt_' + o.key);
+        const desc = browser.i18n.getMessage('opt_' + o.key + '_desc');
         let control;
         if (o.type === 'toggle') control = toggle(settings[o.key], label, (v) => changed(o.key, v));
         else {
           control = el('select', { 'aria-label': label });
-          o.values.forEach((v) => control.appendChild(el('option', { value: String(v), text: String(v) })));
+          o.values.forEach((v) => control.appendChild(el('option', { value: String(v), text: browser.i18n.getMessage('opt_' + o.key + '_' + v) || String(v) })));
           control.value = String(settings[o.key]);
-          control.addEventListener('change', () => changed(o.key, Number(control.value)));
+          control.addEventListener('change', () => {
+            const v = o.values.find((x) => String(x) === control.value);
+            changed(o.key, v);
+          });
         }
         optionsBox.appendChild(el('div', { class: 'row' },
-          el('div', { class: 'text' }, el('div', { text: label }), o.type === 'toggle' ? el('p', { class: 'desc', text: t('opt_' + o.key + '_desc') }) : null),
+          el('div', { class: 'text' }, el('div', { text: label }), desc ? el('p', { class: 'desc', text: desc }) : null),
           control));
       }
       box.appendChild(optionsBox);

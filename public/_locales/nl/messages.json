@@ -5,9 +5,6 @@
 
 
   "feat_pdfViewer": { "message": "Betere PDF-viewer" },
-  "feat_pdfViewer_desc": { "message": "Vloeiend zoomen (Ctrl+scroll, pinch), onthoudt waar je was, pijltjestoetsen per dia, zoeken met markering, donkere dia's en een voortgangslijn." },
-  "feat_moduleShortcut": { "message": "Modules-knop op het dashboard" },
-  "feat_moduleShortcut_desc": { "message": "Voegt op elke cursuskaart van het dashboard een knop toe die je meteen naar de modules brengt." },
 
   "modules": { "message": "Modules" },
 
@@ -149,5 +146,32 @@
   "sc_escape": { "message": "Markeerstift stoppen / paneel sluiten / deselecteren" },
   "k_shiftClick": { "message": "Shift + klik op Download" },
   "sc_original": { "message": "De originele PDF zonder notities downloaden" },
-  "sc_note": { "message": "Sneltoetsen in de PDF-viewer werken nadat je eerst in de viewer hebt geklikt." }
+  "sc_note": { "message": "Sneltoetsen in de PDF-viewer werken nadat je eerst in de viewer hebt geklikt." },
+
+  "ui_options": { "message": "Opties" },
+  "feat_moduleShortcut": { "message": "Snelknoppen naar Modules" },
+  "feat_moduleShortcut_desc": { "message": "Knoppen die je meteen naar de modules van een cursus brengen." },
+  "opt_moduleShortcutDashboard": { "message": "Op de cursuskaarten van het dashboard" },
+  "opt_moduleShortcutTray": { "message": "In het Cursussen-menu van de zijbalk" },
+  "feat_pdfViewer_desc": { "message": "Vloeiend zoomen (Ctrl+scroll, pinch), donkere dia\u0027s, zoeken, notities en meer in de PDF-viewer. Kies hieronder welke hulpmiddelen je wilt." },
+  "opt_pdfDarkMode": { "message": "Donkere dia\u0027s bij het openen" },
+  "opt_pdfDarkMode_system": { "message": "Volgens systeem" },
+  "opt_pdfDarkMode_on": { "message": "Altijd" },
+  "opt_pdfDarkMode_off": { "message": "Nooit" },
+  "opt_pdfToolDark": { "message": "Knop donkere dia\u0027s (D)" },
+  "opt_pdfToolDark_desc": { "message": "Wissel de dia\u0027s tussen licht en donker." },
+  "opt_pdfSpareImages": { "message": "Foto\u0027s in kleur houden" },
+  "opt_pdfSpareImages_desc": { "message": "Knop om foto\u0027s in donkere modus in hun originele kleuren te tonen." },
+  "opt_pdfSearch": { "message": "Zoeken (Ctrl+F)" },
+  "opt_pdfSearch_desc": { "message": "Zoek in alle dia\u0027s, met gemarkeerde resultaten." },
+  "opt_pdfProgress": { "message": "Voortgangslijn" },
+  "opt_pdfProgress_desc": { "message": "Dunne lijn onder de werkbalk die toont hoe ver je in het document zit." },
+  "opt_pdfRememberPosition": { "message": "Positie onthouden" },
+  "opt_pdfRememberPosition_desc": { "message": "Open elke PDF opnieuw waar je gebleven was, met dezelfde zoom." },
+  "opt_pdfArrowKeys": { "message": "Pijltjestoetsen per dia" },
+  "opt_pdfArrowKeys_desc": { "message": "Pijltjes en Page Up/Down springen precies één dia." },
+  "opt_pdfSlidesSmaller": { "message": "Dia\u0027s 1 stap kleiner openen" },
+  "opt_pdfSlidesSmaller_desc": { "message": "Liggende documenten (presentaties) openen iets uitgezoomd zodat een hele dia in beeld past." },
+  "opt_pdfHideScrollbars": { "message": "Schuifbalken verbergen" },
+  "opt_pdfHideScrollbars_desc": { "message": "Verbergt de schuifbalken in en rond de PDF-viewer voor een rustiger beeld." }
 }

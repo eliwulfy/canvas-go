@@ -1,18 +1,47 @@
 // Alle instellingen op één plek. Nieuwe feature = hier een sleutel + standaardwaarde toevoegen,
 // en in FEATURES opnemen zodat hij in het instellingenmenu verschijnt.
 export const DEFAULT_SETTINGS = {
-  pdfViewer: true,      // betere PDF-viewer (zoom, donkere dia's, zoeken, voortgang)
-  pdfNotes: true,       // tekstvakken + markeerstift in de PDF-viewer
-  moduleShortcut: true, // Modules-knop op de dashboardkaarten
-  bulkDownload: true,   // bestanden selecteren/downloaden (ook als ZIP) op de modulepagina
-  gradeChart: true,     // grafiek + statistieken boven de cijferpagina
-  gradeScale: 10,       // cijfers tonen op 10, 20 of 100
+  // Betere PDF-viewer + per hulpmiddel aan/uit
+  pdfViewer: true,
+  pdfDarkMode: 'system',    // donkere dia's bij openen: 'system' (volgt OS, onthoudt D), 'on', 'off'
+  pdfToolDark: true,        // knop + D voor donkere dia's
+  pdfSpareImages: true,     // knop "afbeeldingen in originele kleuren" (in donkere modus)
+  pdfSearch: true,          // zoekknop + Ctrl+F
+  pdfNotes: true,           // tekstvakken + markeerstift + notitiepaneel
+  pdfProgress: true,        // dunne voortgangslijn
+  pdfRememberPosition: true, // leespositie en zoom per PDF onthouden
+  pdfArrowKeys: true,       // pijltjes/PageUp/PageDown = per dia
+  pdfSlidesSmaller: true,   // liggende dia's 1 zoomstap kleiner openen
+  pdfHideScrollbars: true,  // schuifbalken in/rond de viewer verbergen
+
+  moduleShortcut: true,     // snelknoppen naar Modules
+  moduleShortcutDashboard: true, // ... op de dashboardkaarten
+  moduleShortcutTray: true,      // ... in het Courses-menu van de zijbalk
+
+  bulkDownload: true,       // bestanden selecteren/downloaden (ook als ZIP) op de modulepagina
+  gradeChart: true,         // grafiek + statistieken boven de cijferpagina
+  gradeScale: 10,           // cijfers tonen op 10, 20 of 100
 };
 
-// Wat het instellingenmenu toont. Teksten: feat_<key>, feat_<key>_desc (en opt_<key> voor opties).
+// Wat het instellingenmenu toont. Teksten: feat_<key>, feat_<key>_desc, opt_<key>, optioneel
+// opt_<key>_desc, en bij een select opt_<key>_<waarde> als label (anders de waarde zelf).
 export const FEATURES = [
-  { key: 'pdfViewer', options: [{ key: 'pdfNotes', type: 'toggle' }] },
-  { key: 'moduleShortcut' },
+  { key: 'pdfViewer', options: [
+    { key: 'pdfDarkMode', type: 'select', values: ['system', 'on', 'off'] },
+    { key: 'pdfToolDark', type: 'toggle' },
+    { key: 'pdfSpareImages', type: 'toggle' },
+    { key: 'pdfSearch', type: 'toggle' },
+    { key: 'pdfNotes', type: 'toggle' },
+    { key: 'pdfProgress', type: 'toggle' },
+    { key: 'pdfRememberPosition', type: 'toggle' },
+    { key: 'pdfArrowKeys', type: 'toggle' },
+    { key: 'pdfSlidesSmaller', type: 'toggle' },
+    { key: 'pdfHideScrollbars', type: 'toggle' },
+  ] },
+  { key: 'moduleShortcut', options: [
+    { key: 'moduleShortcutDashboard', type: 'toggle' },
+    { key: 'moduleShortcutTray', type: 'toggle' },
+  ] },
   { key: 'bulkDownload' },
   { key: 'gradeChart', options: [{ key: 'gradeScale', type: 'select', values: [10, 20, 100] }] },
 ];

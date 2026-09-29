@@ -43,8 +43,19 @@ function migrateOldStorage() {
 function startViewer(cfg) {
     migrateOldStorage();
 
-    const notesOn = cfg.notes !== false;
-    const t = (key, vars) => {
+    // Hulpmiddelen die de gebruiker in de instellingen aan/uit kan zetten (standaard alles aan).
+    const on = (v) => v !== false;
+    const notesOn = on(cfg.notes);
+    const darkToolOn = on(cfg.dark);
+    const spareOn = on(cfg.spare) && darkToolOn;   // enkel zinvol met donkere dia's
+    const searchOn = on(cfg.search);
+    const progressOn = on(cfg.progress);
+    const rememberOn = on(cfg.remember);
+    const arrowsOn = on(cfg.arrows);
+    const slidesSmaller = on(cfg.slidesSmaller);
+    const darkMode = cfg.darkMode || 'system';     // 'system' | 'on' | 'off'
+    if (on(cfg.hideScrollbars)) document.documentElement.classList.add('sct-hide-scrollbars');
+    const t =(key, vars) => {
         const s = (cfg.strings && cfg.strings[key]) || key;
         return vars ? s.replace(/\{(\w+)\}/g, (m, v) => (v in vars ? vars[v] : m)) : s;
     };
@@ -76,17 +87,22 @@ function startViewer(cfg) {
     let storeCache = null;
     let retryCount = 0;
 
-    // "manual" = gebruiker heeft zelf al eens D of de knop gebruikt -> stopt met het OS-thema volgen.
+    // Donkere dia's bij het openen:
+    //  'system': volgt het OS-thema; na zelf D/de knop gebruiken ("manual") wordt die keuze onthouden.
+    //  'on' / 'off': altijd zo starten; D wisselt dan enkel voor deze keer (niet onthouden).
+    const followSystem = darkMode === 'system';
     let darkManual = false;
-    try { darkManual = localStorage.getItem('sct_dark_manual') === '1'; } catch (e) {}
-    let darkSlidesActive = false;
-    try {
-        darkSlidesActive = darkManual
-            ? localStorage.getItem('sct_dark_slides') === 'true'
-            : window.matchMedia('(prefers-color-scheme: dark)').matches;
-    } catch (e) {}
+    let darkSlidesActive = darkMode === 'on';
+    if (followSystem) {
+        try { darkManual = localStorage.getItem('sct_dark_manual') === '1'; } catch (e) {}
+        try {
+            darkSlidesActive = darkManual && darkToolOn
+                ? localStorage.getItem('sct_dark_slides') === 'true'
+                : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        } catch (e) {}
+    }
     let spareImages = false;
-    try { spareImages = localStorage.getItem('sct_spare_images') === 'true'; } catch (e) {}
+    try { spareImages = spareOn && localStorage.getItem('sct_spare_images') === 'true'; } catch (e) {}
     let searchOpen = false;
     let currentSearchIndex = -1;
     let searchMatches = [];
@@ -101,11 +117,11 @@ function startViewer(cfg) {
 
     function setDarkSlides(enable, manual) {
         darkSlidesActive = enable;
-        if (manual) {
+        if (manual && followSystem) {
             darkManual = true;
             try { localStorage.setItem('sct_dark_manual', '1'); } catch (e) {}
+            try { localStorage.setItem('sct_dark_slides', enable ? 'true' : 'false'); } catch (e) {}
         }
-        try { localStorage.setItem('sct_dark_slides', enable ? 'true' : 'false'); } catch (e) {}
         document.documentElement.classList.toggle('sct-dark-slides-mode', enable);
         const btn = document.getElementById('sct-dark-slides-btn');
         if (btn) {
@@ -133,7 +149,7 @@ function startViewer(cfg) {
     // Volg het systeemthema live, zolang de gebruiker het niet zelf heeft overschreven.
     try {
         window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-            if (!darkManual) setDarkSlides(e.matches, false);
+            if (followSystem && !darkManual) setDarkSlides(e.matches, false);
         });
     } catch (e) {}
 
@@ -143,7 +159,7 @@ function startViewer(cfg) {
         const type = e.data.type;
         if (type === 'SCT_THEME_UPDATE') applyTheme(e.data.isDark, e.data.accent);
         else if (type === 'SCT_RESET_ZOOM') resetZoom();
-        else if (type === 'SCT_TOGGLE_DARK_SLIDES') setDarkSlides(!darkSlidesActive, true);
+        else if (type === 'SCT_TOGGLE_DARK_SLIDES' && darkToolOn) setDarkSlides(!darkSlidesActive, true);
         else if (type === 'SCT_DOC_INFO' && typeof e.data.filename === 'string') docFileName = e.data.filename.slice(0, 200);
         else if (type === 'SCT_DOWNLOAD_WITH_NOTES' && notesOn) downloadWithNotes();
     });
@@ -180,7 +196,7 @@ function startViewer(cfg) {
         posRestored = true;
         const key = getDocKey();
         let saved = null;
-        if (key) { try { saved = JSON.parse(localStorage.getItem(key)); } catch (e) {} }
+        if (key && rememberOn) { try { saved = JSON.parse(localStorage.getItem(key)); } catch (e) {} }
         // Zelf gekozen zoom onthouden; anders de startzoom (bij dia's: 1 stap uitgezoomd).
         if (saved && saved.userZoomed && typeof saved.scale === 'number') {
             userZoomed = true;
@@ -204,7 +220,7 @@ function startViewer(cfg) {
     function savePosition() {
         const key = getDocKey();
         const sc = getScroller();
-        if (!key || !sc || !posRestored) return;
+        if (!rememberOn || !key || !sc || !posRestored) return;
         try {
             localStorage.setItem(key, JSON.stringify({ scale: getScale(), top: sc.scrollTop, left: sc.scrollLeft, userZoomed }));
         } catch (e) {}
@@ -280,7 +296,7 @@ function startViewer(cfg) {
         desiredScale = s;
         // Dia's (liggend formaat, bv. een pptx) starten 1 zoomstap kleiner; staande documenten niet.
         const landscape = pg.offsetWidth > pg.offsetHeight * 1.1;
-        startScale = landscape ? clampScale(baseScale / BUTTON_FACTOR) : baseScale;
+        startScale = landscape && slidesSmaller ? clampScale(baseScale / BUTTON_FACTOR) : baseScale;
         return true;
     }
 
@@ -1889,11 +1905,11 @@ function startViewer(cfg) {
         g.style.cssText = 'display:inline-flex!important;align-items:center!important;';
 
         g.appendChild(toolbarButton('sct-reset-zoom-btn', t('pdf_resetZoom'), 'reset', resetZoom));
-        g.appendChild(toolbarButton('sct-dark-slides-btn', darkSlidesActive ? t('pdf_darkOff') : t('pdf_darkOn'), 'dark',
+        if (darkToolOn) g.appendChild(toolbarButton('sct-dark-slides-btn', darkSlidesActive ? t('pdf_darkOff') : t('pdf_darkOn'), 'dark',
             () => setDarkSlides(!darkSlidesActive, true), darkSlidesActive));
-        g.appendChild(toolbarButton('sct-spare-images-btn', spareImages ? t('pdf_spareOn') : t('pdf_spareOff'), 'image',
+        if (spareOn) g.appendChild(toolbarButton('sct-spare-images-btn', spareImages ? t('pdf_spareOn') : t('pdf_spareOff'), 'image',
             () => setSpareImages(!spareImages), spareImages));
-        g.appendChild(toolbarButton('sct-search-btn', t('pdf_search'), 'search', () => toggleSearch()));
+        if (searchOn) g.appendChild(toolbarButton('sct-search-btn', t('pdf_search'), 'search', () => toggleSearch()));
         if (notesOn) {
             const tb = toolbarButton('sct-add-note-btn', t('pdf_addNote'), 'text', () => addNote());
             // mousedown tegenhouden: anders verliest een nieuw tekstvak meteen de focus
@@ -1959,8 +1975,9 @@ function startViewer(cfg) {
         initBase();
         restorePosition();
         keepButtonsEnabled(); makeNavBarSticky();
-        injectCustomButtons(); injectProgress(); injectSearchPanel();
-        updateProgress();
+        injectCustomButtons();
+        if (progressOn) { injectProgress(); updateProgress(); }
+        if (searchOn) injectSearchPanel();
         scheduleSpareChecks();
         if (notesOn) { injectNoteMenu(); injectNotesPanel(); renderNotes(); }
     }
@@ -2018,8 +2035,8 @@ function startViewer(cfg) {
         if (e.ctrlKey && (e.key === '0' || e.key === 'Numpad0')) { e.preventDefault(); resetZoom(); }
         else if (e.ctrlKey && (e.key === '+' || e.key === '=' || e.key === 'Add')) { e.preventDefault(); zoomBy(BUTTON_FACTOR, null); }
         else if (e.ctrlKey && (e.key === '-' || e.key === '_' || e.key === 'Subtract')) { e.preventDefault(); zoomBy(1 / BUTTON_FACTOR, null); }
-        else if (e.ctrlKey && key === 'f') { e.preventDefault(); toggleSearch(true); }
-        else if (plain && key === 'd') { e.preventDefault(); setDarkSlides(!darkSlidesActive, true); }
+        else if (searchOn && e.ctrlKey && key === 'f') { e.preventDefault(); toggleSearch(true); }
+        else if (darkToolOn && plain && key === 'd') { e.preventDefault(); setDarkSlides(!darkSlidesActive, true); }
         else if (notesOn && plain && key === 't') { e.preventDefault(); addNote(); }
         else if (notesOn && plain && key === 'm') { e.preventDefault(); setMarkerMode(!markerMode); }
         else if (notesOn && plain && key === 'h') { e.preventDefault(); setNotesHidden(!notesHidden); }
@@ -2029,8 +2046,8 @@ function startViewer(cfg) {
         else if (e.key === 'Escape' && selectedNoteId) { e.preventDefault(); deselectNote(); }
         else if (e.key === 'Delete' && selectedNoteId) { e.preventDefault(); removeNote(selectedNoteId); }
         else if ((e.ctrlKey || e.metaKey) && key === 'z' && lastRemoved) { e.preventDefault(); undoRemove(); }
-        else if (plain && (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown')) { e.preventDefault(); gotoPageDelta(1); }
-        else if (plain && (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp')) { e.preventDefault(); gotoPageDelta(-1); }
+        else if (arrowsOn && plain && (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown')) { e.preventDefault(); gotoPageDelta(1); }
+        else if (arrowsOn && plain && (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp')) { e.preventDefault(); gotoPageDelta(-1); }
     });
 
     // Debug-haakje: window.__sctPdf.status() in de console van de viewer-iframe

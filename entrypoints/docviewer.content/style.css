@@ -4,11 +4,13 @@ html, body {
     background-color: var(--sct-bg, #f2f2f2) !important;
 }
 
-html, body, .Pages, .Viewer, [class*="viewer"] {
+/* Schuifbalken verbergen: enkel als de optie aan staat (class op <html>) */
+html.sct-hide-scrollbars, .sct-hide-scrollbars body, .sct-hide-scrollbars .Pages,
+.sct-hide-scrollbars .Viewer, .sct-hide-scrollbars [class*="viewer"] {
     scrollbar-width: none !important;
     -ms-overflow-style: none !important;
 }
-::-webkit-scrollbar {
+.sct-hide-scrollbars ::-webkit-scrollbar {
     display: none !important;
     width: 0 !important;
     height: 0 !important;
