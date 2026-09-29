@@ -121,8 +121,6 @@
   "ui_close": { "message": "Sluiten" },
   "ui_tabFeatures": { "message": "Functies" },
   "ui_tabShortcuts": { "message": "Sneltoetsen" },
-  "ui_reloadHint": { "message": "Wijzigingen werken na het herladen van de pagina." },
-  "ui_reload": { "message": "Pagina herladen" },
   "opt_pdfNotes": { "message": "Notities op dia\u0027s" },
   "opt_pdfNotes_desc": { "message": "Tekstvakken en markeerstift op PDF-dia\u0027s. Bewaard per document in deze browser en mee in de download van de PDF." },
   "opt_gradeScale": { "message": "Cijfers tonen op" },
@@ -178,5 +176,11 @@
   "feat_codeCopy": { "message": "Kopieerknop bij code" },
   "feat_codeCopy_desc": { "message": "Voegt een kleine kopieerknop toe aan elk codeblok, zodat je de code niet zelf hoeft te selecteren." },
   "cc_copy": { "message": "Code kopiëren" },
-  "cc_copied": { "message": "Gekopieerd!" }
+  "cc_copied": { "message": "Gekopieerd!" },
+
+  "ui_language": { "message": "Taal" },
+  "ui_reload": { "message": "Herladen" },
+  "ui_reloadHint": { "message": "Wijzigingen werken na het herladen van de pagina." },
+  "feat_hideReadSpeaker": { "message": "Voorleesknop verbergen" },
+  "feat_hideReadSpeaker_desc": { "message": "Verbergt de zwevende ReadSpeaker-knop (bij scholen die die gebruiken). Staat dit uit, dan komt de knop lager zodat hij de zijbalk niet meer bedekt." }
 }

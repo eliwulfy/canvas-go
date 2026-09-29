@@ -1,3 +1,4 @@
+import { t } from '@/utils/i18n';
 import { zip } from 'fflate';
 import css from './style.css?raw';
 import { CANVAS_MATCHES } from '@/utils/matches';
@@ -20,7 +21,6 @@ export default defineContentScript({
   },
 });
 
-const t = (key, subs) => browser.i18n.getMessage(key, subs);
 
 const ICON = {
   download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
@@ -46,12 +46,12 @@ function startBulkDownload(list, courseId) {
   bar.id = 'sct-bd-toolbar';
   bar.innerHTML =
     '<span class="sct-bd-count"></span>' +
-    '<button type="button" class="sct-bd-btn sct-bd-plain" data-act="all"></button>' +
-    '<button type="button" class="sct-bd-btn sct-bd-plain" data-act="none"></button>' +
+    '<button type="button" class="btn btn-small" data-act="all"></button>' +
+    '<button type="button" class="btn btn-small" data-act="none"></button>' +
     '<span class="sct-bd-right">' +
-      '<button type="button" class="sct-bd-btn" data-act="zip">' + ICON.zip + '<span></span></button>' +
-      '<button type="button" class="sct-bd-btn sct-bd-primary" data-act="dl">' + ICON.download + '<span></span></button>' +
-      '<button type="button" class="sct-bd-btn sct-bd-cancel" data-act="cancel" hidden></button>' +
+      '<button type="button" class="btn btn-small sct-bd-cancel" data-act="cancel" hidden></button>' +
+      '<button type="button" class="btn btn-small" data-act="zip">' + ICON.zip + '<span></span></button>' +
+      '<button type="button" class="btn btn-small btn-primary" data-act="dl">' + ICON.download + '<span></span></button>' +
     '</span>' +
     '<div class="sct-bd-progress"></div>';
   bar.querySelector('[data-act="all"]').textContent = t('bd_selectAll');

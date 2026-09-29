@@ -121,8 +121,6 @@
   "ui_close": { "message": "Close" },
   "ui_tabFeatures": { "message": "Features" },
   "ui_tabShortcuts": { "message": "Shortcuts" },
-  "ui_reloadHint": { "message": "Changes apply after reloading the page." },
-  "ui_reload": { "message": "Reload page" },
   "opt_pdfNotes": { "message": "Notes on slides" },
   "opt_pdfNotes_desc": { "message": "Text boxes and highlighter on PDF slides. Saved per document in this browser and included when downloading the PDF." },
   "opt_gradeScale": { "message": "Show grades out of" },
@@ -178,5 +176,11 @@
   "feat_codeCopy": { "message": "Copy button for code" },
   "feat_codeCopy_desc": { "message": "Adds a small copy button to every code block, so you do not have to select the code yourself." },
   "cc_copy": { "message": "Copy code" },
-  "cc_copied": { "message": "Copied!" }
+  "cc_copied": { "message": "Copied!" },
+
+  "ui_language": { "message": "Language" },
+  "ui_reload": { "message": "Reload" },
+  "ui_reloadHint": { "message": "Changes apply after reloading the page." },
+  "feat_hideReadSpeaker": { "message": "Hide read-aloud button" },
+  "feat_hideReadSpeaker_desc": { "message": "Hides the floating ReadSpeaker button (at schools that use it). When off, the button is moved lower so it no longer covers the sidebar." }
 }

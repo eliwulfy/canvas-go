@@ -1,6 +1,10 @@
+import { setLanguage } from './i18n';
+
 // Alle instellingen op één plek. Nieuwe feature = hier een sleutel + standaardwaarde toevoegen,
 // en in FEATURES opnemen zodat hij in het instellingenmenu verschijnt.
 export const DEFAULT_SETTINGS = {
+  language: 'en',           // taal van de extensie: 'en' of 'nl'
+
   // Betere PDF-viewer + per hulpmiddel aan/uit
   pdfViewer: true,
   pdfDarkMode: 'system',    // donkere dia's bij openen: 'system' (volgt OS, onthoudt D), 'on', 'off'
@@ -22,6 +26,7 @@ export const DEFAULT_SETTINGS = {
   codeCopy: true,           // kopieerknop in codeblokken
   gradeChart: true,        // grafiek + statistieken boven de cijferpagina
   gradeScale: 10,           // cijfers tonen op 10, 20 of 100
+  hideReadSpeaker: true,    // zwevende ReadSpeaker-knop verbergen (anders lager zetten, weg van het menu)
 };
 
 // Wat het instellingenmenu toont. Teksten: feat_<key>, feat_<key>_desc, opt_<key>, optioneel
@@ -46,7 +51,10 @@ export const FEATURES = [
   { key: 'bulkDownload' },
   { key: 'codeCopy' },
   { key: 'gradeChart', options: [{ key: 'gradeScale', type: 'select', values: [10, 20, 100] }] },
+  { key: 'hideReadSpeaker' },
 ];
+
+export const LANGUAGE_CHOICES = [['en', 'English'], ['nl', 'Nederlands']];
 
 // Overzicht in de tab "Sneltoetsen". Toetsen die met k_ beginnen worden vertaald.
 export const SHORTCUTS = [
@@ -72,8 +80,11 @@ export const SHORTCUTS = [
   ] },
 ];
 
+// Leest alle instellingen en zet meteen de taal voor t() (utils/i18n.js).
 export async function getSettings() {
-  return browser.storage.local.get(DEFAULT_SETTINGS);
+  const settings = await browser.storage.local.get(DEFAULT_SETTINGS);
+  setLanguage(settings.language);
+  return settings;
 }
 
 export async function setSetting(key, value) {

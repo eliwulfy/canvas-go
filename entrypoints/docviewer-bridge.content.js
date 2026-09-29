@@ -1,6 +1,6 @@
 import { DOCVIEWER_MATCHES, isDocViewerFrame } from '@/utils/matches';
 import { getSettings } from '@/utils/settings';
-import en from '~/public/_locales/en/messages.json';
+import { stringsWithPrefix } from '@/utils/i18n';
 
 // Het viewer-script (docviewer.content) draait in de "MAIN world" omdat het de interne
 // React-state van de DocViewer moet lezen. Daar zijn geen extensie-API's beschikbaar, dus dit
@@ -13,10 +13,7 @@ export default defineContentScript({
   async main() {
     if (!isDocViewerFrame()) return;
     const settings = await getSettings();
-    const strings = {};
-    for (const key of Object.keys(en)) {
-      if (key.startsWith('pdf_')) strings[key] = browser.i18n.getMessage(key);
-    }
+    const strings = stringsWithPrefix('pdf_');
     const config = {
       enabled: settings.pdfViewer,
       notes: settings.pdfNotes,

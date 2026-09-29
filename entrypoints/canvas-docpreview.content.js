@@ -1,3 +1,4 @@
+import { t } from '@/utils/i18n';
 import { CANVAS_MATCHES } from '@/utils/matches';
 import { getSettings } from '@/utils/settings';
 import { canvasGet } from '@/utils/canvas';
@@ -125,7 +126,7 @@ export default defineContentScript({
       if (e.data.type !== 'SCT_NOTES_STATE') return;
       viewerNotesCount = e.data.count | 0;
       const link = fileDownloadLink();
-      if (link) link.title = viewerNotesCount ? browser.i18n.getMessage('pdf_downloadLinkTitle') : '';
+      if (link) link.title = viewerNotesCount ? t('pdf_downloadLinkTitle') : '';
     });
     document.addEventListener('click', (e) => {
       const a = e.target.closest && e.target.closest('a');

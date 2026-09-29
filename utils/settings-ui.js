@@ -1,9 +1,8 @@
 import css from './settings-ui.css?raw';
-import { FEATURES, SHORTCUTS, getSettings, setSetting } from './settings';
+import { FEATURES, SHORTCUTS, LANGUAGE_CHOICES, getSettings, setSetting } from './settings';
+import { t } from './i18n';
 
 export const settingsCss = css;
-
-const t = (key) => browser.i18n.getMessage(key) || key;
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -23,13 +22,25 @@ function toggle(checked, label, onChange) {
   return el('label', { class: 'switch' }, input, el('span'));
 }
 
+function select(values, current, labelOf, label, onChange) {
+  const s = el('select', { 'aria-label': label });
+  values.forEach((v) => s.appendChild(el('option', { value: String(v), text: labelOf(v) })));
+  s.value = String(current);
+  s.addEventListener('change', () => onChange(values.find((v) => String(v) === s.value)));
+  return s;
+}
+
 // Bouwt het instellingenpaneel (tabs "Functies" + "Sneltoetsen") in `container`.
 // Gebruikt door het zijbalkmenu op Canvas en door de popup van de extensie.
 //   onClose: optioneel, toont dan een sluitknop
 //   showReload: toont na een wijziging een knop om de pagina te herladen
-export async function renderSettings(container, { dark = false, onClose, showReload = true } = {}) {
-  const settings = await getSettings();
+//   font: lettertype (bv. dat van Canvas)
+export async function renderSettings(container, options = {}) {
+  const { dark = false, onClose, showReload = true, font } = options;
+  const settings = await getSettings();   // zet ook de taal voor t()
+  container.textContent = '';
   const root = el('div', { class: 'sct-settings' + (dark ? ' dark' : '') });
+  if (font) root.style.setProperty('--font', font);
 
   const header = el('header', {}, el('h1', { text: t('extName') }));
   if (onClose) {
@@ -38,7 +49,7 @@ export async function renderSettings(container, { dark = false, onClose, showRel
     header.appendChild(close);
   }
 
-  // ─── Tabs ───
+  // ─── Tabs + herlaadknop (rechts, verschijnt na een wijziging) ───
   const tabs = [['features', t('ui_tabFeatures')], ['shortcuts', t('ui_tabShortcuts')]];
   const tablist = el('div', { role: 'tablist' });
   const panels = {};
@@ -52,16 +63,31 @@ export async function renderSettings(container, { dark = false, onClose, showRel
     panels[id] = el('div', { role: 'tabpanel', id: 'sct-panel-' + id, 'aria-labelledby': 'sct-tab-' + id });
     panels[id].hidden = i !== 0;
   });
+  const reload = el('button', { type: 'button', class: 'reload', title: t('ui_reloadHint'), text: '↻ ' + t('ui_reload') });
+  reload.hidden = true;
+  reload.addEventListener('click', () => location.reload());
+  tablist.appendChild(reload);
+  const changed = (key, value) => {
+    setSetting(key, value);
+    if (showReload) reload.hidden = false;
+    else hint.hidden = false;
+  };
+  // In de popup kan de pagina niet herladen worden: dan enkel een tekst.
+  const hint = el('p', { class: 'hint', text: t('ui_reloadHint') });
+  hint.hidden = true;
 
-  // ─── Footer: herladen na een wijziging ───
-  const footer = el('footer', {}, el('span', { text: t('ui_reloadHint') }));
-  footer.hidden = true;
-  if (showReload) {
-    const reload = el('button', { type: 'button', text: t('ui_reload') });
-    reload.addEventListener('click', () => location.reload());
-    footer.appendChild(reload);
-  }
-  const changed = (key, value) => { setSetting(key, value); footer.hidden = false; };
+  // ─── Taal ───
+  const lang = el('div', { class: 'feature lang' }, el('div', { class: 'row' },
+    el('div', { class: 'text' }, el('div', { class: 'name', text: t('ui_language') })),
+    select(LANGUAGE_CHOICES.map((c) => c[0]), settings.language, (v) => LANGUAGE_CHOICES.find((c) => c[0] === v)[1], t('ui_language'), async (v) => {
+      await setSetting('language', v);
+      // Paneel meteen opnieuw tekenen in de nieuwe taal; de pagina zelf pas na herladen.
+      const root2 = await renderSettings(container, options);
+      const btn = root2.querySelector('.reload');
+      if (showReload) btn.hidden = false;
+      else root2.querySelector('.hint').hidden = false;
+    })));
+  panels.features.appendChild(lang);
 
   // ─── Functies ───
   for (const f of FEATURES) {
@@ -76,18 +102,10 @@ export async function renderSettings(container, { dark = false, onClose, showRel
         el('summary', { text: t('ui_options') + ' (' + f.options.length + ')' }));
       for (const o of f.options) {
         const label = t('opt_' + o.key);
-        const desc = browser.i18n.getMessage('opt_' + o.key + '_desc');
-        let control;
-        if (o.type === 'toggle') control = toggle(settings[o.key], label, (v) => changed(o.key, v));
-        else {
-          control = el('select', { 'aria-label': label });
-          o.values.forEach((v) => control.appendChild(el('option', { value: String(v), text: browser.i18n.getMessage('opt_' + o.key + '_' + v) || String(v) })));
-          control.value = String(settings[o.key]);
-          control.addEventListener('change', () => {
-            const v = o.values.find((x) => String(x) === control.value);
-            changed(o.key, v);
-          });
-        }
+        const desc = t('opt_' + o.key + '_desc');
+        const control = o.type === 'toggle'
+          ? toggle(settings[o.key], label, (v) => changed(o.key, v))
+          : select(o.values, settings[o.key], (v) => t('opt_' + o.key + '_' + v) || String(v), label, (v) => changed(o.key, v));
         optionsBox.appendChild(el('div', { class: 'row' },
           el('div', { class: 'text' }, el('div', { text: label }), desc ? el('p', { class: 'desc', text: desc }) : null),
           control));
@@ -112,7 +130,7 @@ export async function renderSettings(container, { dark = false, onClose, showRel
   }
   panels.shortcuts.appendChild(el('p', { class: 'note', text: t('sc_note') }));
 
-  root.append(header, tablist, panels.features, panels.shortcuts, footer);
+  root.append(header, tablist, hint, panels.features, panels.shortcuts);
   container.appendChild(root);
   return root;
 }

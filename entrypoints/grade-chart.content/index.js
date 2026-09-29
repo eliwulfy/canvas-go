@@ -1,3 +1,4 @@
+import { t, currentLanguage } from '@/utils/i18n';
 import css from './style.css?raw';
 import { CANVAS_MATCHES } from '@/utils/matches';
 import { getSettings } from '@/utils/settings';
@@ -19,7 +20,6 @@ export default defineContentScript({
   },
 });
 
-const t = (key, subs) => browser.i18n.getMessage(key, subs);
 const fmt = (n, d = 1) => String(Number(n.toFixed(d)));
 
 async function fetchGrades(courseId, scale) {
@@ -182,7 +182,7 @@ function renderChart(table, grades, scale) {
       ctx.fillText(g.name.length > 35 ? g.name.slice(0, 33) + '…' : g.name, 0, 0);
       ctx.fillStyle = C.muted;
       ctx.font = `10px ${font}`;
-      ctx.fillText(g.due.toLocaleDateString(undefined, { day: '2-digit', month: 'short' }), 0, 14);
+      ctx.fillText(g.due.toLocaleDateString(currentLanguage(), { day: '2-digit', month: 'short' }), 0, 14);
       ctx.restore();
     });
   }
