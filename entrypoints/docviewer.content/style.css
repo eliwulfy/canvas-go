@@ -1,0 +1,465 @@
+html, body {
+    overscroll-behavior: none !important;
+    overscroll-behavior-y: none !important;
+    background-color: var(--sct-bg, #f2f2f2) !important;
+}
+
+html, body, .Pages, .Viewer, [class*="viewer"] {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+}
+::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+/* Geen align-items:center: bij inzoomen valt de linkerkant dan buiten beeld en is die
+   onbereikbaar. Auto-marges centreren wél zolang er ruimte is en laten scrollen bij overflow. */
+.Pages {
+    background-color: var(--sct-bg, #f2f2f2) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    width: 100% !important;
+}
+.Pages .Page.PageComponent {
+    margin-left: auto !important;
+    margin-right: auto !important;
+    flex: 0 0 auto !important;
+}
+
+nav.ViewerControls, .ViewerControls, header[role="banner"], [role="banner"] {
+    position: sticky !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    z-index: 99999 !important;
+    background-color: #464f5b !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+    padding: 0 16px !important;
+    box-sizing: border-box !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+}
+
+.ViewerControls > div {
+    display: flex !important;
+    align-items: center !important;
+    transform: scale(0.9);
+    transform-origin: right center;
+}
+
+.ViewerControls button:focus, .ViewerControls [role="button"]:focus {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.Page, .PageComponent {
+    margin-top: 4px !important;
+    margin-bottom: 4px !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2) !important;
+    transition: filter 0.2s ease, outline 0.2s ease !important;
+}
+
+.sct-dark-slides-mode .Page, .sct-dark-slides-mode .PageComponent {
+    background-color: #1a1a1a !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6) !important;
+}
+/* Enkel de canvas inverteren (niet de hele pagina): zo blijven de tekstlaag en de
+   zoekmarkeringen erboven in hun echte kleuren. */
+.sct-dark-slides-mode .Page canvas.pageContainer {
+    filter: invert(0.92) hue-rotate(180deg) brightness(0.95) contrast(1.05) !important;
+}
+/* Een PDF-pagina is 1 platte canvas. Voor "afbeeldingen sparen" zoekt het script de
+   foto-zones op de canvas en tekent die in originele kleuren op een overlay-canvas
+   erboven (zie SPARE IMAGES). Die overlay krijgt geen filter. */
+.sct-spare-overlay {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    pointer-events: none !important;
+}
+
+.sct-custom-btn {
+    background: transparent !important;
+    border: none !important;
+    color: #ffffff !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 4px !important;
+    margin: 0 2px !important;
+    border-radius: 4px !important;
+    transition: background 0.15s ease, color 0.15s ease !important;
+    outline: none !important;
+    box-shadow: none !important;
+    height: 30px !important;
+    width: 30px !important;
+    box-sizing: border-box !important;
+    line-height: 1 !important;
+}
+.sct-custom-btn:hover { background-color: rgba(255, 255, 255, 0.15) !important; }
+.sct-custom-btn:active { background-color: rgba(255, 255, 255, 0.25) !important; }
+.sct-custom-btn.active {
+    color: #F4D35E !important;
+    background-color: rgba(244, 211, 94, 0.2) !important;
+}
+.sct-custom-btn svg {
+    width: 18px !important;
+    height: 18px !important;
+    pointer-events: none !important;
+}
+.sct-custom-btn.active svg {
+    fill: #F4D35E !important;
+    stroke: #F4D35E !important;
+}
+
+/* ── DUNNE VOORTGANGSLIJN ── */
+#sct-progress-container {
+    position: fixed !important;
+    top: 38px !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 3px !important;
+    background-color: rgba(0, 0, 0, 0.4) !important;
+    z-index: 2147483647 !important;
+    pointer-events: none !important;
+    display: block !important;
+}
+#sct-progress-fill {
+    height: 100% !important;
+    background: var(--sct-accent, #44c8f5) !important;
+    width: 2%;
+    transition: width 0.1s linear !important;
+    box-shadow: 0 0 8px var(--sct-accent, #44c8f5) !important;
+}
+
+/* ── ZWEVEND ZOEKPANEEL ── */
+#sct-search-panel {
+    position: fixed !important;
+    top: 48px !important;
+    right: 16px !important;
+    z-index: 999999 !important;
+    background-color: #2b313a !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    border-radius: 6px !important;
+    padding: 6px 10px !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6) !important;
+    display: none !important;
+    align-items: center !important;
+    gap: 6px !important;
+}
+#sct-search-panel.open { display: flex !important; }
+#sct-search-input {
+    background: rgba(255, 255, 255, 0.12) !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    border-radius: 4px !important;
+    color: #fff !important;
+    font-size: 13px !important;
+    padding: 5px 10px !important;
+    outline: none !important;
+    width: 190px !important;
+}
+#sct-search-input:focus {
+    border-color: #F4D35E !important;
+    background: rgba(255, 255, 255, 0.18) !important;
+}
+#sct-search-input::placeholder { color: rgba(255, 255, 255, 0.45) !important; }
+#sct-search-info {
+    color: #F4D35E !important;
+    font-size: 12px !important;
+    font-weight: bold !important;
+    white-space: nowrap !important;
+    padding: 0 4px !important;
+}
+.sct-search-nav {
+    background: transparent !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    color: #fff !important;
+    cursor: pointer !important;
+    border-radius: 4px !important;
+    width: 26px !important;
+    height: 26px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 12px !important;
+    padding: 0 !important;
+}
+.sct-search-nav:hover { background: rgba(255, 255, 255, 0.2) !important; }
+/* Geen mix-blend-mode: in Firefox tekent die de markering verschoven (ongeveer met de
+   iframe-offset) naast het woord. Een doorschijnende achtergrond laat de canvastekst eronder
+   zien; color: transparent voorkomt dat <mark> (standaard zwart) het woord nog eens tekent
+   in het lettertype van de tekstlaag. */
+.sct-search-hit {
+    background: rgba(255, 225, 0, 0.4) !important;
+    color: transparent !important;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+.sct-search-hit.sct-search-current {
+    background: rgba(255, 190, 0, 0.6) !important;
+    box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.45) !important;
+}
+.sct-dark-slides-mode .sct-search-hit {
+    background: rgba(255, 215, 0, 0.35) !important;
+    box-shadow: 0 0 0 1px rgba(255, 215, 0, 0.6) !important;
+}
+.sct-dark-slides-mode .sct-search-hit.sct-search-current {
+    background: rgba(255, 200, 0, 0.55) !important;
+    box-shadow: 0 0 0 2px rgba(255, 215, 0, 0.95) !important;
+}
+
+/* ── TEKSTNOTITIES EN MARKERINGEN ──
+   Kleur/vet/grootte worden inline gezet per notitie, dus hier geen !important op die
+   eigenschappen. --sct-pw = paginabreedte in px, zodat de tekst meeschaalt met de zoom. */
+.sct-note-layer {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    pointer-events: none !important;
+    z-index: 20 !important;
+    overflow: visible !important;
+}
+.sct-notes-hidden .sct-note-layer { display: none !important; }
+.sct-note, .sct-mark {
+    position: absolute;
+    box-sizing: border-box;
+    pointer-events: auto;
+    outline: 1px dashed transparent;
+    outline-offset: 2px;
+}
+.sct-note {
+    color: #151515;
+    font-family: Lato, "Segoe UI", system-ui, sans-serif;
+    line-height: 1.25;
+    border-radius: 3px;
+}
+.sct-dark-slides-mode .sct-note { color: #f2f2f2; }
+.sct-note[data-bg="paper"] { background: rgba(255, 255, 255, 0.9); }
+.sct-dark-slides-mode .sct-note[data-bg="paper"] { background: rgba(28, 28, 28, 0.9); }
+.sct-note[data-bg="yellow"] { background: #fff3a0; color: #1a1a1a; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+.sct-mark { border-radius: 2px; cursor: move; }
+.sct-note:hover, .sct-mark:hover { outline-color: rgba(128, 128, 128, 0.7); }
+/* Donkere stippellijn + lichte halo: zichtbaar op zowel lichte als gekleurde/donkere dia's */
+.sct-note.sct-note-selected, .sct-mark.sct-note-selected {
+    outline: 1.5px dashed #2b313a;
+    box-shadow: 0 0 0 3.5px rgba(255, 255, 255, 0.55);
+}
+.sct-note-dragging { opacity: 0.85; }
+.sct-note-flash { animation: sct-note-flash 0.9s ease 2; }
+@keyframes sct-note-flash { 50% { box-shadow: 0 0 0 6px var(--sct-accent, #44c8f5); } }
+.sct-note-text {
+    padding: 0.15em 0.35em;
+    min-height: 1.25em;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    outline: none;
+    cursor: text;
+}
+.sct-note-text:empty::before { content: attr(data-placeholder); opacity: 0.45; }
+.sct-note-grip {
+    position: absolute;
+    left: -1px;
+    right: -1px;
+    top: -14px;
+    height: 12px;
+    border-radius: 4px 4px 0 0;
+    background-color: #2b313a;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.85) 1px, transparent 1.6px);
+    background-size: 6px 6px;
+    background-position: center;
+    cursor: move;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+    touch-action: none;
+}
+.sct-note:hover .sct-note-grip, .sct-note.sct-note-selected .sct-note-grip { opacity: 1; }
+/* Rechterrand: enkel breedte (tekst loopt opnieuw door). Hoekjes: alles schaalt mee. */
+.sct-note-resize {
+    position: absolute;
+    top: 10px;
+    right: -7px;
+    width: 12px;
+    height: calc(100% - 20px);
+    cursor: ew-resize;
+    touch-action: none;
+}
+.sct-note.sct-note-selected .sct-note-resize::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 4px;
+    width: 4px;
+    height: 16px;
+    margin-top: -8px;
+    border-radius: 2px;
+    background: #2b313a;
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.7);
+}
+.sct-note-corner {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    box-sizing: border-box;
+    background: #fff;
+    border: 1.5px solid #2b313a;
+    border-radius: 2px;
+    display: none;
+    touch-action: none;
+    z-index: 2;
+}
+.sct-note-selected > .sct-note-corner { display: block; }
+.sct-note-corner[data-corner="nw"] { left: -6px; top: -6px; cursor: nwse-resize; }
+.sct-note-corner[data-corner="ne"] { right: -6px; top: -6px; cursor: nesw-resize; }
+.sct-note-corner[data-corner="sw"] { left: -6px; bottom: -6px; cursor: nesw-resize; }
+.sct-note-corner[data-corner="se"] { right: -6px; bottom: -6px; cursor: nwse-resize; }
+/* Bij een tekstvak zit de sleepbalk bovenaan: de bovenste hoekjes erboven zetten */
+.sct-note > .sct-note-corner[data-corner="nw"], .sct-note > .sct-note-corner[data-corner="ne"] { top: -19px; }
+
+/* Markeerstift-modus: slepen op de dia tekent een markering */
+.sct-marker-mode .Page.PageComponent, .sct-marker-mode .Page.PageComponent * {
+    cursor: crosshair !important;
+    user-select: none !important;
+}
+.sct-marker-mode .sct-note-layer .sct-note * { cursor: auto !important; }
+
+/* ── MINI-MENU VOOR DE GESELECTEERDE NOTITIE ── */
+#sct-note-menu {
+    position: fixed !important;
+    z-index: 1000000 !important;
+    display: none !important;
+    align-items: center !important;
+    gap: 2px !important;
+    padding: 4px 6px !important;
+    background: #2b313a !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5) !important;
+    font: 13px Lato, "Segoe UI", system-ui, sans-serif !important;
+    color: #fff !important;
+    user-select: none !important;
+}
+#sct-note-menu.open { display: flex !important; }
+#sct-note-menu.open.offscreen { display: none !important; }
+.sct-nm-group { display: contents; }
+#sct-note-menu[data-kind="mark"] .sct-nm-group[data-for="text"],
+#sct-note-menu[data-kind="text"] .sct-nm-group[data-for="mark"] { display: none !important; }
+#sct-note-menu button {
+    background: transparent !important;
+    border: none !important;
+    color: #fff !important;
+    min-width: 28px !important;
+    height: 28px !important;
+    border-radius: 5px !important;
+    cursor: pointer !important;
+    padding: 0 6px !important;
+    font: inherit !important;
+    font-weight: 700 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+#sct-note-menu button:hover { background: rgba(255, 255, 255, 0.15) !important; }
+#sct-note-menu button.active { background: rgba(255, 255, 255, 0.22) !important; color: var(--sct-accent, #44c8f5) !important; }
+#sct-note-menu button.sct-nm-swatch { min-width: 22px !important; padding: 0 !important; }
+#sct-note-menu svg { width: 16px !important; height: 16px !important; pointer-events: none !important; }
+.sct-nm-size { min-width: 24px; text-align: center; font-variant-numeric: tabular-nums; opacity: 0.9; }
+.sct-nm-sep { width: 1px; height: 18px; background: rgba(255, 255, 255, 0.2); margin: 0 4px; }
+.sct-nm-label { font-size: 11px; opacity: 0.6; margin: 0 2px 0 4px; }
+.sct-nm-swatch i {
+    display: block;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.6);
+    box-sizing: border-box;
+    pointer-events: none;
+}
+.sct-nm-swatch[data-act="bg"] i { border-radius: 3px; }
+.sct-nm-swatch[data-act="bg"][data-val="none"] i { border-style: dashed; }
+#sct-note-menu button.sct-nm-swatch.active i { border-color: #fff; box-shadow: 0 0 0 2px var(--sct-accent, #44c8f5); }
+
+/* ── NOTITIE-PANEEL (lijst, verbergen, download, export/import) ── */
+#sct-notes-panel {
+    position: fixed !important;
+    top: 48px !important;
+    right: 16px !important;
+    z-index: 999999 !important;
+    width: 300px !important;
+    max-height: calc(100vh - 70px) !important;
+    display: none !important;
+    flex-direction: column !important;
+    background: #2b313a !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6) !important;
+    font: 13px Lato, "Segoe UI", system-ui, sans-serif !important;
+    color: #fff !important;
+    overflow: hidden !important;
+}
+#sct-notes-panel.open { display: flex !important; }
+.sct-np-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px 8px; font-weight: 700; }
+.sct-np-head span { flex: 1; }
+.sct-np-list { overflow-y: auto; padding: 0 6px; flex: 1; min-height: 0; }
+.sct-np-empty { padding: 10px 8px 14px; opacity: 0.65; line-height: 1.4; }
+.sct-np-item {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    color: #fff;
+    padding: 6px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    font: inherit;
+}
+.sct-np-item:hover { background: rgba(255, 255, 255, 0.12); }
+.sct-np-item b { flex: 0 0 auto; font-size: 11px; opacity: 0.6; min-width: 40px; }
+.sct-np-item span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sct-np-item i { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 2px; align-self: center; }
+.sct-np-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px 12px 12px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.sct-np-actions button, .sct-np-head button {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    border-radius: 5px;
+    padding: 6px 8px;
+    cursor: pointer;
+    font: inherit;
+}
+.sct-np-actions button:hover, .sct-np-head button:hover { background: rgba(255, 255, 255, 0.2); }
+.sct-np-actions button.sct-np-wide { grid-column: 1 / -1; background: var(--sct-accent, #44c8f5); border-color: transparent; color: #10222b; font-weight: 700; }
+.sct-np-head button.active { color: var(--sct-accent, #44c8f5); }
+
+/* ── KORTE MELDINGEN ── */
+#sct-toast {
+    position: fixed !important;
+    left: 50% !important;
+    bottom: 24px !important;
+    transform: translateX(-50%) !important;
+    z-index: 1000001 !important;
+    background: #2b313a !important;
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    border-radius: 8px !important;
+    padding: 8px 14px !important;
+    font: 13px Lato, "Segoe UI", system-ui, sans-serif !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5) !important;
+    opacity: 0;
+    pointer-events: none !important;
+    transition: opacity 0.2s ease !important;
+}
+#sct-toast.show { opacity: 1; }
