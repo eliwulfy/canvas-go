@@ -240,7 +240,7 @@ nav.ViewerControls, .ViewerControls, header[role="banner"], [role="banner"] {
 }
 .sct-note {
     color: #151515;
-    font-family: Lato, "Segoe UI", system-ui, sans-serif;
+    font-family: "Segoe UI", system-ui, sans-serif;
     line-height: 1.25;
     border-radius: 3px;
 }
@@ -266,7 +266,7 @@ nav.ViewerControls, .ViewerControls, header[role="banner"], [role="banner"] {
     outline: none;
     cursor: text;
 }
-.sct-note-text:empty::before { content: attr(data-placeholder); opacity: 0.45; }
+.sct-note-text:empty::before { content: attr(data-placeholder); color: rgba(128, 128, 128, 0.8); }
 .sct-note-grip {
     position: absolute;
     left: -1px;
@@ -345,7 +345,7 @@ nav.ViewerControls, .ViewerControls, header[role="banner"], [role="banner"] {
     border: 1px solid rgba(255, 255, 255, 0.2) !important;
     border-radius: 8px !important;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5) !important;
-    font: 13px Lato, "Segoe UI", system-ui, sans-serif !important;
+    font: 13px "Segoe UI", system-ui, sans-serif !important;
     color: #fff !important;
     user-select: none !important;
 }
@@ -373,9 +373,11 @@ nav.ViewerControls, .ViewerControls, header[role="banner"], [role="banner"] {
 #sct-note-menu button.active { background: rgba(255, 255, 255, 0.22) !important; color: var(--sct-accent, #44c8f5) !important; }
 #sct-note-menu button.sct-nm-swatch { min-width: 22px !important; padding: 0 !important; }
 #sct-note-menu svg { width: 16px !important; height: 16px !important; pointer-events: none !important; }
-.sct-nm-size { min-width: 24px; text-align: center; font-variant-numeric: tabular-nums; opacity: 0.9; }
+/* Geen opacity op tekst: in de viewer-iframe verdwijnt tekst met opacity < 1 volledig.
+   Daarom een halfdoorzichtige kleur. */
+.sct-nm-size { min-width: 24px; text-align: center; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.9) !important; }
 .sct-nm-sep { width: 1px; height: 18px; background: rgba(255, 255, 255, 0.2); margin: 0 4px; }
-.sct-nm-label { font-size: 11px; opacity: 0.6; margin: 0 2px 0 4px; }
+.sct-nm-label { font-size: 11px; color: rgba(255, 255, 255, 0.6) !important; margin: 0 2px 0 4px; }
 .sct-nm-swatch i {
     display: block;
     width: 14px;
@@ -403,7 +405,7 @@ nav.ViewerControls, .ViewerControls, header[role="banner"], [role="banner"] {
     border: 1px solid rgba(255, 255, 255, 0.25) !important;
     border-radius: 8px !important;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6) !important;
-    font: 13px Lato, "Segoe UI", system-ui, sans-serif !important;
+    font: 13px "Segoe UI", system-ui, sans-serif !important;
     color: #fff !important;
     overflow: hidden !important;
 }
@@ -411,7 +413,7 @@ nav.ViewerControls, .ViewerControls, header[role="banner"], [role="banner"] {
 .sct-np-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px 8px; font-weight: 700; }
 .sct-np-head span { flex: 1; }
 .sct-np-list { overflow-y: auto; padding: 0 6px; flex: 1; min-height: 0; }
-.sct-np-empty { padding: 10px 8px 14px; opacity: 0.65; line-height: 1.4; }
+.sct-np-empty { padding: 10px 8px 14px; color: rgba(255, 255, 255, 0.65); line-height: 1.4; }
 .sct-np-item {
     display: flex;
     gap: 8px;
@@ -427,7 +429,7 @@ nav.ViewerControls, .ViewerControls, header[role="banner"], [role="banner"] {
     font: inherit;
 }
 .sct-np-item:hover { background: rgba(255, 255, 255, 0.12); }
-.sct-np-item b { flex: 0 0 auto; font-size: 11px; opacity: 0.6; min-width: 40px; }
+.sct-np-item b { flex: 0 0 auto; font-size: 11px; color: rgba(255, 255, 255, 0.6); min-width: 40px; }
 .sct-np-item span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sct-np-item i { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 2px; align-self: center; }
 .sct-np-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px 12px 12px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
@@ -456,7 +458,7 @@ nav.ViewerControls, .ViewerControls, header[role="banner"], [role="banner"] {
     border: 1px solid rgba(255, 255, 255, 0.2) !important;
     border-radius: 8px !important;
     padding: 8px 14px !important;
-    font: 13px Lato, "Segoe UI", system-ui, sans-serif !important;
+    font: 13px "Segoe UI", system-ui, sans-serif !important;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5) !important;
     opacity: 0;
     pointer-events: none !important;

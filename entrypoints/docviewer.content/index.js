@@ -2041,6 +2041,21 @@ function startViewer(cfg) {
         spareInfo: () => [...document.querySelectorAll('.Page.PageComponent canvas.pageContainer')].map((c, i) => c.dataset.sctSpare ? (i + 1) + ': ' + c.dataset.sctSpare : null).filter(Boolean)
     };
 
+    // Enkel in development-builds: vanaf de Canvas-pagina __sctPdf-functies aanroepen (de iframe is
+    // cross-origin, dus testtools kunnen er niet rechtstreeks in).
+    if (import.meta.env.MODE === 'development') {
+        window.__sctPdf.inspect = (sel, props) => [...document.querySelectorAll(sel)].slice(0, 5).map((el) => {
+            const cs = getComputedStyle(el);
+            return { text: el.textContent.slice(0, 40), ...Object.fromEntries(props.map((p) => [p, cs.getPropertyValue(p)])) };
+        });
+        window.addEventListener('message', async (e) => {
+            if (!e.data || e.data.type !== 'SCT_DEBUG' || e.source !== window.parent) return;
+            let result;
+            try { result = await window.__sctPdf[e.data.call](...(e.data.args || [])); } catch (err) { result = 'error: ' + err.message; }
+            window.parent.postMessage({ type: 'SCT_DEBUG_REPLY', id: e.data.id, result: JSON.parse(JSON.stringify(result ?? null)) }, '*');
+        });
+    }
+
     tick();
     // Canvas-pagina vragen om thema + bestandsnaam (zie canvas-docpreview.content.js)
     window.parent.postMessage({ type: 'SCT_VIEWER_READY' }, '*');

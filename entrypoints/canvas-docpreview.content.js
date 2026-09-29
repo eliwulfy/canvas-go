@@ -39,15 +39,23 @@ export default defineContentScript({
         .find((a) => /\.pdf\s*$/i.test(a.textContent)) || null;
     }
 
-    // Bestandsnaam voor de download mét notities. TODO: nakijken hoe Canvas de linktekst opbouwt.
+    // Bestandsnaam voor de download mét notities. De linktekst is vertaald ("Download X.pdf"),
+    // dus de naam komt uit de Canvas-API (1 request per pagina, enkel als er een PDF-link is).
+    let fileNamePromise = null;
     function pdfFileName() {
-      const link = fileDownloadLink();
-      return link ? link.textContent.trim().replace(/^download\s+/i, '') : '';
+      if (fileNamePromise) return fileNamePromise;
+      const id = (fileDownloadLink()?.getAttribute('href') || '').match(/\/files\/(\d+)\/download/)?.[1];
+      if (!id) return Promise.resolve('');
+      fileNamePromise = fetch('/api/v1/files/' + id, { headers: { Accept: 'application/json' } })
+        .then((r) => r.text())
+        .then((txt) => JSON.parse(txt.replace(/^while\(1\);/, '')).display_name || '')
+        .catch(() => '');
+      return fileNamePromise;
     }
 
-    function syncThemeToViewers() {
+    async function syncThemeToViewers() {
       postToViewers({ type: 'SCT_THEME_UPDATE', isDark: isDarkTheme(), accent: themeAccent() });
-      const filename = pdfFileName();
+      const filename = await pdfFileName();
       if (filename) postToViewers({ type: 'SCT_DOC_INFO', filename });
     }
 
