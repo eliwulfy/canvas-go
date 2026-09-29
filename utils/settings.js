@@ -27,6 +27,8 @@ export const DEFAULT_SETTINGS = {
   gradeChart: true,        // grafiek + statistieken boven de cijferpagina
   gradeScale: 10,           // cijfers tonen op 10, 20 of 100
   hideReadSpeaker: true,    // zwevende ReadSpeaker-knop verbergen (anders lager zetten, weg van het menu)
+  darkMode: false,          // donkere modus voor heel Canvas
+  darkModeFollowSystem: false, // ... enkel als het systeem op donker staat
 
   // Uit Better Canvas overgenomen
   todoList: true,           // betere To Do-lijst in de zijbalk van het dashboard
@@ -43,6 +45,7 @@ export const DEFAULT_SETTINGS = {
 // Wat het instellingenmenu toont. Teksten: feat_<key>, feat_<key>_desc, opt_<key>, optioneel
 // opt_<key>_desc, en bij een select opt_<key>_<waarde> als label (anders de waarde zelf).
 export const FEATURES = [
+  { key: 'darkMode', options: [{ key: 'darkModeFollowSystem', type: 'toggle' }] },
   { key: 'pdfViewer', options: [
     { key: 'pdfDarkMode', type: 'select', values: ['system', 'on', 'off'] },
     { key: 'pdfToolDark', type: 'toggle' },

@@ -230,5 +230,9 @@
   "todo_newTitleLabel": { "message": "Task" },
   "todo_newDay": { "message": "Date" },
   "todo_newTime": { "message": "Time" },
-  "todo_newCourse": { "message": "Course (optional)" }
+  "todo_newCourse": { "message": "Course (optional)" },
+
+  "feat_darkMode": { "message": "Dark mode" },
+  "feat_darkMode_desc": { "message": "Dark theme for all of Canvas, including colours set by teachers in pages. If you use Dark Reader, turn it off for Canvas." },
+  "opt_darkModeFollowSystem": { "message": "Only when the system uses dark mode" }
 }

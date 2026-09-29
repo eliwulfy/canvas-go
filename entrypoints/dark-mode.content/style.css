@@ -1,0 +1,179 @@
+/* Donkere modus voor Canvas. Actief als <html> de class .sct-dark heeft.
+   1. Canvas-variabelen (thema van de school) omzetten: veel van Canvas kleurt daardoor vanzelf mee.
+   2. Bekende Canvas-onderdelen (oude CSS + vaste InstUI-structuren) expliciet donker maken.
+   De navigatiebalk links behoudt de kleur van de school. */
+html.sct-dark {
+    --sct-d-bg: #16181b;
+    --sct-d-surface: #1e2125;
+    --sct-d-raised: #262a2f;
+    --sct-d-hover: #2e3338;
+    --sct-d-border: #3a4047;
+    --sct-d-text: #e6e8eb;
+    --sct-d-muted: #a3acb6;
+    --sct-d-link: #6cc4f0;
+
+    --ic-brand-font-color-dark: var(--sct-d-text);
+    --ic-brand-font-color-dark-lightened-28: var(--sct-d-muted);
+    --ic-link-color: var(--sct-d-link);
+    --ic-link-color-darkened-10: #8fd3f5;
+    --ic-link-color-lighter: #8fd3f5;
+    --ic-brand-button--secondary-bgd: var(--sct-d-raised);
+    --ic-brand-button--secondary-text: var(--sct-d-text);
+    color-scheme: dark;
+}
+
+/* ── Basis ── */
+html.sct-dark, .sct-dark body, .sct-dark #application, .sct-dark #wrapper, .sct-dark #main,
+.sct-dark #content, .sct-dark #content-wrapper, .sct-dark #not_right_side, .sct-dark #right-side-wrapper,
+.sct-dark #right-side, .sct-dark #left-side, .sct-dark .ic-Layout-wrapper, .sct-dark .ic-Layout-contentMain,
+.sct-dark .ic-app-main-content, .sct-dark .ic-app-nav-toggle-and-crumbs, .sct-dark #drawer-layout-content,
+.sct-dark [class*="drawerLayout__content"], .sct-dark .ic-Layout-columns {
+    background-color: var(--sct-d-bg) !important;
+    color: var(--sct-d-text);
+}
+.sct-dark body { color: var(--sct-d-text) !important; }
+.sct-dark h1, .sct-dark h2, .sct-dark h3, .sct-dark h4, .sct-dark h5, .sct-dark h6,
+.sct-dark .h1, .sct-dark .h2, .sct-dark .h3, .sct-dark label, .sct-dark legend, .sct-dark dt, .sct-dark th,
+.sct-dark .ic-Dashboard-header__title, .sct-dark .page-title { color: var(--sct-d-text) !important; }
+.sct-dark a:not(.btn):not(.Button):not(.ic-app-header__menu-list-link):not([class*="css-"]) { color: var(--sct-d-link); }
+.sct-dark hr, .sct-dark .ic-Dashboard-header__layout, .sct-dark .ic-app-nav-toggle-and-crumbs {
+    border-color: var(--sct-d-border) !important;
+}
+.sct-dark .text-muted, .sct-dark .muted, .sct-dark small, .sct-dark .ic-Action-header__Secondary,
+.sct-dark .screenreader-only + span { color: var(--sct-d-muted); }
+.sct-dark ::selection { background: #2d5f7c; color: #fff; }
+/* Canvas geeft titels een witte tekstschaduw (voor lichte achtergronden): op donker wordt dat wazig */
+.sct-dark #content *, .sct-dark #left-side *, .sct-dark #right-side *, .sct-dark #breadcrumbs * { text-shadow: none !important; }
+.sct-dark #breadcrumbs, .sct-dark .header-bar, .sct-dark .header-bar-outer-container, .sct-dark .page-toolbar,
+.sct-dark .sticky-toolbar { background: var(--sct-d-bg) !important; border-color: var(--sct-d-border) !important; }
+
+/* Kruimelpad bovenaan */
+.sct-dark .ic-app-crumbs a, .sct-dark #breadcrumbs a, .sct-dark #breadcrumbs span { color: var(--sct-d-text) !important; }
+.sct-dark .ic-app-course-nav-toggle, .sct-dark #courseMenuToggle { color: var(--sct-d-text) !important; }
+
+/* Cursusmenu links */
+.sct-dark #section-tabs a, .sct-dark .section-tabs a { color: var(--sct-d-link) !important; }
+.sct-dark #section-tabs a.active, .sct-dark #section-tabs a:hover { color: var(--sct-d-text) !important; background: var(--sct-d-hover) !important; }
+.sct-dark #section-tabs-header-subtitle, .sct-dark .section-tabs-header-subtitle { color: var(--sct-d-muted) !important; }
+
+/* ── Formulieren en knoppen ── */
+.sct-dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+.sct-dark select, .sct-dark textarea,
+.sct-dark .ic-Input {
+    background-color: var(--sct-d-surface) !important;
+    color: var(--sct-d-text) !important;
+    border-color: var(--sct-d-border) !important;
+}
+.sct-dark input::placeholder, .sct-dark textarea::placeholder { color: var(--sct-d-muted) !important; }
+.sct-dark .btn:not(.btn-primary):not(.btn-success):not(.btn-danger),
+.sct-dark .Button:not(.Button--primary):not(.Button--success):not(.Button--danger):not(.Button--icon-action-rev),
+.sct-dark .ui-button {
+    background: var(--sct-d-raised) !important;
+    color: var(--sct-d-text) !important;
+    border-color: var(--sct-d-border) !important;
+    text-shadow: none !important;
+}
+.sct-dark .btn:not(.btn-primary):hover, .sct-dark .Button:not(.Button--primary):hover { background: var(--sct-d-hover) !important; }
+
+/* ── Dashboard ── */
+.sct-dark .ic-Dashboard-header__layout { background: var(--sct-d-bg) !important; border-color: var(--sct-d-border) !important; }
+.sct-dark .ic-Dashboard-header__title, .sct-dark .ic-Dashboard-header__layout h1,
+.sct-dark .ic-Dashboard-header__layout [class*="-text"] { color: var(--sct-d-text) !important; }
+.sct-dark .ic-DashboardCard { background: var(--sct-d-surface) !important; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5) !important; }
+.sct-dark .ic-DashboardCard__header-content, .sct-dark .ic-DashboardCard__header_content,
+.sct-dark .ic-DashboardCard__action-container { background: var(--sct-d-surface) !important; }
+/* Cursustitel in de cursuskleur (inline gezet door React): lichter maken, kleur blijft herkenbaar */
+.sct-dark .ic-DashboardCard__header-title span[style*="color"] { filter: brightness(1.75) saturate(0.85); }
+/* ⋮-knop op de kaartafbeelding: geen donkere knopachtergrond (staat op de gekleurde afbeelding) */
+.sct-dark .ic-DashboardCard__header-button { background: transparent !important; border-color: transparent !important; color: #fff !important; }
+.sct-dark .ic-DashboardCard__header-subtitle, .sct-dark .ic-DashboardCard__header-term { color: var(--sct-d-muted) !important; }
+.sct-dark .ic-DashboardCard__action { color: var(--sct-d-muted) !important; }
+.sct-dark .ic-DashboardCard__action:hover { color: var(--sct-d-text) !important; }
+.sct-dark .ic-sidebar-logo { background: transparent !important; }
+.sct-dark .events_list li, .sct-dark .recent_feedback li, .sct-dark .ToDoSidebarItem { border-color: var(--sct-d-border) !important; }
+
+/* ── Modules ── */
+.sct-dark .ig-header, .sct-dark .context_module .header, .sct-dark .item-group-condensed .ig-header {
+    background: var(--sct-d-raised) !important;
+    color: var(--sct-d-text) !important;
+    border-color: var(--sct-d-border) !important;
+}
+.sct-dark .item-group-condensed, .sct-dark .context_module, .sct-dark .ig-list, .sct-dark .context_module_items {
+    background: var(--sct-d-surface) !important;
+    border-color: var(--sct-d-border) !important;
+}
+.sct-dark .ig-row, .sct-dark .context_module_item { background: var(--sct-d-surface) !important; border-color: var(--sct-d-border) !important; }
+.sct-dark .ig-row:hover, .sct-dark .context_module_item:hover .ig-row { background: var(--sct-d-hover) !important; }
+.sct-dark .ig-title, .sct-dark .ig-header-title, .sct-dark .context_module_item .item_name a { color: var(--sct-d-text) !important; }
+.sct-dark .context_module_sub_header .title { color: var(--sct-d-text) !important; }
+.sct-dark .ig-details, .sct-dark .ig-details__item { color: var(--sct-d-muted) !important; }
+.sct-dark .module-sequence-footer, .sct-dark .module-sequence-footer-content { background: transparent !important; border-color: var(--sct-d-border) !important; }
+
+/* ── Tabellen (cijfers, bestanden, ...) ── */
+.sct-dark table, .sct-dark .ic-Table { background: transparent !important; color: var(--sct-d-text); }
+.sct-dark th, .sct-dark td, .sct-dark tr { border-color: var(--sct-d-border) !important; }
+.sct-dark .ic-Table--striped tbody tr:nth-child(odd), .sct-dark .ic-Table--hover-row tbody tr:hover,
+.sct-dark #grades_summary tr.student_assignment:hover, .sct-dark #grades_summary tr.active {
+    background: var(--sct-d-surface) !important;
+}
+.sct-dark #grades_summary th, .sct-dark #grades_summary td { color: var(--sct-d-text) !important; }
+.sct-dark #grades_summary .context, .sct-dark #grades_summary .details { color: var(--sct-d-muted) !important; }
+.sct-dark #student-grades-right-content, .sct-dark #student-grades-final, .sct-dark .student_grades { color: var(--sct-d-text) !important; }
+
+/* ── Pagina-inhoud, opdrachten, discussies ── */
+.sct-dark .user_content, .sct-dark .show-content { color: var(--sct-d-text); }
+.sct-dark .user_content pre, .sct-dark .show-content pre, .sct-dark pre {
+    background: var(--sct-d-surface) !important;
+    color: var(--sct-d-text) !important;
+    border-color: var(--sct-d-border) !important;
+}
+.sct-dark code { background: var(--sct-d-raised); color: #ffb4a8; border-color: var(--sct-d-border) !important; }
+.sct-dark pre code { background: transparent; color: inherit; }
+.sct-dark blockquote { border-color: var(--sct-d-border) !important; color: var(--sct-d-muted); }
+.sct-dark .user_content table td, .sct-dark .user_content table th { border-color: var(--sct-d-border) !important; }
+.sct-dark .discussion-entry, .sct-dark .entry-content, .sct-dark .discussion_entry,
+.sct-dark .ic-discussion-row, .sct-dark .announcement-details { background: var(--sct-d-surface) !important; border-color: var(--sct-d-border) !important; }
+.sct-dark .student-assignment-overview, .sct-dark .assignment-title, .sct-dark .description { color: var(--sct-d-text); }
+
+/* ── Meldingen, dialogen, dropdowns (jQuery UI) ── */
+.sct-dark .ui-dialog, .sct-dark .ui-widget-content, .sct-dark .ui-menu, .sct-dark .al-options,
+.sct-dark .popover, .sct-dark .dropdown-menu {
+    background: var(--sct-d-surface) !important;
+    color: var(--sct-d-text) !important;
+    border-color: var(--sct-d-border) !important;
+}
+.sct-dark .ui-dialog-titlebar, .sct-dark .ui-widget-header { background: var(--sct-d-raised) !important; color: var(--sct-d-text) !important; border-color: var(--sct-d-border) !important; }
+.sct-dark .ui-tabs, .sct-dark .ui-tabs-nav, .sct-dark .ui-tabs-panel { background: transparent !important; border-color: var(--sct-d-border) !important; }
+.sct-dark .ui-tabs-nav li, .sct-dark .ui-tabs-nav li a { background: var(--sct-d-bg) !important; border-color: var(--sct-d-border) !important; color: var(--sct-d-link) !important; }
+.sct-dark .ui-tabs-nav li.ui-tabs-active, .sct-dark .ui-tabs-nav li.ui-state-active, .sct-dark .ui-tabs-nav li.ui-tabs-active a {
+    background: var(--sct-d-surface) !important;
+    color: var(--sct-d-text) !important;
+}
+.sct-dark .ui-menu-item a:hover, .sct-dark .ui-state-focus, .sct-dark .ui-state-hover { background: var(--sct-d-hover) !important; color: var(--sct-d-text) !important; }
+.sct-dark .alert, .sct-dark .ic-flash-info, .sct-dark .ic-notification { background: var(--sct-d-raised) !important; color: var(--sct-d-text) !important; border-color: var(--sct-d-border) !important; }
+
+/* ── InstUI (nieuwere React-onderdelen: trays, lijsten, tekst) ──
+   De class-namen zijn gegenereerd (css-xxxx-view, -text, ...): enkel de vaste achtervoegsels gebruiken. */
+.sct-dark [class*="-tray__content"], .sct-dark [class*="-tray"] > div,
+.sct-dark .navigation-tray-container {
+    background: var(--sct-d-surface) !important;
+    color: var(--sct-d-text) !important;
+}
+.sct-dark [class*="css-"][class*="-text"]:not([class*="-textInput"]) { color: inherit; }
+.sct-dark [class*="css-"][class*="-view-link"], .sct-dark [class*="css-"][class*="-link"] { color: var(--sct-d-link) !important; }
+.sct-dark [class*="css-"][class*="-view--block"], .sct-dark [class*="css-"][class*="-view--inlineBlock"] { border-color: var(--sct-d-border) !important; }
+.sct-dark [class*="-closeButton"] button, .sct-dark [class*="-baseButton"]:not([class*="primary"]) { color: var(--sct-d-text); }
+.sct-dark [class*="-baseButton__content"] { background-color: transparent; }
+
+/* ── Kalender en Postvak ── */
+.sct-dark .fc-widget-content, .sct-dark .fc-widget-header, .sct-dark .fc-view-container, .sct-dark .fc td, .sct-dark .fc th {
+    border-color: var(--sct-d-border) !important;
+}
+.sct-dark .fc-today { background: var(--sct-d-raised) !important; }
+.sct-dark .fc-day-number, .sct-dark .fc-day-header { color: var(--sct-d-text) !important; }
+
+/* ── Afbeeldingen iets gedimd, zodat ze niet verblinden ── */
+.sct-dark .user_content img:not([src*=".svg"]), .sct-dark .show-content img:not([src*=".svg"]) { filter: brightness(0.92); }
+
+/* ── Schuifbalken ── */
+html.sct-dark { scrollbar-color: #4a5058 var(--sct-d-bg); }
