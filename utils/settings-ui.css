@@ -79,11 +79,17 @@
 .sct-settings .switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Sneltoetsen */
-.sct-settings h2 { margin: 14px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+.sct-settings .sc-group { margin: 14px 0 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.sct-settings .sc-group h2 {
+    display: flex; flex-direction: column; gap: 1px; margin: 0; padding: 9px 12px;
+    background: var(--soft); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent);
+    font-size: 14px; font-weight: 700; color: var(--fg);
+}
+.sct-settings .sc-group h2 small { font-size: 12px; font-weight: 400; color: var(--muted); }
 .sct-settings table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.sct-settings td { padding: 6px 0; vertical-align: top; border-bottom: 1px solid var(--line); }
-.sct-settings td:first-child { width: 38%; padding-right: 10px; }
-.sct-settings kbd {
+.sct-settings td { padding: 7px 12px; vertical-align: top; border-bottom: 1px solid var(--line); }
+.sct-settings tr:last-child td { border-bottom: 0; }
+.sct-settings td:first-child { width: 40%; padding-right: 6px; }.sct-settings kbd {
     display: inline-block; padding: 1px 6px; border: 1px solid var(--line); border-bottom-width: 2px;
     border-radius: 4px; background: var(--soft); font: 12px/1.5 ui-monospace, Consolas, monospace;
 }

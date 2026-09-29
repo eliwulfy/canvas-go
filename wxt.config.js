@@ -16,7 +16,7 @@ export default defineConfig({
     ...(browser === 'firefox' && {
       browser_specific_settings: {
         gecko: {
-          id: 'study-tools-for-canvas@eliwulfy',
+          id: 'canvas-go@eliwulfy',
           // world: 'MAIN' voor content scripts bestaat pas sinds Firefox 128
           strict_min_version: '128.0',
           data_collection_permissions: { required: ['none'] },

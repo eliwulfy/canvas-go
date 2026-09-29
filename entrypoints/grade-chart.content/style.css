@@ -78,3 +78,27 @@
 #sct-grade-chart .gc-good { color: var(--gc-good); }
 #sct-grade-chart .gc-bad { color: var(--gc-bad); }
 #sct-grade-chart .gc-muted { color: var(--gc-muted); }
+
+/* Laadvak: zelfde hoogte als de grafiek (kop + statistieken + 380px), zodat niets verspringt */
+#sct-grade-chart-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    height: 515px;
+    margin-bottom: 32px;
+    border: 1px solid #c7cdd1;
+    border-radius: 4px;
+    color: #6b7780;
+}
+.sct-theme-dark #sct-grade-chart-loading { border-color: rgba(255, 255, 255, 0.12); color: #a0a7b1; }
+#sct-grade-chart-loading .gc-spinner {
+    width: 28px;
+    height: 28px;
+    border: 3px solid rgba(128, 128, 128, 0.25);
+    border-top-color: var(--ic-brand-primary, #0374b5);
+    border-radius: 50%;
+    animation: sct-spin 0.8s linear infinite;
+}
+@keyframes sct-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #sct-grade-chart-loading .gc-spinner { animation-duration: 2.4s; } }

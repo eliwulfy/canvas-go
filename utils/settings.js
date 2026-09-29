@@ -27,6 +27,17 @@ export const DEFAULT_SETTINGS = {
   gradeChart: true,        // grafiek + statistieken boven de cijferpagina
   gradeScale: 10,           // cijfers tonen op 10, 20 of 100
   hideReadSpeaker: true,    // zwevende ReadSpeaker-knop verbergen (anders lager zetten, weg van het menu)
+
+  // Uit Better Canvas overgenomen
+  todoList: true,           // betere To Do-lijst in de zijbalk van het dashboard
+  todoHoverPreview: true,   // ... voorbeeld bij hover
+  todoHideCompleted: true,  // ... ingediende/afgevinkte taken verbergen
+  todo24h: true,            // ... 24-uursnotatie
+  todoShowPastDue: true,    // ... te late taken tonen
+  todoAnnouncements: true,  // ... recente aankondigingen eronder
+  todoMaxItems: 5,          // ... max. aantal per lijst
+  cardGrades: true,         // huidig cijfer op de dashboardkaarten
+  cardGradesHover: true,    // ... enkel tonen bij hover
 };
 
 // Wat het instellingenmenu toont. Teksten: feat_<key>, feat_<key>_desc, opt_<key>, optioneel
@@ -48,6 +59,15 @@ export const FEATURES = [
     { key: 'moduleShortcutDashboard', type: 'toggle' },
     { key: 'moduleShortcutTray', type: 'toggle' },
   ] },
+  { key: 'todoList', options: [
+    { key: 'todoHoverPreview', type: 'toggle' },
+    { key: 'todoHideCompleted', type: 'toggle' },
+    { key: 'todo24h', type: 'toggle' },
+    { key: 'todoShowPastDue', type: 'toggle' },
+    { key: 'todoAnnouncements', type: 'toggle' },
+    { key: 'todoMaxItems', type: 'select', values: [3, 5, 8, 10, 15] },
+  ] },
+  { key: 'cardGrades', options: [{ key: 'cardGradesHover', type: 'toggle' }] },
   { key: 'bulkDownload' },
   { key: 'codeCopy' },
   { key: 'gradeChart', options: [{ key: 'gradeScale', type: 'select', values: [10, 20, 100] }] },

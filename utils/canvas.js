@@ -3,9 +3,10 @@
 // fetch "als de pagina": in Firefox draait gewone fetch in een content script met de rechten van de
 // extensie (andere cookie-/CORS-regels, relatieve URL's niet t.o.v. de pagina). `content.fetch` is
 // daar de fetch van de pagina zelf. Chrome doet dat standaard al.
+// Het opties-object moet daar eerst naar de paginacontext gekopieerd worden (cloneInto).
 export const pageFetch = typeof content !== 'undefined' && content && typeof content.fetch === 'function'
-  ? (...args) => content.fetch(...args)
-  : (...args) => fetch(...args);
+  ? (url, init) => content.fetch(url, init && typeof cloneInto === 'function' ? cloneInto(init, content) : init)
+  : (url, init) => fetch(url, init);
 
 // GET op de Canvas-API (zelfde domein, met de sessie van de gebruiker). Volgt de paginering
 // (Link: rel="next") zodat je bij >100 items niets mist. `maxPages` begrenst het aantal requests.
@@ -22,6 +23,20 @@ export async function canvasGet(path, maxPages = 10) {
     url = /<([^>]+)>;\s*rel="next"/.exec(resp.headers.get('Link') || '')?.[1] || null;
   }
   return all || [];
+}
+
+// POST/PUT/DELETE op de Canvas-API. Canvas vereist de CSRF-token uit de cookie `_csrf_token`.
+export async function canvasSend(method, path, body) {
+  const token = decodeURIComponent((document.cookie.match(/(?:^|;\s*)_csrf_token=([^;]+)/) || [])[1] || '');
+  const resp = await pageFetch(new URL(path, location.origin).href, {
+    method,
+    credentials: 'same-origin',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-Token': token },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!resp.ok) throw new Error('Canvas API ' + resp.status);
+  const text = await resp.text();
+  return text ? JSON.parse(text.replace(/^while\(1\);/, '')) : null;
 }
 
 export function courseIdFromPath() {

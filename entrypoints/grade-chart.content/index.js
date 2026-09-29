@@ -15,7 +15,20 @@ export default defineContentScript({
     if (!courseId || !table || !/\/courses\/\d+\/grades/.test(location.pathname)) return;
     const settings = await getSettings();
     if (!settings.gradeChart) return;
+    const style = document.createElement('style');
+    style.textContent = css;
+    document.head.appendChild(style);
+    document.documentElement.classList.toggle('sct-theme-dark', isDarkPage());
+    // Meteen een vak met laadicoon op de plaats van de grafiek, even hoog: de pagina verspringt
+    // dan niet als de gegevens binnenkomen.
+    const loading = document.createElement('div');
+    loading.id = 'sct-grade-chart-loading';
+    loading.setAttribute('role', 'status');
+    loading.innerHTML = '<span class="gc-spinner" aria-hidden="true"></span><span></span>';
+    loading.lastChild.textContent = t('gc_loading');
+    table.before(loading);
     const grades = await fetchGrades(courseId, settings.gradeScale);
+    loading.remove();
     if (grades.length) renderChart(table, grades, settings.gradeScale);
   },
 });
@@ -65,11 +78,6 @@ function stats(grades, scale) {
 }
 
 function renderChart(table, grades, scale) {
-  const style = document.createElement('style');
-  style.textContent = css;
-  document.head.appendChild(style);
-  document.documentElement.classList.toggle('sct-theme-dark', isDarkPage());
-
   const s = stats(grades, scale);
   const wrap = document.createElement('div');
   wrap.id = 'sct-grade-chart';

@@ -120,13 +120,14 @@ export async function renderSettings(container, options = {}) {
   }
 
   // ─── Sneltoetsen ───
+  // Elke groep als eigen kaart met kop, zodat meteen duidelijk is waar een sneltoets bij hoort.
   for (const g of SHORTCUTS) {
-    panels.shortcuts.appendChild(el('h2', { text: t(g.group) }));
     const table = el('table');
     for (const [keys, desc] of g.items) {
       table.appendChild(el('tr', {}, el('td', {}, el('kbd', { text: keys.startsWith('k_') ? t(keys) : keys })), el('td', { text: t(desc) })));
     }
-    panels.shortcuts.appendChild(table);
+    panels.shortcuts.appendChild(el('section', { class: 'sc-group' },
+      el('h2', {}, el('span', { text: t(g.group) }), el('small', { text: t(g.group + '_desc') })), table));
   }
   panels.shortcuts.appendChild(el('p', { class: 'note', text: t('sc_note') }));
 
