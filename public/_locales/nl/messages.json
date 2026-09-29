@@ -173,5 +173,10 @@
   "opt_pdfSlidesSmaller": { "message": "Dia\u0027s 1 stap kleiner openen" },
   "opt_pdfSlidesSmaller_desc": { "message": "Liggende documenten (presentaties) openen iets uitgezoomd zodat een hele dia in beeld past." },
   "opt_pdfHideScrollbars": { "message": "Schuifbalken verbergen" },
-  "opt_pdfHideScrollbars_desc": { "message": "Verbergt de schuifbalken in en rond de PDF-viewer voor een rustiger beeld." }
+  "opt_pdfHideScrollbars_desc": { "message": "Verbergt de schuifbalken in en rond de PDF-viewer voor een rustiger beeld." },
+
+  "feat_codeCopy": { "message": "Kopieerknop bij code" },
+  "feat_codeCopy_desc": { "message": "Voegt een kleine kopieerknop toe aan elk codeblok, zodat je de code niet zelf hoeft te selecteren." },
+  "cc_copy": { "message": "Code kopiëren" },
+  "cc_copied": { "message": "Gekopieerd!" }
 }

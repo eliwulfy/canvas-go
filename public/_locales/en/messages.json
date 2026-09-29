@@ -173,5 +173,10 @@
   "opt_pdfSlidesSmaller": { "message": "Open slides one step smaller" },
   "opt_pdfSlidesSmaller_desc": { "message": "Landscape documents (presentations) open slightly zoomed out so a whole slide fits." },
   "opt_pdfHideScrollbars": { "message": "Hide scrollbars" },
-  "opt_pdfHideScrollbars_desc": { "message": "Hides the scrollbars in and around the PDF viewer for a cleaner look." }
+  "opt_pdfHideScrollbars_desc": { "message": "Hides the scrollbars in and around the PDF viewer for a cleaner look." },
+
+  "feat_codeCopy": { "message": "Copy button for code" },
+  "feat_codeCopy_desc": { "message": "Adds a small copy button to every code block, so you do not have to select the code yourself." },
+  "cc_copy": { "message": "Copy code" },
+  "cc_copied": { "message": "Copied!" }
 }

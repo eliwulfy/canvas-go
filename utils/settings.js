@@ -19,7 +19,8 @@ export const DEFAULT_SETTINGS = {
   moduleShortcutTray: true,      // ... in het Courses-menu van de zijbalk
 
   bulkDownload: true,       // bestanden selecteren/downloaden (ook als ZIP) op de modulepagina
-  gradeChart: true,         // grafiek + statistieken boven de cijferpagina
+  codeCopy: true,           // kopieerknop in codeblokken
+  gradeChart: true,        // grafiek + statistieken boven de cijferpagina
   gradeScale: 10,           // cijfers tonen op 10, 20 of 100
 };
 
@@ -43,6 +44,7 @@ export const FEATURES = [
     { key: 'moduleShortcutTray', type: 'toggle' },
   ] },
   { key: 'bulkDownload' },
+  { key: 'codeCopy' },
   { key: 'gradeChart', options: [{ key: 'gradeScale', type: 'select', values: [10, 20, 100] }] },
 ];
 
