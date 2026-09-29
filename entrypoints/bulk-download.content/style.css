@@ -1,0 +1,92 @@
+/* Kleuren volgen de merkkleur van de school (Canvas-thema). */
+#sct-bd-toolbar, .sct-bd-actions {
+    --sct-bd-accent: var(--ic-brand-primary, #0374b5);
+    --sct-bd-soft: color-mix(in srgb, var(--sct-bd-accent) 10%, transparent);
+    --sct-bd-line: color-mix(in srgb, var(--sct-bd-accent) 30%, transparent);
+    --sct-bd-muted: #5b6b78;
+    --sct-bd-bg: #f4f8fb;
+    --sct-bd-ok: #1a9c4a;
+    --sct-bd-bad: #d93636;
+}
+.sct-theme-dark #sct-bd-toolbar, .sct-theme-dark .sct-bd-actions {
+    --sct-bd-accent: #56caf0;
+    --sct-bd-muted: #9fb2c0;
+    --sct-bd-bg: #1d2a36;
+    --sct-bd-ok: #4ade80;
+    --sct-bd-bad: #f87171;
+}
+
+#sct-bd-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 9px 16px;
+    background: var(--sct-bd-bg);
+    border: 1px solid var(--sct-bd-line);
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    font-size: 13px;
+}
+#sct-bd-toolbar[hidden], #sct-bd-toolbar [hidden] { display: none !important; }
+#sct-bd-toolbar .sct-bd-count { color: var(--sct-bd-muted); }
+#sct-bd-toolbar .sct-bd-count.active { color: var(--sct-bd-accent); font-weight: 600; }
+#sct-bd-toolbar .sct-bd-right { display: inline-flex; gap: 6px; margin-left: auto; }
+.sct-bd-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border: 1px solid var(--sct-bd-line);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--sct-bd-accent);
+    font: inherit;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.sct-bd-btn:hover { background: var(--sct-bd-soft); }
+.sct-bd-btn:disabled { opacity: 0.4; cursor: default; background: transparent; }
+.sct-bd-btn.sct-bd-primary { background: var(--sct-bd-accent); border-color: transparent; color: #fff; }
+.sct-theme-dark .sct-bd-btn.sct-bd-primary { color: #0b1a24; }
+.sct-bd-btn.sct-bd-plain { color: var(--sct-bd-muted); font-weight: 500; }
+.sct-bd-btn.sct-bd-cancel { color: var(--sct-bd-bad); border-color: currentColor; }
+.sct-bd-btn svg { width: 14px; height: 14px; flex: none; }
+.sct-bd-progress { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--sct-bd-accent); transition: width 0.2s ease-out; }
+
+/* Acties per rij (bestand / tussenkopje / module) */
+.sct-bd-row { display: flex !important; align-items: center !important; }
+.sct-bd-row > .ig-info { flex: 1 1 auto !important; min-width: 0 !important; }
+.sct-bd-actions { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 0 10px; }
+.sct-bd-actions.sct-bd-push { margin-left: auto; }
+.sct-bd-actions input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--sct-bd-accent);
+    cursor: pointer;
+}
+.sct-bd-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid var(--sct-bd-line);
+    border-radius: 5px;
+    background: var(--sct-bd-soft);
+    color: var(--sct-bd-accent);
+    cursor: pointer;
+}
+.sct-bd-icon:disabled { opacity: 0.4; cursor: default; }
+.sct-bd-icon svg { width: 13px; height: 13px; }
+.sct-bd-icon[data-state="done"] { color: var(--sct-bd-ok); border-color: currentColor; background: transparent; }
+.sct-bd-icon[data-state="error"] { color: var(--sct-bd-bad); border-color: currentColor; background: transparent; }

@@ -1,5 +1,6 @@
 import { CANVAS_MATCHES } from '@/utils/matches';
 import { getSettings } from '@/utils/settings';
+import { canvasGet } from '@/utils/canvas';
 
 // Canvas-pagina rond de PDF-viewer: viewer groter maken, Vorige/Volgende laten meescrollen,
 // thema + bestandsnaam doorgeven aan de viewer-iframe en de Download-link mét notities laten werken.
@@ -46,10 +47,7 @@ export default defineContentScript({
       if (fileNamePromise) return fileNamePromise;
       const id = (fileDownloadLink()?.getAttribute('href') || '').match(/\/files\/(\d+)\/download/)?.[1];
       if (!id) return Promise.resolve('');
-      fileNamePromise = fetch('/api/v1/files/' + id, { headers: { Accept: 'application/json' } })
-        .then((r) => r.text())
-        .then((txt) => JSON.parse(txt.replace(/^while\(1\);/, '')).display_name || '')
-        .catch(() => '');
+      fileNamePromise = canvasGet('/api/v1/files/' + id).then((f) => f.display_name || '').catch(() => '');
       return fileNamePromise;
     }
 

@@ -1,0 +1,77 @@
+#sct-grade-chart {
+    --gc-surface: rgba(245, 245, 245, 0.7);
+    --gc-header: rgba(235, 235, 235, 0.9);
+    --gc-border: rgba(0, 0, 0, 0.12);
+    --gc-text: #2d3b45;
+    --gc-strong: #111820;
+    --gc-muted: #5c6670;
+    --gc-brand: var(--ic-brand-primary, #0082a1);
+    --gc-good: #179e40;
+    --gc-medium: #c97400;
+    --gc-bad: #d12c2c;
+    --gc-class: #555555;
+    --gc-tip-bg: #ffffff;
+    --gc-tip-border: #cccccc;
+    position: relative;
+    margin-bottom: 32px;
+    border: 1px solid var(--gc-border);
+    border-radius: 8px;
+    color: var(--gc-text);
+    font-size: 13px;
+}
+.sct-theme-dark #sct-grade-chart {
+    --gc-surface: rgba(30, 35, 45, 0.4);
+    --gc-header: rgba(40, 45, 55, 0.8);
+    --gc-border: rgba(255, 255, 255, 0.12);
+    --gc-text: #e0e6ed;
+    --gc-strong: #ffffff;
+    --gc-muted: #8794a1;
+    --gc-brand: #00b4d8;
+    --gc-good: #2eca6a;
+    --gc-medium: #f8981d;
+    --gc-bad: #e23636;
+    --gc-class: #ffffff;
+    --gc-tip-bg: #2d323e;
+    --gc-tip-border: #3f4452;
+}
+#sct-grade-chart .gc-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    background: var(--gc-header);
+    border-bottom: 1px solid var(--gc-border);
+    border-radius: 8px 8px 0 0;
+}
+#sct-grade-chart .gc-title { color: var(--gc-strong); font-weight: 600; font-size: 14px; }
+#sct-grade-chart .gc-legend { color: var(--gc-muted); font-size: 12px; }
+#sct-grade-chart .gc-legend b { font-size: 14px; margin: 0 4px 0 12px; }
+#sct-grade-chart .gc-stats { display: flex; background: var(--gc-surface); border-bottom: 1px solid var(--gc-border); }
+#sct-grade-chart .gc-stat { flex: 1; padding: 14px 8px; text-align: center; }
+#sct-grade-chart .gc-stat + .gc-stat { border-left: 1px solid var(--gc-border); }
+#sct-grade-chart .gc-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gc-muted); margin-bottom: 6px; }
+#sct-grade-chart .gc-value { font-size: 22px; font-weight: 300; color: var(--gc-strong); }
+#sct-grade-chart .gc-value small { font-size: 14px; color: var(--gc-muted); }
+#sct-grade-chart canvas { display: block; width: 100%; height: 380px; background: var(--gc-surface); border-radius: 0 0 8px 8px; }
+#sct-grade-chart .gc-tip {
+    position: absolute;
+    display: none;
+    padding: 10px 12px;
+    background: var(--gc-tip-bg);
+    border: 1px solid var(--gc-tip-border);
+    border-radius: 6px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    font-size: 12px;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 100;
+}
+#sct-grade-chart .gc-tip .gc-tip-title { font-weight: 600; }
+#sct-grade-chart .gc-tip .gc-tip-sub { color: var(--gc-muted); font-size: 11px; margin: 2px 0 6px; }
+#sct-grade-chart .gc-tip .gc-tip-val { color: var(--gc-strong); font-size: 14px; font-weight: 600; }
+#sct-grade-chart .gc-tip .gc-tip-extra { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--gc-border); font-size: 11px; }
+#sct-grade-chart .gc-good { color: var(--gc-good); }
+#sct-grade-chart .gc-bad { color: var(--gc-bad); }
+#sct-grade-chart .gc-muted { color: var(--gc-muted); }

@@ -8,7 +8,8 @@ document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = msg(
 const settings = await getSettings();
 const list = document.getElementById('features');
 
-for (const key of Object.keys(DEFAULT_SETTINGS)) {
+// Voorlopig enkel de aan/uit-schakelaars; extra opties komen in het instellingenmenu.
+for (const key of Object.keys(DEFAULT_SETTINGS).filter((k) => typeof DEFAULT_SETTINGS[k] === 'boolean')) {
   const li = document.createElement('li');
   li.innerHTML = '<label><input type="checkbox"><span class="name"></span></label><p class="desc"></p>';
   const input = li.querySelector('input');

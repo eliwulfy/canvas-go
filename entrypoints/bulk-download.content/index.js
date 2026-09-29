@@ -1,0 +1,325 @@
+import { zip } from 'fflate';
+import css from './style.css?raw';
+import { CANVAS_MATCHES } from '@/utils/matches';
+import { getSettings } from '@/utils/settings';
+import { canvasGet, courseIdFromPath, isDarkPage, pageFetch, triggerDownload } from '@/utils/canvas';
+
+// Bestanden selecteren en downloaden vanaf de modulepagina: per bestand, per tussenkopje, per
+// module of alles, los of als één ZIP. Werkt op elke pagina met de modulelijst (#context_modules),
+// ook een cursus-startpagina die de modules toont.
+export default defineContentScript({
+  matches: CANVAS_MATCHES,
+  runAt: 'document_idle',
+  async main() {
+    const list = document.getElementById('context_modules');
+    const courseId = courseIdFromPath();
+    if (!list || !courseId) return;
+    const settings = await getSettings();
+    if (!settings.bulkDownload) return;
+    startBulkDownload(list, courseId);
+  },
+});
+
+const t = (key, subs) => browser.i18n.getMessage(key, subs);
+
+const ICON = {
+  download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+  zip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><rect x="1" y="3" width="22" height="5" rx="1"/><line x1="10" y1="12" x2="14" y2="12"/></svg>',
+  done: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  retry: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
+};
+
+function startBulkDownload(list, courseId) {
+  const style = document.createElement('style');
+  style.textContent = css;
+  document.head.appendChild(style);
+  document.documentElement.classList.toggle('sct-theme-dark', isDarkPage());
+
+  const files = new Map();      // module-item-id -> { itemId, fileId, title, name, size, url, moduleId, subId }
+  const groups = new Map();     // 'm<moduleId>' / 's<subheaderItemId>' -> [itemId]
+  const selected = new Set();
+  let busy = false;
+  let cancelled = false;
+
+  // ─── Toolbar ───
+  const bar = document.createElement('div');
+  bar.id = 'sct-bd-toolbar';
+  bar.innerHTML =
+    '<span class="sct-bd-count"></span>' +
+    '<button type="button" class="sct-bd-btn sct-bd-plain" data-act="all"></button>' +
+    '<button type="button" class="sct-bd-btn sct-bd-plain" data-act="none"></button>' +
+    '<span class="sct-bd-right">' +
+      '<button type="button" class="sct-bd-btn" data-act="zip">' + ICON.zip + '<span></span></button>' +
+      '<button type="button" class="sct-bd-btn sct-bd-primary" data-act="dl">' + ICON.download + '<span></span></button>' +
+      '<button type="button" class="sct-bd-btn sct-bd-cancel" data-act="cancel" hidden></button>' +
+    '</span>' +
+    '<div class="sct-bd-progress"></div>';
+  bar.querySelector('[data-act="all"]').textContent = t('bd_selectAll');
+  bar.querySelector('[data-act="none"]').textContent = t('bd_selectNone');
+  bar.querySelector('[data-act="cancel"]').textContent = t('bd_cancel');
+  const countEl = bar.querySelector('.sct-bd-count');
+  const zipBtn = bar.querySelector('[data-act="zip"]');
+  const dlBtn = bar.querySelector('[data-act="dl"]');
+  const cancelBtn = bar.querySelector('[data-act="cancel"]');
+  const progress = bar.querySelector('.sct-bd-progress');
+  bar.addEventListener('click', (e) => {
+    const act = e.target.closest('button')?.dataset.act;
+    if (act === 'all') setSelected([...files.keys()], true);
+    else if (act === 'none') setSelected([...files.keys()], false);
+    else if (act === 'dl') downloadSelected(false);
+    else if (act === 'zip') downloadSelected(true);
+    else if (act === 'cancel') cancelled = true;
+  });
+  bar.hidden = true;             // pas tonen als er bestanden zijn
+  list.before(bar);
+
+  function formatSize(bytes) {
+    return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+  }
+
+  function updateToolbar() {
+    const n = selected.size;
+    let total = 0, unknown = 0;
+    for (const id of selected) { const f = files.get(id); if (f.size) total += f.size; else unknown++; }
+    let text = t('bd_selected', [String(n)]);
+    if (n && !unknown) text += ' · ' + formatSize(total);
+    countEl.textContent = text;
+    countEl.classList.toggle('active', n > 0);
+    if (!busy) {
+      zipBtn.lastChild.textContent = n ? t('bd_zipCount', [String(n)]) : t('bd_zip');
+      dlBtn.lastChild.textContent = n ? t('bd_downloadCount', [String(n)]) : t('bd_download');
+    }
+    zipBtn.disabled = dlBtn.disabled = busy || !n;
+  }
+
+  // ─── Selectie ───
+  function setSelected(ids, on) {
+    ids.forEach((id) => (on ? selected.add(id) : selected.delete(id)));
+    if (on) loadInfo(ids);
+    renderChecks();
+  }
+
+  function renderChecks() {
+    list.querySelectorAll('.sct-bd-actions input[type="checkbox"]').forEach((cb) => {
+      const ids = cb.dataset.file ? [cb.dataset.file] : groups.get(cb.dataset.group) || [];
+      const n = ids.filter((id) => selected.has(id)).length;
+      cb.checked = n > 0 && n === ids.length;
+      cb.indeterminate = n > 0 && n < ids.length;
+    });
+    updateToolbar();
+  }
+
+  // ─── Bestandsinfo (downloadlink + grootte), max 4 tegelijk ───
+  const infoQueue = [];
+  let infoActive = 0;
+  function loadInfo(ids) {
+    ids.forEach((id) => { const f = files.get(id); if (!f.url && !f.pending) { f.pending = true; infoQueue.push(f); } });
+    pumpInfo();
+  }
+  function pumpInfo() {
+    while (infoActive < 4 && infoQueue.length) {
+      const f = infoQueue.shift();
+      infoActive++;
+      fileInfo(f).catch(() => {}).finally(() => { infoActive--; updateToolbar(); pumpInfo(); });
+    }
+  }
+  async function fileInfo(f) {
+    if (f.url) return f;
+    const data = await canvasGet(`/api/v1/courses/${courseId}/files/${f.fileId}`);
+    f.url = data.url;
+    f.size = data.size || 0;
+    f.name = data.display_name || data.filename || f.title;
+    return f;
+  }
+
+  async function fetchBlob(f) {
+    await fileInfo(f);
+    const resp = await pageFetch(f.url, { credentials: 'include' });
+    if (!resp.ok) throw new Error(String(resp.status));
+    return resp.blob();
+  }
+
+  function setRowState(f, state) {
+    const btn = document.querySelector(`#context_module_item_${f.itemId} .sct-bd-icon`);
+    if (!btn) return;
+    btn.dataset.state = state || '';
+    btn.innerHTML = state === 'done' ? ICON.done : state === 'error' ? ICON.retry : ICON.download;
+    btn.title = state === 'done' ? t('bd_done') : state === 'error' ? t('bd_failed') : t('bd_download');
+  }
+
+  async function downloadOne(f) {
+    try {
+      triggerDownload(await fetchBlob(f), f.name);
+      setRowState(f, 'done');
+    } catch (e) {
+      // Blob ophalen mislukt (bv. CORS bij de bestandsserver van een school): gewoon de link openen.
+      if (f.url) { location.assign(f.url); setRowState(f, 'done'); }
+      else setRowState(f, 'error');
+    }
+  }
+
+  // Unieke namen binnen een ZIP ("x.pdf", "x (2).pdf", ...)
+  function uniqueName(name, used) {
+    let n = used.get(name) || 0;
+    used.set(name, n + 1);
+    if (!n) return name;
+    const dot = name.lastIndexOf('.');
+    return dot > 0 ? `${name.slice(0, dot)} (${n + 1})${name.slice(dot)}` : `${name} (${n + 1})`;
+  }
+
+  async function downloadSelected(asZip) {
+    const items = [...selected].map((id) => files.get(id));
+    if (!items.length || busy) return;
+    busy = true;
+    cancelled = false;
+    cancelBtn.hidden = false;
+    updateToolbar();
+    const label = (asZip ? zipBtn : dlBtn).lastChild;
+    const entries = {};
+    const used = new Map();
+    let failed = 0;
+
+    for (let i = 0; i < items.length && !cancelled; i++) {
+      label.textContent = t(asZip ? 'bd_packing' : 'bd_downloading', [String(i + 1), String(items.length)]);
+      progress.style.width = ((i + 1) / items.length) * 100 + '%';
+      const f = items[i];
+      try {
+        const blob = await fetchBlob(f);
+        if (asZip) entries[uniqueName(f.name, used)] = [new Uint8Array(await blob.arrayBuffer()), { level: 0 }];
+        else { triggerDownload(blob, f.name); await new Promise((r) => setTimeout(r, 300)); }
+        setRowState(f, 'done');
+      } catch (e) {
+        failed++;
+        setRowState(f, 'error');
+      }
+    }
+
+    if (asZip && !cancelled && Object.keys(entries).length) {
+      label.textContent = t('bd_makingZip');
+      // level 0 = enkel inpakken: PDF's/pptx zijn al gecomprimeerd, dus dat is veel sneller.
+      const data = await new Promise((resolve, reject) => zip(entries, (err, out) => (err ? reject(err) : resolve(out))));
+      const courseName = (document.title.split(':').pop() || 'canvas').trim().replace(/[\\/:*?"<>|]+/g, '_');
+      triggerDownload(new Blob([data], { type: 'application/zip' }), `${courseName} ${new Date().toISOString().slice(0, 10)}.zip`);
+    }
+
+    label.textContent = cancelled ? t('bd_cancelled') : failed ? t('bd_someFailed', [String(failed)]) : t('bd_ready');
+    cancelBtn.hidden = true;
+    setTimeout(() => { busy = false; progress.style.width = '0'; updateToolbar(); }, 2500);
+  }
+
+  // ─── Knoppen in de modulelijst ───
+  function checkbox(title, attrs) {
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.title = title;
+    cb.setAttribute('aria-label', title);
+    Object.assign(cb.dataset, attrs);
+    return cb;
+  }
+
+  function actionsWrap(extraClass) {
+    const wrap = document.createElement('div');
+    wrap.className = 'sct-bd-actions' + (extraClass ? ' ' + extraClass : '');
+    // Klikken hier mag de module niet in-/uitklappen of het item openen.
+    wrap.addEventListener('click', (e) => e.stopPropagation());
+    return wrap;
+  }
+
+  function fileActions(f) {
+    const wrap = actionsWrap();
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sct-bd-icon';
+    btn.innerHTML = ICON.download;
+    btn.title = t('bd_download');
+    btn.addEventListener('mouseenter', () => { if (f.size && !btn.dataset.state) btn.title = t('bd_download') + ' (' + formatSize(f.size) + ')'; });
+    btn.addEventListener('click', async (e) => {
+      e.preventDefault(); e.stopPropagation();
+      btn.disabled = true;
+      await downloadOne(f);
+      btn.disabled = false;
+    });
+    wrap.append(btn, checkbox(t('bd_select'), { file: f.itemId }));
+    return wrap;
+  }
+
+  function groupActions(key, title, push) {
+    const wrap = actionsWrap(push ? 'sct-bd-push' : '');
+    wrap.appendChild(checkbox(title, { group: key }));
+    return wrap;
+  }
+
+  // Voegt ontbrekende knoppen toe; geeft true terug als alles erin zit.
+  function inject() {
+    let pending = 0;
+    for (const f of files.values()) {
+      const li = document.getElementById('context_module_item_' + f.itemId);
+      const row = li && li.querySelector('.ig-row');
+      if (!row) { pending++; continue; }
+      if (row.querySelector('.sct-bd-actions')) continue;
+      row.classList.add('sct-bd-row');
+      row.appendChild(fileActions(f));
+    }
+    for (const [key, ids] of groups) {
+      if (!ids.length) continue;
+      const isModule = key[0] === 'm';
+      const id = key.slice(1);
+      const host = isModule
+        ? document.querySelector(`#context_module_${id} .ig-header`)
+        : document.querySelector(`#context_module_item_${id} .ig-row`);
+      if (!host) { pending++; continue; }
+      if (host.querySelector(':scope > .sct-bd-actions')) continue;
+      host.classList.add('sct-bd-row');
+      host.appendChild(groupActions(key, t(isModule ? 'bd_selectModule' : 'bd_selectSection'), isModule));
+    }
+    renderChecks();
+    return pending === 0;
+  }
+
+  list.addEventListener('change', (e) => {
+    const cb = e.target.closest('.sct-bd-actions input[type="checkbox"]');
+    if (!cb) return;
+    const ids = cb.dataset.file ? [cb.dataset.file] : groups.get(cb.dataset.group) || [];
+    setSelected(ids, cb.checked);
+  });
+
+  // ─── Laden ───
+  (async () => {
+    let modules;
+    try { modules = await canvasGet(`/api/v1/courses/${courseId}/modules?include[]=items&per_page=100`); }
+    catch (e) {
+      if (import.meta.env.MODE === 'development') document.documentElement.dataset.sctError = 'bulk-download: ' + e.message;
+      bar.remove();
+      return;
+    }
+    for (const mod of modules) {
+      // Bij grote modules laat Canvas `items` weg: dan apart ophalen.
+      const items = mod.items || (await canvasGet(mod.items_url + (mod.items_url.includes('?') ? '&' : '?') + 'per_page=100').catch(() => []));
+      const modKey = 'm' + mod.id;
+      groups.set(modKey, []);
+      let subKey = null;
+      for (const item of items) {
+        if (item.type === 'SubHeader') { subKey = 's' + item.id; groups.set(subKey, []); continue; }
+        if (item.type !== 'File' || !item.content_id) continue;
+        const id = String(item.id);
+        files.set(id, { itemId: id, fileId: item.content_id, title: item.title, name: item.title, size: 0, url: null, moduleId: mod.id });
+        groups.get(modKey).push(id);
+        if (subKey) groups.get(subKey).push(id);
+      }
+    }
+    if (!files.size) { bar.remove(); return; }
+    bar.hidden = false;
+    updateToolbar();
+
+    // Canvas kan items later (her)renderen: enkel de modulelijst volgen, gebundeld per frame.
+    if (inject()) return;
+    let queued = false;
+    const obs = new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; if (inject()) obs.disconnect(); });
+    });
+    obs.observe(list, { childList: true, subtree: true });
+    setTimeout(() => obs.disconnect(), 60000);
+  })();
+}
