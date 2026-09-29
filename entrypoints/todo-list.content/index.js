@@ -265,9 +265,9 @@ async function startTodo(side, settings) {
     addBtn.addEventListener('click', async () => {
       f.hidden = !f.hidden;
       if (f.hidden) return;
+      // Standaard: vandaag om 23:59
       const d = new Date();
-      d.setHours(23, 59, 0, 0);
-      when.value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      when.value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10) + 'T23:59';
       title.focus();
       if (!coursesLoaded) {
         coursesLoaded = true;

@@ -216,7 +216,6 @@
   "todo_noDetails": { "message": "No description" },
   "todo_newTitle": { "message": "What do you need to do?" },
   "todo_newDate": { "message": "Date and time" },
-  "todo_newCourse": { "message": "Course" },
   "todo_noCourse": { "message": "No course" },
   "todo_cancel": { "message": "Cancel" },
   "todo_save": { "message": "Save" },
@@ -226,5 +225,10 @@
   "type_announcement": { "message": "Announcement" },
   "type_planner_note": { "message": "To-do" },
   "type_wiki_page": { "message": "Page" },
-  "type_calendar_event": { "message": "Event" }
+  "type_calendar_event": { "message": "Event" },
+
+  "todo_newTitleLabel": { "message": "Task" },
+  "todo_newDay": { "message": "Date" },
+  "todo_newTime": { "message": "Time" },
+  "todo_newCourse": { "message": "Course (optional)" }
 }

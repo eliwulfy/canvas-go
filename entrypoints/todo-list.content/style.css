@@ -19,7 +19,9 @@
     border-bottom: 1px solid var(--td-line);
 }
 #sct-todo .td-head + .td-list { margin-top: 0; }
-#sct-todo h2 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+/* Canvas geeft h2's in de zijbalk een eigen rand: hier zit de rand op de hele kopregel. */
+#sct-todo h2 { margin: 0 !important; padding: 0 !important; border: 0 !important; font-size: 1.1rem; font-weight: 700; }
+#sct-todo .td-head .btn { margin: 0; }
 #sct-todo .td-section + .td-section { margin-top: 20px; }
 #sct-todo .td-list { list-style: none; margin: 0; padding: 0; }
 #sct-todo .td-empty { margin: 6px 0; color: var(--td-muted); font-size: 0.875rem; }
@@ -91,10 +93,42 @@
 #sct-todo .td-menu button:hover { background: var(--td-soft); }
 
 /* Nieuw item toevoegen */
-#sct-todo .td-add { display: grid; gap: 6px; margin: 0 0 10px; padding: 10px; border: 1px solid var(--td-line); border-radius: 4px; }
+#sct-todo .td-add {
+    display: grid;
+    gap: 8px;
+    margin: 0 0 12px;
+    padding: 10px;
+    border: 1px solid var(--td-line);
+    border-radius: 4px;
+}
 #sct-todo .td-add[hidden] { display: none; }
-#sct-todo .td-add input, #sct-todo .td-add select { width: 100%; box-sizing: border-box; margin: 0; }
+/* Alle velden even hoog en in dezelfde stijl: Canvas geeft elk type (tekst, datum, select) een eigen
+   hoogte/marge, waardoor ze over elkaar schoven. */
+#sct-todo .td-add input, #sct-todo .td-add select {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: 34px;
+    margin: 0;
+    padding: 0 8px;
+    border: 1px solid var(--td-line);
+    border-radius: 4px;
+    background: #fff;
+    color: #2d3b45;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: normal;
+    box-shadow: none;
+}
+.sct-theme-dark #sct-todo .td-add input, .sct-theme-dark #sct-todo .td-add select { background: #1e2227; color: #e8eaed; }
+#sct-todo .td-add input:focus, #sct-todo .td-add select:focus {
+    outline: 2px solid var(--ic-brand-primary, #0374b5);
+    outline-offset: -1px;
+    border-color: transparent;
+}
 #sct-todo .td-add .td-add-actions { display: flex; justify-content: flex-end; gap: 6px; }
+#sct-todo .td-add .td-add-actions .btn { margin: 0; }
 
 /* Voorbeeld bij hover */
 #sct-todo-preview {

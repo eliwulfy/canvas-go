@@ -39,6 +39,38 @@ export async function canvasSend(method, path, body) {
   return text ? JSON.parse(text.replace(/^while\(1\);/, '')) : null;
 }
 
+// Voor scripts die al bij document_start draaien: wacht tot het element met dit id in de DOM zit
+// (de parser is er voorbij). Geeft null als het er dan nog niet is: standaard na DOMContentLoaded,
+// met untilLoad na het load-event (voor elementen die Canvas pas via JavaScript aanmaakt).
+// De observer stopt meteen zodra het element er is.
+export function whenElement(id, untilLoad = false) {
+  return new Promise((resolve) => {
+    const found = document.getElementById(id);
+    const done = untilLoad ? document.readyState === 'complete' : document.readyState !== 'loading';
+    if (found || done) { resolve(found); return; }
+    const obs = new MutationObserver(() => {
+      const el = document.getElementById(id);
+      if (el) { obs.disconnect(); resolve(el); }
+    });
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+    const giveUp = () => { obs.disconnect(); resolve(document.getElementById(id)); };
+    if (untilLoad) window.addEventListener('load', giveUp, { once: true });
+    else document.addEventListener('DOMContentLoaded', giveUp, { once: true });
+  });
+}
+
+// Roept `fn` op bij wijzigingen onder `root`, gebundeld per microtask: nog vóór de browser tekent,
+// dus zonder zichtbare vertraging, maar niet voor elke losse mutatie apart.
+export function onMutations(root, fn) {
+  let queued = false;
+  new MutationObserver(() => {
+    if (queued) return;
+    queued = true;
+    queueMicrotask(() => { queued = false; fn(); });
+  }).observe(root, { childList: true, subtree: true });
+  fn();
+}
+
 export function courseIdFromPath() {
   return location.pathname.match(/\/courses\/(\d+)/)?.[1] || null;
 }

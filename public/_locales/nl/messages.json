@@ -216,7 +216,6 @@
   "todo_noDetails": { "message": "Geen beschrijving" },
   "todo_newTitle": { "message": "Wat moet je doen?" },
   "todo_newDate": { "message": "Datum en tijd" },
-  "todo_newCourse": { "message": "Cursus" },
   "todo_noCourse": { "message": "Geen cursus" },
   "todo_cancel": { "message": "Annuleren" },
   "todo_save": { "message": "Opslaan" },
@@ -226,5 +225,10 @@
   "type_announcement": { "message": "Aankondiging" },
   "type_planner_note": { "message": "Taak" },
   "type_wiki_page": { "message": "Pagina" },
-  "type_calendar_event": { "message": "Gebeurtenis" }
+  "type_calendar_event": { "message": "Gebeurtenis" },
+
+  "todo_newTitleLabel": { "message": "Taak" },
+  "todo_newDay": { "message": "Datum" },
+  "todo_newTime": { "message": "Uur" },
+  "todo_newCourse": { "message": "Cursus (optioneel)" }
 }

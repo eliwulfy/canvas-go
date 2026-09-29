@@ -1,17 +1,20 @@
 import { CANVAS_MATCHES } from '@/utils/matches';
 import { getSettings } from '@/utils/settings';
-import { canvasGet } from '@/utils/canvas';
+import { canvasGet, whenElement, onMutations } from '@/utils/canvas';
 
 // Huidig cijfer (%) als badge linksboven op elke cursuskaart van het dashboard.
 // Eén API-call voor alle cursussen; "--%" als er (nog) geen cijfer is of de docent het verbergt.
+// Start bij document_start: de API-call loopt al terwijl de pagina laadt.
 export default defineContentScript({
   matches: CANVAS_MATCHES,
-  runAt: 'document_idle',
+  runAt: 'document_start',
   async main() {
-    const root = document.getElementById('dashboard');
-    if (!root) return;
+    if (window.top !== window || location.pathname !== '/') return;
     const settings = await getSettings();
     if (!settings.cardGrades) return;
+    const coursesPromise = canvasGet('/api/v1/courses?enrollment_state=active&include[]=total_scores&per_page=100').catch(() => null);
+    const root = await whenElement('dashboard');
+    if (!root) return;
 
     const style = document.createElement('style');
     style.textContent = `
@@ -26,17 +29,15 @@ export default defineContentScript({
       .sct-card-grades-hover .ic-DashboardCard:hover .sct-card-grade,
       .sct-card-grades-hover .ic-DashboardCard:focus-within .sct-card-grade { opacity: 1; }
     `;
-    document.head.appendChild(style);
+    (document.head || document.documentElement).appendChild(style);
     document.documentElement.classList.toggle('sct-card-grades-hover', settings.cardGradesHover);
 
-    let scores;
-    try {
-      const courses = await canvasGet('/api/v1/courses?enrollment_state=active&include[]=total_scores&per_page=100');
-      scores = new Map(courses.map((c) => {
-        const e = (c.enrollments || []).find((en) => en.type === 'student' || en.role === 'StudentEnrollment');
-        return [String(c.id), e && typeof e.computed_current_score === 'number' ? e.computed_current_score : null];
-      }));
-    } catch (e) { return; }
+    const courses = await coursesPromise;
+    if (!courses) return;
+    const scores = new Map(courses.map((c) => {
+      const e = (c.enrollments || []).find((en) => en.type === 'student' || en.role === 'StudentEnrollment');
+      return [String(c.id), e && typeof e.computed_current_score === 'number' ? e.computed_current_score : null];
+    }));
 
     function addBadges() {
       root.querySelectorAll('.ic-DashboardCard:not([data-sct-grade])').forEach((card) => {
@@ -53,13 +54,7 @@ export default defineContentScript({
       });
     }
 
-    // Kaarten worden door React gerenderd: enkel het dashboard volgen, gebundeld per frame.
-    let queued = false;
-    new MutationObserver(() => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(() => { queued = false; if (root.querySelector('.ic-DashboardCard:not([data-sct-grade])')) addBadges(); });
-    }).observe(root, { childList: true, subtree: true });
-    addBadges();
+    // Kaarten worden door React gerenderd: enkel het dashboard volgen.
+    onMutations(root, () => { if (root.querySelector('.ic-DashboardCard:not([data-sct-grade])')) addBadges(); });
   },
 });
