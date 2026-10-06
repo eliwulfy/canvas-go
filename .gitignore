@@ -3,3 +3,8 @@ node_modules
 .wxt
 web-ext.config.ts
 *.log
+
+# Mozilla-sleutels en ondertekende builds (nooit committen)
+.env.amo
+signed/
+web-ext-artifacts/

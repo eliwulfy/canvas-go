@@ -17,8 +17,8 @@ export default defineConfig({
       browser_specific_settings: {
         gecko: {
           id: 'canvas-go@eliwulfy',
-          // world: 'MAIN' voor content scripts bestaat pas sinds Firefox 128
-          strict_min_version: '128.0',
+          // world: 'MAIN' (Firefox 128+) en data_collection_permissions (Firefox 140+)
+          strict_min_version: '140.0',
           data_collection_permissions: { required: ['none'] },
         },
       },
