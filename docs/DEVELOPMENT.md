@@ -3,9 +3,12 @@
 Current plan and progress: [plan-0.5.md](plan-0.5.md). Work in small steps, one commit per step.
 
 ## Commands
-- `npm run dev`: builds `.output/chrome-mv3` and hot-reloads it. Load that folder once as an
-  unpacked extension in Chrome (no browser is launched); `npm run build` writes to the same folder,
-  so restart `npm run dev` after a production build. `npm run dev:firefox` does the same for Firefox.
+- `npm run dev`: hot-reloading build in `.output/chrome-mv3-dev` (no browser is launched). In dev
+  mode WXT registers the content scripts from the background only while the dev server runs, so
+  the owner's everyday Chrome loads the production build `.output/chrome-mv3` instead
+  (`npm run build`; Chrome picks up a new build after a reload of the extension or a restart).
+- Autonomous testing: Firefox through the firefox-devtools MCP (`install_extension` with
+  `.output/firefox-mv2`; installing over the same id keeps the settings, uninstalling wipes them).
 - `npm run build` / `npm run build:firefox`: production builds in `.output/`.
 - `npm test`: unit tests for the pure logic (`node:test`).
 - `npm run sign:firefox`: builds, uploads extension + source to Mozilla (unlisted) and saves the

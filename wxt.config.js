@@ -6,8 +6,6 @@ export default defineConfig({
   // `npm run dev` only builds and hot-reloads: the extension is loaded once into the normal browser
   // (logged in to Canvas) instead of a fresh profile WXT would launch.
   webExt: { disabled: true },
-  // Dev and production builds share `.output/chrome-mv3`, the folder loaded unpacked in Chrome.
-  outDirTemplate: '{{browser}}-mv{{manifestVersion}}',
   manifest: ({ browser }) => ({
     name: '__MSG_extName__',
     short_name: '__MSG_extShortName__',
