@@ -994,7 +994,7 @@ function startViewer(cfg) {
     // Storage per document in localStorage (same stable key as the reading position).
     //   text:      {id, page, x, y, w, text, size, color, bold, bg}
     //   highlight: {id, type: 'mark', page, x, y, w, h, color}
-    const NOTE_COLORS = ['auto', '#e53935', '#1e88e5', '#43a047', '#8e24aa', '#fb8c00'];
+    const NOTE_COLORS = ['#151515', '#f2f2f2', '#e53935', '#1e88e5', '#43a047', '#8e24aa', '#fb8c00'];
     const NOTE_BGS = ['none', 'paper', 'yellow'];
     const NOTE_BG_LABELS = { none: t('pdf_bgNone'), paper: t('pdf_bgPaper'), yellow: t('pdf_bgYellow') };
     const MARK_COLORS = ['#ffe100', '#6ee05a', '#ff6eb4', '#5abeff'];
@@ -1536,9 +1536,8 @@ function startViewer(cfg) {
         m.id = 'sct-note-menu';
         const swatch = (act, val, fill, title) =>
             '<button type="button" class="sct-nm-swatch" data-act="' + act + '" data-val="' + val + '" title="' + title + '"><i style="background:' + fill + '"></i></button>';
-        const colors = NOTE_COLORS.map((c) => swatch('color', c,
-            c === 'auto' ? 'linear-gradient(135deg, #151515 50%, #f2f2f2 50%)' : c,
-            c === 'auto' ? t('pdf_colorAuto') : t('pdf_color'))).join('');
+        const colors = NOTE_COLORS.map((c) => swatch('color', c, c,
+            c === '#151515' ? t('pdf_colorBlack') : c === '#f2f2f2' ? t('pdf_colorWhite') : t('pdf_color'))).join('');
         const bgs = NOTE_BGS.map((b) => swatch('bg', b,
             b === 'yellow' ? '#fff3a0' : b === 'paper' ? '#ffffff' : 'transparent', NOTE_BG_LABELS[b])).join('');
         const marks = MARK_COLORS.map((c) => swatch('mark-color', c, c, t('pdf_markColor'))).join('');
@@ -1577,7 +1576,10 @@ function startViewer(cfg) {
         } else {
             m.querySelector('.sct-nm-size').textContent = Math.round(n.size * 1000);
             m.querySelector('[data-act="bold"]').classList.toggle('active', !!n.bold);
-            m.querySelectorAll('[data-act="color"]').forEach((b) => b.classList.toggle('active', b.dataset.val === (n.color || 'auto')));
+            // Older notes and new ones default to 'auto' (black, white on dark slides): mark the colour it shows.
+            const color = n.color && n.color !== 'auto' ? n.color
+                : document.documentElement.classList.contains('sct-dark-slides-mode') ? '#f2f2f2' : '#151515';
+            m.querySelectorAll('[data-act="color"]').forEach((b) => b.classList.toggle('active', b.dataset.val === color));
             m.querySelectorAll('[data-act="bg"]').forEach((b) => b.classList.toggle('active', b.dataset.val === (n.bg || 'none')));
         }
         m.classList.add('open');
