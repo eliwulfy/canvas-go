@@ -1,4 +1,4 @@
-import { t, currentLanguage } from '@/utils/i18n';
+import { t, num, currentLanguage } from '@/utils/i18n';
 import css from './style.css?raw';
 import { CANVAS_MATCHES } from '@/utils/matches';
 import { getSettings } from '@/utils/settings';
@@ -34,7 +34,7 @@ export default defineContentScript({
   },
 });
 
-const fmt = (n, d = 1) => String(Number(n.toFixed(d)));
+const fmt = num;
 
 async function fetchGrades(courseId, scale) {
   let assignments;

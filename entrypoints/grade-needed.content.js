@@ -1,4 +1,4 @@
-import { t } from '@/utils/i18n';
+import { t, num } from '@/utils/i18n';
 import { CANVAS_MATCHES } from '@/utils/matches';
 import { getSettings } from '@/utils/settings';
 import { canvasGet, courseIdFromPath } from '@/utils/canvas';
@@ -24,7 +24,7 @@ export default defineContentScript({
       ]);
     } catch (e) { return; }
     const scale = settings.gradeScale;
-    const fmt = (v) => String(Number((v * scale).toFixed(1))) + '/' + scale;
+    const fmt = (v) => num(v * scale) + '/' + scale;
 
     const box = document.createElement('div');
     box.id = 'sct-grade-needed';

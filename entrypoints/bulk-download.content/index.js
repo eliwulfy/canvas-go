@@ -1,4 +1,4 @@
-import { t } from '@/utils/i18n';
+import { t, num } from '@/utils/i18n';
 import { zip } from 'fflate';
 import css from './style.css?raw';
 import { CANVAS_MATCHES } from '@/utils/matches';
@@ -75,7 +75,7 @@ function startBulkDownload(list, courseId) {
   list.before(bar);
 
   function formatSize(bytes) {
-    return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+    return bytes >= 1048576 ? num(bytes / 1048576) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
   }
 
   function updateToolbar() {

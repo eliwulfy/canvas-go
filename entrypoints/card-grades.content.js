@@ -1,5 +1,6 @@
 import { CANVAS_MATCHES } from '@/utils/matches';
 import { getSettings } from '@/utils/settings';
+import { num } from '@/utils/i18n';
 import { canvasGet, whenElement, onMutations } from '@/utils/canvas';
 
 // Current grade (%) as a badge at the top left of each course card on the dashboard.
@@ -49,7 +50,7 @@ export default defineContentScript({
         const score = scores.get(id);
         const badge = document.createElement('span');
         badge.className = 'sct-card-grade';
-        badge.textContent = score === null ? '--%' : Number(score.toFixed(1)) + '%';
+        badge.textContent = score === null ? '--%' : num(score) + '%';
         if (getComputedStyle(header).position === 'static') header.style.position = 'relative';
         header.appendChild(badge);
       });

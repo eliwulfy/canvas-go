@@ -18,6 +18,9 @@ export function currentLanguage() {
   return current;
 }
 
+// Number with at most `d` decimals, with the decimal mark of the chosen language (8.4 / 8,4).
+export const num = (n, d = 1) => n.toLocaleString(current, { maximumFractionDigits: d });
+
 export function t(key, subs) {
   let s = (dict[key] || en[key] || {}).message;
   if (s === undefined) return '';
