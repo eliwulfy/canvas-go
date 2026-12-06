@@ -5,6 +5,8 @@ import { CANVAS_MATCHES } from '@/utils/matches';
 export default defineBackground(() => {
   browser.runtime.onStartup.addListener(sync);
   browser.runtime.onInstalled.addListener(sync);
+  // First install (not an update): the tour content script shows a short tour once.
+  browser.runtime.onInstalled.addListener(({ reason }) => { if (reason === 'install') browser.storage.local.set({ sct_tour: 1 }); });
   browser.permissions.onAdded.addListener(sync);
   browser.permissions.onRemoved.addListener(sync);
 });
