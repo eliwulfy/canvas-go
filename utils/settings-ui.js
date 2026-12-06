@@ -132,6 +132,8 @@ export async function renderSettings(container, options = {}) {
   }
   panels.shortcuts.appendChild(el('p', { class: 'note', text: t('sc_note') }));
 
+  const foot = el('p', { class: 'foot', text: 'Canvas Go ' + browser.runtime.getManifest().version + ' · ' + t('ui_footPrivacy') });
+  panels.features.appendChild(foot);   // at the end of the scroll, not fixed
   root.append(header, tablist, hint, panels.features, panels.shortcuts);
   container.appendChild(root);
   return root;

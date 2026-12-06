@@ -182,6 +182,7 @@
 
   "ui_language": { "message": "Taal" },
   "ui_langAuto": { "message": "Automatisch (taal van Canvas)" },
+  "ui_footPrivacy": { "message": "je gegevens blijven in je browser" },
   "grp_general": { "message": "Algemeen" },
   "grp_pdf": { "message": "PDF-viewer" },
   "grp_dashboard": { "message": "Dashboard" },
