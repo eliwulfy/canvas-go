@@ -1,6 +1,7 @@
 import { DOCVIEWER_MATCHES, isDocViewerFrame } from '@/utils/matches';
 import css from './style.css?raw';
 import { instantTooltips } from '@/utils/tooltip';
+import { drawNotes } from '@/utils/pdf-notes';
 
 // Better PDF viewer in the Canvas DocViewer (canvadocs) iframe.
 // Runs in the MAIN world: zoom works via the viewer's internal Redux store/React props,
@@ -163,7 +164,10 @@ function startViewer(cfg) {
         if (type === 'SCT_THEME_UPDATE') applyTheme(e.data.isDark, e.data.accent);
         else if (type === 'SCT_RESET_ZOOM') resetZoom();
         else if (type === 'SCT_TOGGLE_DARK_SLIDES' && darkToolOn) setDarkSlides(!darkSlidesActive, true);
-        else if (type === 'SCT_DOC_INFO' && typeof e.data.filename === 'string') docFileName = e.data.filename.slice(0, 200);
+        else if (type === 'SCT_DOC_INFO') {
+            if (typeof e.data.filename === 'string') docFileName = e.data.filename.slice(0, 200);
+            if (/^\d+$/.test(e.data.fileId || '') && docFileId !== e.data.fileId) { docFileId = e.data.fileId; mirrorNotes(); }
+        }
         else if (type === 'SCT_DOWNLOAD_WITH_NOTES' && notesOn) downloadWithNotes();
     });
 
@@ -1013,6 +1017,7 @@ function startViewer(cfg) {
     let markerMode = false;
     let notesHidden = false;
     let docFileName = '';         // received from the Canvas page (SCT_DOC_INFO)
+    let docFileId = '';           // Canvas file id, idem: notes are mirrored under it for bulk download
     let noteStyle = { size: 0.018, color: 'auto', bold: false, bg: 'none' };
     let markColor = MARK_COLORS[0];
     try { Object.assign(noteStyle, JSON.parse(localStorage.getItem('sct_note_style')) || {}); } catch (e) {}
@@ -1061,6 +1066,15 @@ function startViewer(cfg) {
 
     function keptItems() { return (notes || []).filter((n) => isMark(n) || (n.text || '').trim()); }
 
+    // Copy of the notes in the extension's storage under the Canvas file id (via the bridge script), so
+    // bulk download on the modules page can add them. The viewer's own copy stays in localStorage.
+    function mirrorNotes() {
+        if (!docFileId || !notesKey()) return;
+        loadNotes();
+        document.documentElement.dataset.sctMirror = JSON.stringify({ fileId: docFileId, items: keptItems() });
+        document.dispatchEvent(new CustomEvent('sct:mirror'));
+    }
+
     function saveNotesNow() {
         clearTimeout(notesSaveTimer);
         const key = notesKey();
@@ -1072,6 +1086,7 @@ function startViewer(cfg) {
                 if (json) localStorage.setItem(key, json);
                 else localStorage.removeItem(key);
                 savedJson = json;
+                mirrorNotes();
                 showSaved();
             }
         } catch (e) { console.error('[Canvas Go] saving notes failed:', e); }
@@ -1805,40 +1820,6 @@ function startViewer(cfg) {
         return base + ' ' + t('pdf_withNotesSuffix') + '.pdf';
     }
 
-    function hexToPdfRgb(PDFLib, hex) {
-        const m = /^#([0-9a-f]{6})$/i.exec(hex || '');
-        const v = m ? parseInt(m[1], 16) : 0x151515;
-        return PDFLib.rgb((v >> 16) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255);
-    }
-
-    // Characters the standard font doesn't know (emoji, …) would make pdf-lib crash.
-    function pdfSafeText(font, text) {
-        const ok = new Set(font.getCharacterSet());
-        return [...text].map((ch) => ch === '\n' || ok.has(ch.codePointAt(0)) ? ch : '?').join('');
-    }
-
-    function wrapPdfText(text, font, fs, maxW) {
-        const width = (s) => font.widthOfTextAtSize(s, fs);
-        const lines = [];
-        text.split('\n').forEach((par) => {
-            let line = '';
-            par.split(/(?<=[\s-])/).forEach((word) => {   // break after spaces and hyphens
-                if (width(line + word) <= maxW) { line += word; return; }
-                if (line) { lines.push(line.trimEnd()); line = ''; }
-                let w = word;
-                while (w.length > 1 && width(w) > maxW) {     // word too long: hard break
-                    let k = w.length - 1;
-                    while (k > 1 && width(w.slice(0, k)) > maxW) k--;
-                    lines.push(w.slice(0, k));
-                    w = w.slice(k);
-                }
-                line = w;
-            });
-            lines.push(line.trimEnd());
-        });
-        return lines;
-    }
-
     let downloadBusy = false;
     async function downloadWithNotes() {
         if (downloadBusy) return;
@@ -1851,45 +1832,7 @@ function startViewer(cfg) {
         toast(t('pdf_making'), 0);
         try {
             const PDFLib = await loadPdfLib();
-            const doc = await PDFLib.PDFDocument.load(await pdfDoc.getData(), { ignoreEncryption: true, updateMetadata: false });
-            const regular = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
-            const bold = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
-            const pages = doc.getPages();
-            // Highlights first, so text boxes lie on top
-            items.slice().sort((a, b) => (isMark(b) ? 1 : 0) - (isMark(a) ? 1 : 0)).forEach((n) => {
-                const page = pages[n.page];
-                if (!page) return;
-                const cb = page.getCropBox();
-                const W = cb.width, H = cb.height;
-                if (isMark(n)) {
-                    page.drawRectangle({
-                        x: cb.x + n.x * W, y: cb.y + (1 - n.y - n.h) * H, width: n.w * W, height: n.h * H,
-                        color: hexToPdfRgb(PDFLib, n.color), opacity: 0.4, blendMode: PDFLib.BlendMode.Multiply
-                    });
-                    return;
-                }
-                const font = n.bold ? bold : regular;
-                const fs = n.size * W, lh = 1.25 * fs, padX = 0.35 * fs, padY = 0.15 * fs;
-                // Helvetica is ~6% wider than Lato on screen: draw slightly smaller so the
-                // lines wrap at the same place as in the viewer.
-                const fsDraw = fs * 0.94;
-                const boxX = cb.x + n.x * W, boxTop = cb.y + (1 - n.y) * H, boxW = n.w * W;
-                const lines = wrapPdfText(pdfSafeText(font, n.text), font, fsDraw, Math.max(fs, boxW - 2 * padX));
-                const boxH = lines.length * lh + 2 * padY;
-                if (n.bg === 'paper' || n.bg === 'yellow') {
-                    page.drawRectangle({
-                        x: boxX, y: boxTop - boxH, width: boxW, height: boxH,
-                        color: n.bg === 'yellow' ? PDFLib.rgb(1, 0.953, 0.627) : PDFLib.rgb(1, 1, 1),
-                        opacity: n.bg === 'yellow' ? 1 : 0.9
-                    });
-                }
-                const color = hexToPdfRgb(PDFLib, !n.color || n.color === 'auto' ? '#151515' : n.color);
-                lines.forEach((ln, i) => {
-                    if (!ln) return;
-                    page.drawText(ln, { x: boxX + padX, y: boxTop - padY - (lh - fs) / 2 - 0.8 * fs - i * lh, size: fsDraw, font, color });
-                });
-            });
-            const out = await doc.save();
+            const out = await drawNotes(PDFLib, await pdfDoc.getData(), items);
             triggerDownload(new Blob([out], { type: 'application/pdf' }), pdfFileName());
             toast(items.length ? t('pdf_downloaded', { n: items.length }) : t('pdf_downloadedNone'));
         } catch (e) {

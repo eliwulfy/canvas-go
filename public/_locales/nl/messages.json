@@ -310,5 +310,5 @@
   "dl_original": { "message": "Origineel (zonder notities)" },
   "dl_remember": { "message": "Onthoud mijn keuze" },
   "dl_rememberHint": { "message": "Je kunt dit later aanpassen in het Canvas Go-menu, bij Betere PDF-viewer" },
-  "bd_noNotes": { "message": "Downloadt de originele bestanden van Canvas: je PDF-notities zitten er niet in" }
+  "bd_notesTitle": { "message": "$1 van deze PDF's hebben notities van jou. Met je notities downloaden?" }
 }

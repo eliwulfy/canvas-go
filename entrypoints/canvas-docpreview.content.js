@@ -1,6 +1,7 @@
 import { t } from '@/utils/i18n';
 import { CANVAS_MATCHES } from '@/utils/matches';
-import { getSettings, setSetting } from '@/utils/settings';
+import { getSettings } from '@/utils/settings';
+import { askDownloadChoice } from '@/utils/ask-download';
 import { canvasGet } from '@/utils/canvas';
 
 // Canvas page around the PDF viewer: make the viewer larger, let Previous/Next scroll along,
@@ -55,7 +56,8 @@ export default defineContentScript({
     async function syncThemeToViewers() {
       postToViewers({ type: 'SCT_THEME_UPDATE', isDark: isDarkTheme(), accent: themeAccent() });
       const filename = await pdfFileName();
-      if (filename) postToViewers({ type: 'SCT_DOC_INFO', filename });
+      const fileId = (fileDownloadLink()?.getAttribute('href') || '').match(/\/files\/(\d+)\/download/)?.[1] || '';
+      if (filename || fileId) postToViewers({ type: 'SCT_DOC_INFO', filename, fileId });
     }
 
     function applyPdfFix() {
@@ -131,49 +133,11 @@ export default defineContentScript({
       e.preventDefault();
       e.stopPropagation();
       if (settings.pdfDownloadNotes === 'notes') postToViewers({ type: 'SCT_DOWNLOAD_WITH_NOTES' });
-      else askDownload(a);
-    }, true);
-
-    function askDownload(link) {
-      document.getElementById('sct-dl-ask')?.remove();
-      const dark = isDarkTheme();
-      const box = document.createElement('div');
-      box.id = 'sct-dl-ask';
-      box.setAttribute('role', 'dialog');
-      box.setAttribute('aria-label', t('dl_title'));
-      box.innerHTML = '<p></p><div><button type="button" class="btn btn-primary" data-v="notes"></button> <button type="button" class="btn" data-v="original"></button></div><label><input type="checkbox"> <span></span></label>';
-      box.querySelector('p').textContent = t('dl_title');
-      box.querySelector('[data-v="notes"]').textContent = t('dl_withNotes');
-      box.querySelector('[data-v="original"]').textContent = t('dl_original');
-      box.querySelector('label span').textContent = t('dl_remember');
-      box.querySelector('label').title = t('dl_rememberHint');
-      Object.assign(box.style, {
-        position: 'absolute', zIndex: 1000, maxWidth: '360px', padding: '12px 14px', borderRadius: '8px', fontSize: '14px',
-        background: dark ? '#2b313a' : '#fff', color: dark ? '#e6e8eb' : '#2d3b45',
-        border: '1px solid ' + (dark ? 'rgba(255,255,255,.15)' : '#c7cdd1'), boxShadow: '0 6px 20px rgba(0,0,0,.25)',
-      });
-      box.querySelector('p').style.margin = '0 0 10px';
-      box.querySelector('label').style.cssText = 'display:flex;align-items:center;gap:6px;margin:10px 0 0;font-size:13px;font-weight:normal;';
-      box.querySelector('input').style.margin = '0';
-      const r = link.getBoundingClientRect();
-      box.style.left = r.left + window.scrollX + 'px';
-      box.style.top = r.bottom + window.scrollY + 6 + 'px';
-      const close = () => { box.remove(); document.removeEventListener('keydown', onKey); document.removeEventListener('click', onOutside, true); };
-      const onKey = (e) => { if (e.key === 'Escape') { close(); link.focus(); } };
-      const onOutside = (e) => { if (!box.contains(e.target)) close(); };
-      box.addEventListener('click', (e) => {
-        const v = e.target.closest('button')?.dataset.v;
-        if (!v) return;
-        if (box.querySelector('input').checked) { settings.pdfDownloadNotes = v; setSetting('pdfDownloadNotes', v); }
-        close();
+      else askDownloadChoice(a, settings).then((v) => {
         if (v === 'notes') postToViewers({ type: 'SCT_DOWNLOAD_WITH_NOTES' });
-        else location.assign(link.href);
+        else if (v === 'original') location.assign(a.href);
       });
-      document.body.appendChild(box);
-      document.addEventListener('keydown', onKey);
-      setTimeout(() => document.addEventListener('click', onOutside, true));
-      box.querySelector('button').focus();
-    }
+    }, true);
 
     // Shortcuts also when focus is on the Canvas page (not in the viewer)
     window.addEventListener('keydown', (e) => {

@@ -1,4 +1,6 @@
 import { CANVAS_MATCHES } from '@/utils/matches';
+import * as PDFLib from 'pdf-lib';
+import { drawNotes, toBase64, fromBase64 } from '@/utils/pdf-notes';
 
 // Custom school domains: "Enable on this site" in the popup grants an optional host permission
 // for that origin; here the Canvas content scripts from the manifest get registered for it.
@@ -9,6 +11,14 @@ export default defineBackground(() => {
   browser.runtime.onInstalled.addListener(({ reason }) => { if (reason === 'install') browser.storage.local.set({ sct_tour: 1 }); });
   browser.permissions.onAdded.addListener(sync);
   browser.permissions.onRemoved.addListener(sync);
+  // Bulk download with notes: the content script sends a PDF + notes, gets the PDF with the notes drawn on it.
+  // Here and not in the content script, so pdf-lib (~500 KB) isn't loaded on every Canvas page.
+  browser.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+    if (sender.id !== browser.runtime.id || !msg || msg.type !== 'sct-pdf-notes') return;
+    drawNotes(PDFLib, fromBase64(msg.pdf), msg.items)
+      .then((out) => sendResponse({ pdf: toBase64(out) }), (e) => sendResponse({ error: String(e && e.message || e) }));
+    return true;   // answer comes asynchronously
+  });
 });
 
 let queue = Promise.resolve();

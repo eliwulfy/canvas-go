@@ -3,6 +3,8 @@ import { zip } from 'fflate';
 import css from './style.css?raw';
 import { CANVAS_MATCHES } from '@/utils/matches';
 import { getSettings } from '@/utils/settings';
+import { askDownloadChoice } from '@/utils/ask-download';
+import { toBase64, fromBase64 } from '@/utils/pdf-notes';
 import { canvasGet, courseIdFromPath, isDarkPage, pageFetch, triggerDownload } from '@/utils/canvas';
 
 // Select and download files from the modules page: per file, per subheader, per
@@ -17,7 +19,7 @@ export default defineContentScript({
     if (!list || !courseId) return;
     const settings = await getSettings();
     if (!settings.bulkDownload) return;
-    startBulkDownload(list, courseId);
+    startBulkDownload(list, courseId, settings);
   },
 });
 
@@ -29,7 +31,7 @@ const ICON = {
   retry: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
 };
 
-function startBulkDownload(list, courseId) {
+function startBulkDownload(list, courseId, settings) {
   const style = document.createElement('style');
   style.textContent = css;
   document.head.appendChild(style);
@@ -60,7 +62,6 @@ function startBulkDownload(list, courseId) {
   const countEl = bar.querySelector('.sct-bd-count');
   const zipBtn = bar.querySelector('[data-act="zip"]');
   const dlBtn = bar.querySelector('[data-act="dl"]');
-  zipBtn.title = dlBtn.title = t('bd_noNotes');
   const cancelBtn = bar.querySelector('[data-act="cancel"]');
   const progress = bar.querySelector('.sct-bd-progress');
   bar.addEventListener('click', (e) => {
@@ -93,7 +94,7 @@ function startBulkDownload(list, courseId) {
       dlBtn.lastChild.textContent = n ? t('bd_downloadCount', [String(n)]) : t('bd_download');
     }
     zipBtn.disabled = dlBtn.disabled = busy || !n;
-    zipBtn.title = dlBtn.title = n ? t('bd_noNotes') : t('bd_pickFiles');
+    zipBtn.title = dlBtn.title = n ? '' : t('bd_pickFiles');
   }
 
   // ─── Selection ───
@@ -136,11 +137,30 @@ function startBulkDownload(list, courseId) {
     return f;
   }
 
-  async function fetchBlob(f) {
+  // notes: PDF viewer notes to draw on the file (done by the background script, which has pdf-lib).
+  async function fetchBlob(f, notes) {
     await fileInfo(f);
     const resp = await pageFetch(f.url, { credentials: 'include' });
     if (!resp.ok) throw new Error(String(resp.status));
-    return resp.blob();
+    const blob = await resp.blob();
+    if (!notes) return blob;
+    const res = await browser.runtime.sendMessage({ type: 'sct-pdf-notes', pdf: toBase64(new Uint8Array(await blob.arrayBuffer())), items: notes });
+    if (!res || !res.pdf) throw new Error(res ? res.error : 'no answer');
+    return new Blob([fromBase64(res.pdf)], { type: 'application/pdf' });
+  }
+  const notesName = (name) => name.replace(/\.pdf$/i, '') + ' ' + t('pdf_withNotesSuffix') + '.pdf';
+
+  // Files with notes from the PDF viewer (it mirrors them under the Canvas file id), then the choice
+  // from the setting or the small menu: Map file -> notes (empty = originals), or null when cancelled.
+  async function notesChoice(items, anchor) {
+    const keys = items.map((f) => 'sct_fnotes_' + f.fileId);
+    const stored = await browser.storage.local.get(keys);
+    const withNotes = new Map();
+    items.forEach((f, i) => { if (Array.isArray(stored[keys[i]]) && stored[keys[i]].length) withNotes.set(f, stored[keys[i]]); });
+    if (!withNotes.size || settings.pdfDownloadNotes === 'original') return new Map();
+    const v = settings.pdfDownloadNotes === 'notes' ? 'notes'
+      : await askDownloadChoice(anchor, settings, items.length > 1 ? t('bd_notesTitle', [String(withNotes.size)]) : t('dl_title'));
+    return v === null ? null : v === 'notes' ? withNotes : new Map();
   }
 
   function setRowState(f, state) {
@@ -154,13 +174,16 @@ function startBulkDownload(list, courseId) {
     if (state === 'done') btn.sctReset = setTimeout(() => setRowState(f, ''), 2500);
   }
 
-  async function downloadOne(f) {
+  async function downloadOne(f, anchor) {
+    const chosen = await notesChoice([f], anchor);
+    if (!chosen) return;
+    const notes = chosen.get(f);
     try {
-      triggerDownload(await fetchBlob(f), f.name);
+      triggerDownload(await fetchBlob(f, notes), notes ? notesName(f.name) : f.name);
       setRowState(f, 'done');
     } catch (e) {
-      // Fetching the blob failed (e.g. CORS on a school's file server): just open the link.
-      if (f.url) { location.assign(f.url); setRowState(f, 'done'); }
+      // Fetching the blob failed (e.g. CORS on a school's file server): just open the link (not with notes).
+      if (f.url && !notes) { location.assign(f.url); setRowState(f, 'done'); }
       else setRowState(f, 'error');
     }
   }
@@ -168,6 +191,8 @@ function startBulkDownload(list, courseId) {
   async function downloadSelected(asZip) {
     const items = [...selected].map((id) => files.get(id));
     if (!items.length || busy) return;
+    const chosen = await notesChoice(items, asZip ? zipBtn : dlBtn);
+    if (!chosen || busy) return;
     busy = true;
     cancelled = false;
     cancelBtn.hidden = false;
@@ -182,9 +207,11 @@ function startBulkDownload(list, courseId) {
       progress.style.width = ((i + 1) / items.length) * 100 + '%';
       const f = items[i];
       try {
-        const blob = await fetchBlob(f);
-        if (asZip) entries[uniqueName(f.name, used)] = [new Uint8Array(await blob.arrayBuffer()), { level: 0 }];
-        else { triggerDownload(blob, f.name); await new Promise((r) => setTimeout(r, 300)); }
+        const notes = chosen.get(f);
+        const name = notes ? notesName(f.name) : f.name;
+        const blob = await fetchBlob(f, notes);
+        if (asZip) entries[uniqueName(name, used)] = [new Uint8Array(await blob.arrayBuffer()), { level: 0 }];
+        else { triggerDownload(blob, name); await new Promise((r) => setTimeout(r, 300)); }
         setRowState(f, 'done');
       } catch (e) {
         failed++;
@@ -234,7 +261,7 @@ function startBulkDownload(list, courseId) {
     btn.addEventListener('click', async (e) => {
       e.preventDefault(); e.stopPropagation();
       btn.disabled = true;
-      await downloadOne(f);
+      await downloadOne(f, btn);
       btn.disabled = false;
     });
     wrap.append(btn, checkbox(t('bd_select'), { file: f.itemId }));

@@ -310,5 +310,5 @@
   "dl_original": { "message": "Original (without notes)" },
   "dl_remember": { "message": "Remember my choice" },
   "dl_rememberHint": { "message": "You can change it later in the Canvas Go menu, under Better PDF viewer" },
-  "bd_noNotes": { "message": "Downloads the original files from Canvas: your PDF notes are not included" }
+  "bd_notesTitle": { "message": "$1 of these PDFs have your notes. Download them with your notes?" }
 }
