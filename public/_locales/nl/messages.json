@@ -254,5 +254,15 @@
   "sc_groupNav_desc": { "message": "Overal in Canvas, niet tijdens het typen (optie: Sneltoetsen voor navigatie)" },
   "sc_goDashboard": { "message": "Dashboard" },
   "sc_goModules": { "message": "Modules van deze cursus" },
-  "sc_goGrades": { "message": "Cijfers van deze cursus (buiten een cursus: alle cijfers)" }
+  "sc_goGrades": { "message": "Cijfers van deze cursus (buiten een cursus: alle cijfers)" },
+
+  "feat_gradeNeeded": { "message": "Wat heb ik nodig?" },
+  "feat_gradeNeeded_desc": { "message": "Op de cijferpagina van een cursus: het gemiddelde dat je nodig hebt op de nog niet beoordeelde opdrachten om een gekozen totaal te halen (gebruikt de schaal van de cijfergrafiek)." },
+  "gn_title": { "message": "Wat heb ik nodig?" },
+  "gn_target": { "message": "Doel totaal:" },
+  "gn_need": { "message": "Nodig gemiddelde op de $1 niet-beoordeelde opdrachten: $2" },
+  "gn_safe": { "message": "Dat haal je zelfs met 0 op de $1 niet-beoordeelde opdrachten." },
+  "gn_impossible": { "message": "Niet haalbaar: je zou gemiddeld $2 nodig hebben op de $1 niet-beoordeelde opdrachten." },
+  "gn_none": { "message": "Geen niet-beoordeelde opdrachten meer in Canvas." },
+  "gn_note": { "message": "Telt alleen opdrachten in Canvas (examens die elders beoordeeld worden tellen niet mee); regels om scores te laten vallen worden genegeerd." }
 }

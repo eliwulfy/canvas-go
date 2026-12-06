@@ -94,7 +94,7 @@ function renderChart(table, grades, scale) {
     trendEl.textContent = s.trend > 0.05 ? '▲ +' + fmt(s.trend) : s.trend < -0.05 ? '▼ ' + fmt(s.trend) : '▬ 0';
     trendEl.classList.add(s.trend > 0.05 ? 'gc-good' : s.trend < -0.05 ? 'gc-bad' : 'gc-muted');
   }
-  table.before(wrap);
+  (document.getElementById('sct-grade-needed') || table).before(wrap);   // chart above "What do I need?"
 
   const canvas = wrap.querySelector('canvas');
   const tip = wrap.querySelector('.gc-tip');

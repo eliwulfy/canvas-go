@@ -29,6 +29,7 @@ export const DEFAULT_SETTINGS = {
   codeCopy: true,           // copy button in code blocks
   gradeChart: true,        // chart + statistics above the grades page
   gradeScale: 10,           // show grades out of 10, 20 or 100
+  gradeNeeded: true,        // "What do I need?" box on the grades page
   hideReadSpeaker: true,    // hide the floating ReadSpeaker button (otherwise move it lower, away from the menu)
   darkMode: false,          // dark mode for all of Canvas
   darkModeFollowSystem: false, // ... only when the system is set to dark
@@ -80,6 +81,7 @@ export const FEATURES = [
   { key: 'bulkDownload' },
   { key: 'codeCopy' },
   { key: 'gradeChart', options: [{ key: 'gradeScale', type: 'select', values: [10, 20, 100] }] },
+  { key: 'gradeNeeded' },
   { key: 'hideReadSpeaker' },
 ];
 
