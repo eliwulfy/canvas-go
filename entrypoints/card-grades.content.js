@@ -13,7 +13,8 @@ export default defineContentScript({
     const settings = await getSettings();
     if (!settings.cardGrades) return;
     const coursesPromise = canvasGet('/api/v1/courses?enrollment_state=active&include[]=total_scores&per_page=100').catch(() => null);
-    const root = await whenElement('dashboard');
+    // #content: on the new dashboard the cards live in #courses (Courses tab), outside #dashboard.
+    const root = await whenElement('content');
     if (!root) return;
 
     const style = document.createElement('style');

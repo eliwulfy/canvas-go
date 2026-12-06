@@ -30,7 +30,7 @@ export default defineContentScript({
     `;
     (document.head || document.documentElement).appendChild(style);
 
-    if (settings.moduleShortcutDashboard) whenElement('dashboard').then((root) => root && watchDashboard(root));
+    if (settings.moduleShortcutDashboard && location.pathname === '/') whenElement('content').then((root) => root && watchDashboard(root));
     if (settings.moduleShortcutTray) whenElement('nav-tray-portal', true).then((portal) => portal && watchTray(portal));
   },
 });
