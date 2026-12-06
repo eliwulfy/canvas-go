@@ -120,7 +120,7 @@
   "gc_classLow": { "message": "Lowest in class: $1 / $2" },
 
   "ui_close": { "message": "Close" },
-  "ui_tabFeatures": { "message": "Features" },
+  "ui_tabFeatures": { "message": "Settings" },
   "ui_tabShortcuts": { "message": "Shortcuts" },
   "opt_pdfNotes": { "message": "Notes on slides" },
   "opt_pdfNotes_desc": { "message": "Text boxes and highlighter on PDF slides. Saved per document in this browser and included when downloading the PDF." },

@@ -120,7 +120,7 @@
   "gc_classLow": { "message": "Laagste in de klas: $1 / $2" },
 
   "ui_close": { "message": "Sluiten" },
-  "ui_tabFeatures": { "message": "Functies" },
+  "ui_tabFeatures": { "message": "Instellingen" },
   "ui_tabShortcuts": { "message": "Sneltoetsen" },
   "opt_pdfNotes": { "message": "Notities op dia\u0027s" },
   "opt_pdfNotes_desc": { "message": "Tekstvakken en markeerstift op PDF-dia\u0027s. Bewaard per document in deze browser en mee in de download van de PDF." },
