@@ -2091,6 +2091,7 @@ function startViewer(cfg) {
             const cs = getComputedStyle(el);
             return { text: el.textContent.slice(0, 40), ...Object.fromEntries(props.map((p) => [p, cs.getPropertyValue(p)])) };
         });
+        window.__sctPdf.setNoteText = (id, text) => { const n = findNote(id); if (n) { n.text = text; saveNotesNow(); } };
         window.addEventListener('message', async (e) => {
             if (!e.data || e.data.type !== 'SCT_DEBUG' || e.source !== window.parent) return;
             let result;
