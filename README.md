@@ -10,17 +10,21 @@ the bottom of the Canvas sidebar. Available in English and Dutch.
   that are included when you download the PDF.
 - **To Do list**: due dates with "in 2 hours", past due in red, your own to-dos, mark as done, and
   recent announcements.
-- **Grades**: your current grade on every dashboard card, and a chart with average, median, trend
-  and class average above the grades page.
-- **Bulk download**: select files per item, section or module on the modules page and download
-  them one by one or as a single ZIP.
-- **Shortcuts to Modules** on the dashboard cards and in the Courses menu.
+- **Grades**: your current grade on every dashboard card, a chart with average, median, trend and
+  class average above the grades page, and "What do I need?" for the remaining assignments.
+- **Modules**: a progress bar per module, a Continue button to the next unfinished item, and bulk
+  download of files per item, section or module (one by one or as a single ZIP).
+- **Shortcuts**: to Modules on the dashboard cards and in the Courses menu, and `g d` / `g m` / `g c`
+  for dashboard, modules and grades.
 - **Dark mode** for all of Canvas, including colours teachers set in their pages.
 - **Copy button** on every code block.
 
+Does your school use its own Canvas address (not `*.instructure.com`)? Open it, click the Canvas Go
+icon and choose "Enable here".
+
 ## Privacy
 Canvas Go collects nothing. It only talks to your own Canvas site, with your own login, and stores
-its settings and your PDF notes in your browser.
+its settings and your PDF notes in your browser. See [PRIVACY.md](PRIVACY.md).
 
 ## Install
 Store links follow once it is published. To build it yourself: `npm install`, then `npm run build`
@@ -28,4 +32,4 @@ Store links follow once it is published. To build it yourself: `npm install`, th
 Development notes: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## License
-[MIT](LICENSE)
+[MIT](LICENSE). Canvas Go is not affiliated with or endorsed by Instructure. Canvas is a trademark of Instructure, Inc.
