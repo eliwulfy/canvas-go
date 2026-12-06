@@ -30,14 +30,14 @@ function select(values, current, labelOf, label, onChange) {
   return s;
 }
 
-// Bouwt het instellingenpaneel (tabs "Functies" + "Sneltoetsen") in `container`.
-// Gebruikt door het zijbalkmenu op Canvas en door de popup van de extensie.
-//   onClose: optioneel, toont dan een sluitknop
-//   showReload: toont na een wijziging een knop om de pagina te herladen
-//   font: lettertype (bv. dat van Canvas)
+// Builds the settings panel (tabs "Features" + "Shortcuts") in `container`.
+// Used by the sidebar menu on Canvas and by the extension popup.
+//   onClose: optional, shows a close button when given
+//   showReload: shows a button to reload the page after a change
+//   font: typeface (e.g. Canvas's)
 export async function renderSettings(container, options = {}) {
   const { dark = false, onClose, showReload = true, font } = options;
-  const settings = await getSettings();   // zet ook de taal voor t()
+  const settings = await getSettings();   // also sets the language for t()
   container.textContent = '';
   const root = el('div', { class: 'sct-settings' + (dark ? ' dark' : '') });
   if (font) root.style.setProperty('--font', font);
@@ -49,7 +49,7 @@ export async function renderSettings(container, options = {}) {
     header.appendChild(close);
   }
 
-  // ─── Tabs + herlaadknop (rechts, verschijnt na een wijziging) ───
+  // ─── Tabs + reload button (on the right, appears after a change) ───
   const tabs = [['features', t('ui_tabFeatures')], ['shortcuts', t('ui_tabShortcuts')]];
   const tablist = el('div', { role: 'tablist' });
   const panels = {};
@@ -72,16 +72,16 @@ export async function renderSettings(container, options = {}) {
     if (showReload) reload.hidden = false;
     else hint.hidden = false;
   };
-  // In de popup kan de pagina niet herladen worden: dan enkel een tekst.
+  // The popup cannot reload the page: show only a text hint there.
   const hint = el('p', { class: 'hint', text: t('ui_reloadHint') });
   hint.hidden = true;
 
-  // ─── Taal ───
+  // ─── Language ───
   const lang = el('div', { class: 'feature lang' }, el('div', { class: 'row' },
     el('div', { class: 'text' }, el('div', { class: 'name', text: t('ui_language') })),
     select(LANGUAGE_CHOICES.map((c) => c[0]), settings.language, (v) => LANGUAGE_CHOICES.find((c) => c[0] === v)[1], t('ui_language'), async (v) => {
       await setSetting('language', v);
-      // Paneel meteen opnieuw tekenen in de nieuwe taal; de pagina zelf pas na herladen.
+      // Redraw the panel right away in the new language; the page itself only after a reload.
       const root2 = await renderSettings(container, options);
       const btn = root2.querySelector('.reload');
       if (showReload) btn.hidden = false;
@@ -89,7 +89,7 @@ export async function renderSettings(container, options = {}) {
     })));
   panels.features.appendChild(lang);
 
-  // ─── Functies ───
+  // ─── Features ───
   for (const f of FEATURES) {
     const name = t('feat_' + f.key);
     const row = el('div', { class: 'row' },
@@ -97,7 +97,7 @@ export async function renderSettings(container, options = {}) {
     const box = el('div', { class: 'feature' }, row);
     let optionsBox = null;
     if (f.options) {
-      // Uitklapbaar: bij features met veel opties blijft het overzicht compact.
+      // Collapsible: keeps the overview compact for features with many options.
       optionsBox = el('details', { class: 'options' + (settings[f.key] ? '' : ' disabled') },
         el('summary', { text: t('ui_options') + ' (' + f.options.length + ')' }));
       for (const o of f.options) {
@@ -119,8 +119,8 @@ export async function renderSettings(container, options = {}) {
     panels.features.appendChild(box);
   }
 
-  // ─── Sneltoetsen ───
-  // Elke groep als eigen kaart met kop, zodat meteen duidelijk is waar een sneltoets bij hoort.
+  // ─── Shortcuts ───
+  // Each group as its own card with a heading, so it is immediately clear what a shortcut belongs to.
   for (const g of SHORTCUTS) {
     const table = el('table');
     for (const [keys, desc] of g.items) {

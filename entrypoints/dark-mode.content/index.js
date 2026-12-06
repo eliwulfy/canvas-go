@@ -1,14 +1,15 @@
 import css from './style.css?raw';
 import { CANVAS_MATCHES } from '@/utils/matches';
 import { getSettings } from '@/utils/settings';
+import { lum, toHsl, hsl } from '@/utils/color';
 
-// Donkere modus voor Canvas (zoals die van Better Canvas): stylesheet voor de Canvas-onderdelen +
-// een kleine aanpassing van vaste kleuren in pagina-inhoud van docenten.
-// Start bij document_start en leest de laatste keuze synchroon uit localStorage, zodat de pagina
-// meteen donker opent (geen witte flits); daarna wordt de echte instelling nagekeken.
-// Eigen Canvas Go-onderdelen: hebben al een eigen donker thema. (Niet [class^="sct-"]: <html> heeft ook sct-classes.)
+// Dark mode for Canvas (like Better Canvas's): a stylesheet for the Canvas components +
+// a small adjustment of fixed colors in teachers' page content.
+// Starts at document_start and reads the last choice synchronously from localStorage, so the page
+// opens dark right away (no white flash); the real setting is checked afterwards.
+// Canvas Go's own components: they already have their own dark theme. (Not [class^="sct-"]: <html> also has sct- classes.)
 const OWN = '[id^="sct-"], .sct-code-wrap, .sct-bd-actions, .sct-card-grade, .sct-tray-modules';
-const CACHE_KEY = 'sct_dark_mode';   // 'on' | 'system' | 'off' (localStorage van de Canvas-site)
+const CACHE_KEY = 'sct_dark_mode';   // 'on' | 'system' | 'off' (localStorage of the Canvas site)
 
 export default defineContentScript({
   matches: CANVAS_MATCHES,
@@ -33,13 +34,13 @@ export default defineContentScript({
     if (mode === 'off') { style.remove(); return; }
     systemDark.addEventListener('change', apply);
 
-    // Vaste kleuren in de inhoud (door docenten ingesteld) en het vangnet pas na het parsen.
+    // Fixed colors in the content (set by teachers) and the safety net, only after parsing.
     const start = () => {
       try {
         fixUserColors(document.getElementById('content') || document.body);
         safetyNet(document.body);
       } catch (e) {
-        console.error('[Canvas Go] donkere modus:', e);
+        console.error('[Canvas Go] dark mode:', e);
         if (import.meta.env.MODE === 'development') document.documentElement.dataset.sctError = String(e && e.stack || e);
       }
     };
@@ -48,10 +49,10 @@ export default defineContentScript({
   },
 });
 
-// ─── Vangnet voor onderdelen die de stylesheet mist ───
-// Nieuwere Canvas-onderdelen (InstUI/React) hebben gegenereerde class-namen met vaste kleuren.
-// Na het laden (en daarna enkel voor nieuwe stukken) zoeken we elementen met een (bijna) witte
-// achtergrond of donkere tekst, en zetten die donker. Kost één keer ~enkele ms; per nieuw stuk weinig.
+// ─── Safety net for components the stylesheet misses ───
+// Newer Canvas components (InstUI/React) have generated class names with fixed colors.
+// After loading (and afterwards only for new parts) we look for elements with a (nearly) white
+// background or dark text, and make them dark. Costs a few ms once; little per new part.
 const SKIP = 'img, svg, canvas, video, iframe, picture, #header, .ic-app-header, .ic-DashboardCard__header_hero, ' +
   '.user_content, .show-content, .mce-content-body, [contenteditable="true"], ' + OWN;
 
@@ -73,14 +74,14 @@ function safetyNet(root) {
     node.querySelectorAll('*').forEach(check);
   };
   scan(root);
-  // React-onderdelen die later verschijnen (trays, menu's, dialogen)
+  // React components that appear later (trays, menus, dialogs)
   let pending = [];
   let queued = false;
   new MutationObserver((records) => {
     for (const r of records) for (const n of r.addedNodes) if (n.nodeType === 1) pending.push(n);
     if (queued || !pending.length) return;
     queued = true;
-    // requestAnimationFrame: stijlen van nieuwe React-onderdelen staan dan zeker al in de pagina.
+    // requestAnimationFrame: by then the styles of new React components are certainly in the page.
     requestAnimationFrame(() => {
       queued = false;
       const list = pending;
@@ -90,11 +91,11 @@ function safetyNet(root) {
   }).observe(root, { childList: true, subtree: true });
 }
 
-// ─── Vaste kleuren in pagina-inhoud ───
-// Docenten zetten vaak zwarte tekst of lichte kaders (style="color:#000", "background:#eef"...).
-// Op een donkere achtergrond wordt dat onleesbaar. Enkel díe elementen passen we aan: donkere tekst
-// wordt licht, lichte achtergronden worden donker; de tint (kleur) blijft behouden.
-// Werkt enkel in donkere modus (via de .sct-dark-class), dus uitzetten = pagina herladen.
+// ─── Fixed colors in page content ───
+// Teachers often set black text or light frames (style="color:#000", "background:#eef"...).
+// On a dark background that becomes unreadable. We only adjust those elements: dark text
+// becomes light, light backgrounds become dark; the hue is preserved.
+// Only works in dark mode (via the .sct-dark class), so turning it off = reload the page.
 function fixUserColors(root) {
   if (!root) return;
   const ctx = document.createElement('canvas').getContext('2d');
@@ -103,24 +104,13 @@ function fixUserColors(root) {
     ctx.fillStyle = '#010203';
     ctx.fillStyle = value;
     const v = ctx.fillStyle;
-    if (v === '#010203' && !/^#010203$/i.test(value)) return null;   // ongeldige kleur
+    if (v === '#010203' && !/^#010203$/i.test(value)) return null;   // invalid color
     if (v[0] === '#') return [parseInt(v.slice(1, 3), 16), parseInt(v.slice(3, 5), 16), parseInt(v.slice(5, 7), 16), 1];
     const m = v.match(/[\d.]+/g);
     return m ? [+m[0], +m[1], +m[2], m[3] === undefined ? 1 : +m[3]] : null;
   }
-  const lum = ([r, g, b]) => (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  function toHsl([r, g, b]) {
-    r /= 255; g /= 255; b /= 255;
-    const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
-    if (max === min) return [0, 0, l];
-    const d = max - min, s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-    const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-    return [h * 60, s, l];
-  }
-  const hsl = (h, s, l, a = 1) => `hsla(${Math.round(h)}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%, ${a})`;
-
   function fix(el) {
-    if (el.closest(OWN)) return;   // eigen onderdelen niet
+    if (el.closest(OWN)) return;   // not our own components
     const color = el.style.color || el.getAttribute('color');
     if (color) {
       const c = parse(color);
@@ -146,7 +136,7 @@ function fixUserColors(root) {
     node.querySelectorAll(SELECTOR).forEach(fix);
   };
   scan(root);
-  // Later geladen inhoud (discussies, React-onderdelen): enkel de nieuwe stukken scannen.
+  // Content loaded later (discussions, React components): scan only the new parts.
   let pending = [];
   let queued = false;
   new MutationObserver((records) => {

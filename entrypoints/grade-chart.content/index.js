@@ -3,9 +3,10 @@ import css from './style.css?raw';
 import { CANVAS_MATCHES } from '@/utils/matches';
 import { getSettings } from '@/utils/settings';
 import { canvasGet, courseIdFromPath, isDarkPage } from '@/utils/canvas';
+import { gradeStats } from '@/utils/grades';
 
-// Grafiek + statistieken (gemiddelde, mediaan, hoogste, trend) boven de cijferpagina van een cursus.
-// Enkel op /courses/:id/grades met de standaard cijfertabel (#grades_summary).
+// Chart + statistics (average, median, highest, trend) above a course's grades page.
+// Only on /courses/:id/grades with the standard grades table (#grades_summary).
 export default defineContentScript({
   matches: CANVAS_MATCHES,
   runAt: 'document_idle',
@@ -19,8 +20,8 @@ export default defineContentScript({
     style.textContent = css;
     document.head.appendChild(style);
     document.documentElement.classList.toggle('sct-theme-dark', isDarkPage());
-    // Meteen een vak met laadicoon op de plaats van de grafiek, even hoog: de pagina verspringt
-    // dan niet als de gegevens binnenkomen.
+    // Immediately show a box with a loading icon where the chart goes, same height: the page doesn't
+    // jump when the data arrives.
     const loading = document.createElement('div');
     loading.id = 'sct-grade-chart-loading';
     loading.setAttribute('role', 'status');
@@ -61,24 +62,8 @@ async function fetchGrades(courseId, scale) {
     .sort((a, b) => a.due - b.due);
 }
 
-function stats(grades, scale) {
-  const values = grades.map((g) => g.value);
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = sorted.length >> 1;
-  const avg = values.reduce((s, v) => s + v, 0) / values.length;
-  const median = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-  // Trend: gemiddelde van het laatste derde t.o.v. het derde daarvoor.
-  let trend = null, n = 0;
-  if (grades.length >= 2) {
-    n = Math.max(1, Math.floor(grades.length / 3));
-    const last = values.slice(-n), prev = values.slice(-2 * n, -n);
-    trend = last.reduce((s, v) => s + v, 0) / n - prev.reduce((s, v) => s + v, 0) / prev.length;
-  }
-  return { avg, median, high: Math.max(...values), trend, n, scale };
-}
-
 function renderChart(table, grades, scale) {
-  const s = stats(grades, scale);
+  const s = gradeStats(grades, scale);
   const wrap = document.createElement('div');
   wrap.id = 'sct-grade-chart';
   wrap.innerHTML =
@@ -136,7 +121,7 @@ function renderChart(table, grades, scale) {
     const font = getComputedStyle(document.body).fontFamily || 'sans-serif';
     const iW = W - PAD.left - PAD.right, iH = plotBottom - PAD.top;
 
-    // Raster + schaal (5 lijnen)
+    // Grid + scale (5 lines)
     ctx.strokeStyle = C.grid;
     ctx.fillStyle = C.muted;
     ctx.font = `11px ${font}`;
@@ -239,7 +224,7 @@ function renderChart(table, grades, scale) {
   canvas.addEventListener('click', (e) => { const h = hit(e); if (h && h.g.url) location.assign(h.g.url); });
 
   draw();
-  // Opnieuw tekenen als de breedte verandert (venster, zijbalk in-/uitklappen).
+  // Redraw when the width changes (window, sidebar collapse/expand).
   let lastW = wrap.clientWidth;
   new ResizeObserver(() => { if (wrap.clientWidth !== lastW) { lastW = wrap.clientWidth; draw(); } }).observe(wrap);
 }

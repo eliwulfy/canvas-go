@@ -4,7 +4,7 @@ node_modules
 web-ext.config.ts
 *.log
 
-# Mozilla-sleutels en ondertekende builds (nooit committen)
+# Mozilla keys and signed builds (never commit)
 .env.amo
 signed/
 web-ext-artifacts/

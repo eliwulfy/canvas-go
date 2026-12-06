@@ -1,11 +1,11 @@
-// Canvas zelf draait op *.instructure.com (eigen schooldomeinen: zie later "activeren op deze site").
+// Canvas itself runs on *.instructure.com (custom school domains: see "activate on this site" later).
 export const CANVAS_MATCHES = ['*://*.instructure.com/*'];
 
-// De PDF-viewer (DocViewer / canvadocs) draait altijd op een Instructure-host of op inscloudgate.net,
-// ook bij scholen met een eigen domein.
+// The PDF viewer (DocViewer / canvadocs) always runs on an Instructure host or on inscloudgate.net,
+// even for schools with their own domain.
 export const DOCVIEWER_MATCHES = ['*://*.instructure.com/*', '*://*.inscloudgate.net/*'];
 
-// Binnen die hosts enkel echt de DocViewer (niet elke willekeurige iframe op een Canvas-pagina).
+// Within those hosts, only the actual DocViewer (not any arbitrary iframe on a Canvas page).
 export function isDocViewerFrame() {
   return window.top !== window && /(^|\.)canvadocs[^.]*\.instructure\.com$|\.inscloudgate\.net$/.test(location.hostname);
 }

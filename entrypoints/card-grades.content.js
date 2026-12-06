@@ -2,9 +2,9 @@ import { CANVAS_MATCHES } from '@/utils/matches';
 import { getSettings } from '@/utils/settings';
 import { canvasGet, whenElement, onMutations } from '@/utils/canvas';
 
-// Huidig cijfer (%) als badge linksboven op elke cursuskaart van het dashboard.
-// Eén API-call voor alle cursussen; "--%" als er (nog) geen cijfer is of de docent het verbergt.
-// Start bij document_start: de API-call loopt al terwijl de pagina laadt.
+// Current grade (%) as a badge at the top left of each course card on the dashboard.
+// One API call for all courses; "--%" if there is no grade (yet) or the teacher hides it.
+// Starts at document_start: the API call is already running while the page loads.
 export default defineContentScript({
   matches: CANVAS_MATCHES,
   runAt: 'document_start',
@@ -54,7 +54,7 @@ export default defineContentScript({
       });
     }
 
-    // Kaarten worden door React gerenderd: enkel het dashboard volgen.
+    // Cards are rendered by React: only watch the dashboard.
     onMutations(root, () => { if (root.querySelector('.ic-DashboardCard:not([data-sct-grade])')) addBadges(); });
   },
 });

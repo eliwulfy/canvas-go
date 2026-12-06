@@ -5,9 +5,9 @@ import { CANVAS_MATCHES } from '@/utils/matches';
 import { getSettings } from '@/utils/settings';
 import { canvasGet, courseIdFromPath, isDarkPage, pageFetch, triggerDownload } from '@/utils/canvas';
 
-// Bestanden selecteren en downloaden vanaf de modulepagina: per bestand, per tussenkopje, per
-// module of alles, los of als één ZIP. Werkt op elke pagina met de modulelijst (#context_modules),
-// ook een cursus-startpagina die de modules toont.
+// Select and download files from the modules page: per file, per subheader, per
+// module or everything, individually or as one ZIP. Works on any page with the module list (#context_modules),
+// including a course home page that shows the modules.
 export default defineContentScript({
   matches: CANVAS_MATCHES,
   runAt: 'document_idle',
@@ -70,7 +70,7 @@ function startBulkDownload(list, courseId) {
     else if (act === 'zip') downloadSelected(true);
     else if (act === 'cancel') cancelled = true;
   });
-  bar.hidden = true;             // pas tonen als er bestanden zijn
+  bar.hidden = true;             // only show once there are files
   list.before(bar);
 
   function formatSize(bytes) {
@@ -92,7 +92,7 @@ function startBulkDownload(list, courseId) {
     zipBtn.disabled = dlBtn.disabled = busy || !n;
   }
 
-  // ─── Selectie ───
+  // ─── Selection ───
   function setSelected(ids, on) {
     ids.forEach((id) => (on ? selected.add(id) : selected.delete(id)));
     if (on) loadInfo(ids);
@@ -109,7 +109,7 @@ function startBulkDownload(list, courseId) {
     updateToolbar();
   }
 
-  // ─── Bestandsinfo (downloadlink + grootte), max 4 tegelijk ───
+  // ─── File info (download link + size), max 4 at a time ───
   const infoQueue = [];
   let infoActive = 0;
   function loadInfo(ids) {
@@ -152,19 +152,10 @@ function startBulkDownload(list, courseId) {
       triggerDownload(await fetchBlob(f), f.name);
       setRowState(f, 'done');
     } catch (e) {
-      // Blob ophalen mislukt (bv. CORS bij de bestandsserver van een school): gewoon de link openen.
+      // Fetching the blob failed (e.g. CORS on a school's file server): just open the link.
       if (f.url) { location.assign(f.url); setRowState(f, 'done'); }
       else setRowState(f, 'error');
     }
-  }
-
-  // Unieke namen binnen een ZIP ("x.pdf", "x (2).pdf", ...)
-  function uniqueName(name, used) {
-    let n = used.get(name) || 0;
-    used.set(name, n + 1);
-    if (!n) return name;
-    const dot = name.lastIndexOf('.');
-    return dot > 0 ? `${name.slice(0, dot)} (${n + 1})${name.slice(dot)}` : `${name} (${n + 1})`;
   }
 
   async function downloadSelected(asZip) {
@@ -176,7 +167,7 @@ function startBulkDownload(list, courseId) {
     updateToolbar();
     const label = (asZip ? zipBtn : dlBtn).lastChild;
     const entries = {};
-    const used = new Map();
+    const used = new Set();
     let failed = 0;
 
     for (let i = 0; i < items.length && !cancelled; i++) {
@@ -196,7 +187,7 @@ function startBulkDownload(list, courseId) {
 
     if (asZip && !cancelled && Object.keys(entries).length) {
       label.textContent = t('bd_makingZip');
-      // level 0 = enkel inpakken: PDF's/pptx zijn al gecomprimeerd, dus dat is veel sneller.
+      // level 0 = store only: PDFs/pptx are already compressed, so this is much faster.
       const data = await new Promise((resolve, reject) => zip(entries, (err, out) => (err ? reject(err) : resolve(out))));
       const courseName = (document.title.split(':').pop() || 'canvas').trim().replace(/[\\/:*?"<>|]+/g, '_');
       triggerDownload(new Blob([data], { type: 'application/zip' }), `${courseName} ${new Date().toISOString().slice(0, 10)}.zip`);
@@ -207,7 +198,7 @@ function startBulkDownload(list, courseId) {
     setTimeout(() => { busy = false; progress.style.width = '0'; updateToolbar(); }, 2500);
   }
 
-  // ─── Knoppen in de modulelijst ───
+  // ─── Buttons in the module list ───
   function checkbox(title, attrs) {
     const cb = document.createElement('input');
     cb.type = 'checkbox';
@@ -220,7 +211,7 @@ function startBulkDownload(list, courseId) {
   function actionsWrap(extraClass) {
     const wrap = document.createElement('div');
     wrap.className = 'sct-bd-actions' + (extraClass ? ' ' + extraClass : '');
-    // Klikken hier mag de module niet in-/uitklappen of het item openen.
+    // Clicking here must not collapse/expand the module or open the item.
     wrap.addEventListener('click', (e) => e.stopPropagation());
     return wrap;
   }
@@ -249,7 +240,7 @@ function startBulkDownload(list, courseId) {
     return wrap;
   }
 
-  // Voegt ontbrekende knoppen toe; geeft true terug als alles erin zit.
+  // Adds missing buttons; returns true once everything is in place.
   function inject() {
     let pending = 0;
     for (const f of files.values()) {
@@ -283,7 +274,7 @@ function startBulkDownload(list, courseId) {
     setSelected(ids, cb.checked);
   });
 
-  // ─── Laden ───
+  // ─── Loading ───
   (async () => {
     let modules;
     try { modules = await canvasGet(`/api/v1/courses/${courseId}/modules?include[]=items&per_page=100`); }
@@ -293,7 +284,7 @@ function startBulkDownload(list, courseId) {
       return;
     }
     for (const mod of modules) {
-      // Bij grote modules laat Canvas `items` weg: dan apart ophalen.
+      // For large modules Canvas omits `items`: fetch them separately.
       const items = mod.items || (await canvasGet(mod.items_url + (mod.items_url.includes('?') ? '&' : '?') + 'per_page=100').catch(() => []));
       const modKey = 'm' + mod.id;
       groups.set(modKey, []);
@@ -311,7 +302,7 @@ function startBulkDownload(list, courseId) {
     bar.hidden = false;
     updateToolbar();
 
-    // Canvas kan items later (her)renderen: enkel de modulelijst volgen, gebundeld per frame.
+    // Canvas may (re)render items later: only watch the module list, batched per frame.
     if (inject()) return;
     let queued = false;
     const obs = new MutationObserver(() => {

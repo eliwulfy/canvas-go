@@ -4,7 +4,7 @@ html, body {
     background-color: var(--sct-bg, #f2f2f2) !important;
 }
 
-/* Schuifbalken verbergen: enkel als de optie aan staat (class op <html>) */
+/* Hide scrollbars: only when the option is on (class on <html>) */
 html.sct-hide-scrollbars, .sct-hide-scrollbars body, .sct-hide-scrollbars .Pages,
 .sct-hide-scrollbars .Viewer, .sct-hide-scrollbars [class*="viewer"] {
     scrollbar-width: none !important;
@@ -16,8 +16,8 @@ html.sct-hide-scrollbars, .sct-hide-scrollbars body, .sct-hide-scrollbars .Pages
     height: 0 !important;
 }
 
-/* Geen align-items:center: bij inzoomen valt de linkerkant dan buiten beeld en is die
-   onbereikbaar. Auto-marges centreren wél zolang er ruimte is en laten scrollen bij overflow. */
+/* No align-items:center: when zooming in, the left side falls out of view and becomes
+   unreachable. Auto margins do center while there is room and still scroll on overflow. */
 .Pages {
     background-color: var(--sct-bg, #f2f2f2) !important;
     display: flex !important;
@@ -72,14 +72,14 @@ nav.ViewerControls, .ViewerControls, header[role="banner"], [role="banner"] {
     background-color: #1a1a1a !important;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6) !important;
 }
-/* Enkel de canvas inverteren (niet de hele pagina): zo blijven de tekstlaag en de
-   zoekmarkeringen erboven in hun echte kleuren. */
+/* Invert only the canvas (not the whole page), so the text layer and the search
+   highlights above it keep their real colors. */
 .sct-dark-slides-mode .Page canvas.pageContainer {
     filter: invert(0.92) hue-rotate(180deg) brightness(0.95) contrast(1.05) !important;
 }
-/* Een PDF-pagina is 1 platte canvas. Voor "afbeeldingen sparen" zoekt het script de
-   foto-zones op de canvas en tekent die in originele kleuren op een overlay-canvas
-   erboven (zie SPARE IMAGES). Die overlay krijgt geen filter. */
+/* A PDF page is one flat canvas. For "spare images" the script finds the photo zones
+   on the canvas and draws them in their original colors on an overlay canvas above it
+   (see SPARE IMAGES). That overlay gets no filter. */
 .sct-spare-overlay {
     position: absolute !important;
     top: 0 !important;
@@ -122,7 +122,7 @@ nav.ViewerControls, .ViewerControls, header[role="banner"], [role="banner"] {
     stroke: #F4D35E !important;
 }
 
-/* ── DUNNE VOORTGANGSLIJN ── */
+/* ── THIN PROGRESS LINE ── */
 #sct-progress-container {
     position: fixed !important;
     top: 38px !important;
@@ -142,7 +142,7 @@ nav.ViewerControls, .ViewerControls, header[role="banner"], [role="banner"] {
     box-shadow: 0 0 8px var(--sct-accent, #44c8f5) !important;
 }
 
-/* ── ZWEVEND ZOEKPANEEL ── */
+/* ── FLOATING SEARCH PANEL ── */
 #sct-search-panel {
     position: fixed !important;
     top: 48px !important;
@@ -195,10 +195,10 @@ nav.ViewerControls, .ViewerControls, header[role="banner"], [role="banner"] {
     padding: 0 !important;
 }
 .sct-search-nav:hover { background: rgba(255, 255, 255, 0.2) !important; }
-/* Geen mix-blend-mode: in Firefox tekent die de markering verschoven (ongeveer met de
-   iframe-offset) naast het woord. Een doorschijnende achtergrond laat de canvastekst eronder
-   zien; color: transparent voorkomt dat <mark> (standaard zwart) het woord nog eens tekent
-   in het lettertype van de tekstlaag. */
+/* No mix-blend-mode: in Firefox it draws the highlight shifted (roughly by the
+   iframe offset) next to the word. A translucent background lets the canvas text below
+   show through; color: transparent stops <mark> (black by default) from drawing the word
+   again in the text layer's font. */
 .sct-search-hit {
     background: rgba(255, 225, 0, 0.4) !important;
     color: transparent !important;
@@ -219,9 +219,9 @@ nav.ViewerControls, .ViewerControls, header[role="banner"], [role="banner"] {
     box-shadow: 0 0 0 2px rgba(255, 215, 0, 0.95) !important;
 }
 
-/* ── TEKSTNOTITIES EN MARKERINGEN ──
-   Kleur/vet/grootte worden inline gezet per notitie, dus hier geen !important op die
-   eigenschappen. --sct-pw = paginabreedte in px, zodat de tekst meeschaalt met de zoom. */
+/* ── TEXT NOTES AND MARKS ──
+   Color/bold/size are set inline per note, so no !important on those properties here.
+   --sct-pw = page width in px, so the text scales with the zoom. */
 .sct-note-layer {
     position: absolute !important;
     top: 0 !important;
@@ -252,7 +252,7 @@ nav.ViewerControls, .ViewerControls, header[role="banner"], [role="banner"] {
 .sct-note[data-bg="yellow"] { background: #fff3a0; color: #1a1a1a; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
 .sct-mark { border-radius: 2px; cursor: move; }
 .sct-note:hover, .sct-mark:hover { outline-color: rgba(128, 128, 128, 0.7); }
-/* Donkere stippellijn + lichte halo: zichtbaar op zowel lichte als gekleurde/donkere dia's */
+/* Dark dashed line + light halo: visible on light as well as colored/dark slides */
 .sct-note.sct-note-selected, .sct-mark.sct-note-selected {
     outline: 1.5px dashed #2b313a;
     box-shadow: 0 0 0 3.5px rgba(255, 255, 255, 0.55);
@@ -286,7 +286,7 @@ nav.ViewerControls, .ViewerControls, header[role="banner"], [role="banner"] {
     touch-action: none;
 }
 .sct-note:hover .sct-note-grip, .sct-note.sct-note-selected .sct-note-grip { opacity: 1; }
-/* Rechterrand: enkel breedte (tekst loopt opnieuw door). Hoekjes: alles schaalt mee. */
+/* Right edge: width only (text reflows). Corners: everything scales. */
 .sct-note-resize {
     position: absolute;
     top: 10px;
@@ -325,17 +325,17 @@ nav.ViewerControls, .ViewerControls, header[role="banner"], [role="banner"] {
 .sct-note-corner[data-corner="ne"] { right: -6px; top: -6px; cursor: nesw-resize; }
 .sct-note-corner[data-corner="sw"] { left: -6px; bottom: -6px; cursor: nesw-resize; }
 .sct-note-corner[data-corner="se"] { right: -6px; bottom: -6px; cursor: nwse-resize; }
-/* Bij een tekstvak zit de sleepbalk bovenaan: de bovenste hoekjes erboven zetten */
+/* A text box has its drag bar on top: put the top corners above it */
 .sct-note > .sct-note-corner[data-corner="nw"], .sct-note > .sct-note-corner[data-corner="ne"] { top: -19px; }
 
-/* Markeerstift-modus: slepen op de dia tekent een markering */
+/* Highlighter mode: dragging on the slide draws a mark */
 .sct-marker-mode .Page.PageComponent, .sct-marker-mode .Page.PageComponent * {
     cursor: crosshair !important;
     user-select: none !important;
 }
 .sct-marker-mode .sct-note-layer .sct-note * { cursor: auto !important; }
 
-/* ── MINI-MENU VOOR DE GESELECTEERDE NOTITIE ── */
+/* ── MINI MENU FOR THE SELECTED NOTE ── */
 #sct-note-menu {
     position: fixed !important;
     z-index: 1000000 !important;
@@ -375,8 +375,8 @@ nav.ViewerControls, .ViewerControls, header[role="banner"], [role="banner"] {
 #sct-note-menu button.active { background: rgba(255, 255, 255, 0.22) !important; color: var(--sct-accent, #44c8f5) !important; }
 #sct-note-menu button.sct-nm-swatch { min-width: 22px !important; padding: 0 !important; }
 #sct-note-menu svg { width: 16px !important; height: 16px !important; pointer-events: none !important; }
-/* Geen opacity op tekst: in de viewer-iframe verdwijnt tekst met opacity < 1 volledig.
-   Daarom een halfdoorzichtige kleur. */
+/* No opacity on text: in the viewer iframe, text with opacity < 1 disappears completely.
+   Hence a semi-transparent color. */
 .sct-nm-size { min-width: 24px; text-align: center; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.9) !important; }
 .sct-nm-sep { width: 1px; height: 18px; background: rgba(255, 255, 255, 0.2); margin: 0 4px; }
 .sct-nm-label { font-size: 11px; color: rgba(255, 255, 255, 0.6) !important; margin: 0 2px 0 4px; }
@@ -393,7 +393,7 @@ nav.ViewerControls, .ViewerControls, header[role="banner"], [role="banner"] {
 .sct-nm-swatch[data-act="bg"][data-val="none"] i { border-style: dashed; }
 #sct-note-menu button.sct-nm-swatch.active i { border-color: #fff; box-shadow: 0 0 0 2px var(--sct-accent, #44c8f5); }
 
-/* ── NOTITIE-PANEEL (lijst, verbergen, download, export/import) ── */
+/* ── NOTES PANEL (list, hide, download, export/import) ── */
 #sct-notes-panel {
     position: fixed !important;
     top: 48px !important;
@@ -448,7 +448,7 @@ nav.ViewerControls, .ViewerControls, header[role="banner"], [role="banner"] {
 .sct-np-actions button.sct-np-wide { grid-column: 1 / -1; background: var(--sct-accent, #44c8f5); border-color: transparent; color: #10222b; font-weight: 700; }
 .sct-np-head button.active { color: var(--sct-accent, #44c8f5); }
 
-/* ── KORTE MELDINGEN ── */
+/* ── SHORT MESSAGES ── */
 #sct-toast {
     position: fixed !important;
     left: 50% !important;

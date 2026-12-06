@@ -4,10 +4,10 @@ import { getSettings } from '@/utils/settings';
 import { canvasGet, canvasSend, isDarkPage } from '@/utils/canvas';
 import { t, currentLanguage } from '@/utils/i18n';
 
-// Betere To Do-lijst in de rechterzijbalk van het dashboard (vervangt de standaardlijst):
-// taken met vervaldatum + "binnen x uur", te laat-markering, eigen taken toevoegen (Canvas
-// planner-notities, dus ook zichtbaar in de Canvas-app), afvinken, voorbeeld bij hover, en de
-// recente aankondigingen eronder. Gegevens komen uit de planner-API van Canvas (1 request).
+// Better To Do list in the dashboard's right sidebar (replaces the default list):
+// tasks with due date + "in x hours", overdue marking, adding your own tasks (Canvas
+// planner notes, so also visible in the Canvas app), checking off, hover preview, and the
+// recent announcements below it. Data comes from Canvas's planner API (1 request).
 export default defineContentScript({
   matches: CANVAS_MATCHES,
   runAt: 'document_idle',
@@ -44,7 +44,7 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 
-// Wacht (max. 5 s) op de standaard To Do-lijst van Canvas; die wordt door React ingevoegd.
+// Wait (max. 5 s) for Canvas's default To Do list; React inserts it.
 function waitFor(root, selector) {
   return new Promise((resolve) => {
     const found = root.querySelector(selector);
@@ -65,7 +65,7 @@ async function startTodo(side, settings) {
   document.documentElement.classList.toggle('sct-theme-dark', isDarkPage());
   const lang = currentLanguage();
 
-  // ─── Datums ───
+  // ─── Dates ───
   const fmtDate = (d) => d.toLocaleDateString(lang, { month: 'short', day: 'numeric' }) + ' ' + t('todo_at') + ' ' +
     d.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', hour12: !settings.todo24h });
   const rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
@@ -76,7 +76,7 @@ async function startTodo(side, settings) {
     return rtf.format(Math.round(min / 1440), 'day');
   };
 
-  // ─── Opbouw ───
+  // ─── Setup ───
   const box = el('div', { id: 'sct-todo' });
   const addBtn = el('button', { type: 'button', class: 'btn btn-small', text: '+ ' + t('todo_add') });
   const todoList = el('ul', { class: 'td-list' });
@@ -92,7 +92,7 @@ async function startTodo(side, settings) {
   preview.hidden = true;
   document.body.appendChild(preview);
 
-  // In de plaats van de standaardlijst (die blijft bestaan, maar verborgen).
+  // Replaces the default list (which stays in the DOM, but hidden).
   const native = await waitFor(side, '.Sidebar__TodoListContainer');
   if (native) { native.style.display = 'none'; native.before(box); }
   else side.prepend(box);
@@ -124,7 +124,7 @@ async function startTodo(side, settings) {
         const due = new Date(it.plannable_date).getTime();
         const done = isDone(it);
         if (done && settings.todoHideCompleted) return false;
-        if (due < now) return settings.todoShowPastDue && !done;   // te laat en nog niet ingediend
+        if (due < now) return settings.todoShowPastDue && !done;   // overdue and not yet submitted
         return true;
       })
       .slice(0, settings.todoMaxItems);
@@ -161,7 +161,7 @@ async function startTodo(side, settings) {
     li.appendChild(el('div', { class: 'td-body' }, link,
       el('div', { class: 'td-course', text: it.context_name || (it.plannable_type === 'planner_note' ? t('todo_personal') : '') }), dateEl));
 
-    // Menu (⋮): afvinken / verwijderen
+    // Menu (⋮): mark done / delete
     const more = el('button', { type: 'button', class: 'td-more', 'aria-haspopup': 'menu', 'aria-label': t('todo_options'), title: t('todo_options'), text: '⋮' });
     li.appendChild(more);
     more.addEventListener('click', (e) => {
@@ -200,7 +200,7 @@ async function startTodo(side, settings) {
       : canvasSend('POST', '/api/v1/planner/overrides', { plannable_type: it.plannable_type, plannable_id: it.plannable_id, ...body });
   }
 
-  // ─── Voorbeeld bij hover (beschrijving pas ophalen als je er echt over hovert) ───
+  // ─── Hover preview (only fetch the description once you really hover) ───
   const detailCache = new Map();
   function details(it) {
     const key = it.plannable_type + ':' + it.plannable_id;
@@ -218,7 +218,7 @@ async function startTodo(side, settings) {
     detailCache.set(key, p);
     return p;
   }
-  // HTML van de docent enkel als tekst gebruiken (DOMParser voert geen scripts uit; we tonen via textContent).
+  // Use the teacher's HTML as text only (DOMParser runs no scripts; we display via textContent).
   function htmlToText(html) {
     const doc = new DOMParser().parseFromString(html, 'text/html');
     return (doc.body.textContent || '').replace(/\s+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 600);
@@ -251,7 +251,7 @@ async function startTodo(side, settings) {
     preview.style.top = Math.max(8, Math.min(r.top, window.innerHeight - preview.offsetHeight - 8)) + 'px';
   }
 
-  // ─── Eigen taak toevoegen (Canvas planner-notitie) ───
+  // ─── Add your own task (Canvas planner note) ───
   function buildAddForm() {
     const f = el('form', { class: 'td-add' });
     f.hidden = true;
@@ -265,7 +265,7 @@ async function startTodo(side, settings) {
     addBtn.addEventListener('click', async () => {
       f.hidden = !f.hidden;
       if (f.hidden) return;
-      // Standaard: vandaag om 23:59
+      // Default: today at 23:59
       const d = new Date();
       when.value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10) + 'T23:59';
       title.focus();
@@ -274,7 +274,7 @@ async function startTodo(side, settings) {
         try {
           const courses = await canvasGet('/api/v1/courses?enrollment_state=active&per_page=100');
           courses.forEach((c) => c.name && course.appendChild(el('option', { value: String(c.id), text: c.name })));
-        } catch (e) { /* zonder cursuslijst kan het ook */ }
+        } catch (e) { /* it works without the course list too */ }
       }
     });
     cancel.addEventListener('click', () => { f.hidden = true; });

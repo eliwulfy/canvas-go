@@ -1,10 +1,10 @@
 import { DOCVIEWER_MATCHES, isDocViewerFrame } from '@/utils/matches';
 import css from './style.css?raw';
 
-// Betere PDF-viewer in de DocViewer-iframe van Canvas (canvadocs).
-// Draait in de MAIN world: de zoom werkt via de interne Redux-store/React-props van de viewer,
-// en die zijn vanuit een gewoon content script niet zichtbaar. Instellingen en vertalingen
-// komen van docviewer-bridge.content.js.
+// Better PDF viewer in the Canvas DocViewer (canvadocs) iframe.
+// Runs in the MAIN world: zoom works via the viewer's internal Redux store/React props,
+// which are not visible from a regular content script. Settings and translations
+// come from docviewer-bridge.content.js.
 export default defineContentScript({
   matches: DOCVIEWER_MATCHES,
   allFrames: true,
@@ -20,13 +20,13 @@ function whenConfig(cb) {
   const read = () => {
     const raw = document.documentElement.dataset.sctConfig;
     if (!raw) return false;
-    try { cb(JSON.parse(raw)); } catch (e) { console.error('[Study Tools] config fout:', e); }
+    try { cb(JSON.parse(raw)); } catch (e) { console.error('[Canvas Go] config error:', e); }
     return true;
   };
   if (!read()) document.addEventListener('sct:config', read, { once: true });
 }
 
-// Oude userscript-opslag (leho_*) eenmalig overnemen, zodat bestaande notities/posities blijven.
+// Take over the old userscript storage (leho_*) once, so existing notes/positions are kept.
 function migrateOldStorage() {
   try {
     if (localStorage.getItem('sct_migrated') === '1') return;
@@ -43,11 +43,11 @@ function migrateOldStorage() {
 function startViewer(cfg) {
     migrateOldStorage();
 
-    // Hulpmiddelen die de gebruiker in de instellingen aan/uit kan zetten (standaard alles aan).
+    // Tools the user can toggle in the settings (all on by default).
     const on = (v) => v !== false;
     const notesOn = on(cfg.notes);
     const darkToolOn = on(cfg.dark);
-    const spareOn = on(cfg.spare) && darkToolOn;   // enkel zinvol met donkere dia's
+    const spareOn = on(cfg.spare) && darkToolOn;   // only useful with dark slides
     const searchOn = on(cfg.search);
     const progressOn = on(cfg.progress);
     const rememberOn = on(cfg.remember);
@@ -61,35 +61,35 @@ function startViewer(cfg) {
     };
 
     // ─────────────────────────────────────────────────────────
-    // Zoom-instellingen
-    // Canvadocs heeft 1 globale `scale` in zijn Redux store (paginabreedte = viewBox * scale).
-    // scalePage(delta) is additief en wijst waarden buiten [0.7, 2.3] af (i.p.v. te clampen).
-    // scalePageByRatio wijst een hele reeks uitkomsten (~0.9-1.1) stilletjes af -> NIET gebruiken.
+    // Zoom settings
+    // Canvadocs has one global `scale` in its Redux store (page width = viewBox * scale).
+    // scalePage(delta) is additive and rejects values outside [0.7, 2.3] (instead of clamping).
+    // scalePageByRatio silently rejects a whole range of results (~0.9-1.1) -> do NOT use.
     // ─────────────────────────────────────────────────────────
     const ABS_MIN = 0.7;
     const ABS_MAX = 2.3;
-    const BUTTON_FACTOR = 1.15;      // per klik op + / -
-    const WHEEL_K = 0.0011;          // ctrl+muiswiel (per deltaY-eenheid)
-    const PINCH_K = 0.01;            // trackpad pinch (kleine deltas)
-    const MIN_APPLY_INTERVAL = 70;   // ms tussen twee echte zoom-renders
+    const BUTTON_FACTOR = 1.15;      // per click on + / -
+    const WHEEL_K = 0.0011;          // ctrl+mouse wheel (per deltaY unit)
+    const PINCH_K = 0.01;            // trackpad pinch (small deltas)
+    const MIN_APPLY_INTERVAL = 70;   // ms between two real zoom renders
 
-    const BASE_SETTLE_MS = 800;      // zo lang moet de viewer-scale stabiel zijn voor "100%"
+    const BASE_SETTLE_MS = 800;      // how long the viewer scale must be stable for "100%"
 
-    let baseScale = null;            // store-scale bij het openen = "100%"
-    let startScale = null;           // zoom bij het openen / na reset (dia's: 1 stap kleiner)
-    let userZoomed = false;          // zelf gezoomd -> die zoom onthouden i.p.v. de startzoom
+    let baseScale = null;            // store scale at open = "100%"
+    let startScale = null;           // zoom at open / after reset (slides: 1 step smaller)
+    let userZoomed = false;          // zoomed manually -> remember that zoom instead of the start zoom
     let baseWidth = 0;
-    let desiredScale = null;         // gewenste (continue) scale, nog niet per se toegepast
-    let pendingAnchor = null;        // {x, y} in scroller-coördinaten
+    let desiredScale = null;         // desired (continuous) scale, not necessarily applied yet
+    let pendingAnchor = null;        // {x, y} in scroller coordinates
     let applyTimer = 0;
     let lastApply = 0;
     let restoreToken = 0;
     let storeCache = null;
     let retryCount = 0;
 
-    // Donkere dia's bij het openen:
-    //  'system': volgt het OS-thema; na zelf D/de knop gebruiken ("manual") wordt die keuze onthouden.
-    //  'on' / 'off': altijd zo starten; D wisselt dan enkel voor deze keer (niet onthouden).
+    // Dark slides on open:
+    //  'system': follows the OS theme; after using D/the button yourself ("manual") that choice is remembered.
+    //  'on' / 'off': always start that way; D then only toggles for this time (not remembered).
     const followSystem = darkMode === 'system';
     let darkManual = false;
     let darkSlidesActive = darkMode === 'on';
@@ -146,14 +146,14 @@ function startViewer(cfg) {
     if (darkSlidesActive) document.documentElement.classList.add('sct-dark-slides-mode');
     if (spareImages) document.documentElement.classList.add('sct-spare-images');
 
-    // Volg het systeemthema live, zolang de gebruiker het niet zelf heeft overschreven.
+    // Follow the system theme live, as long as the user hasn't overridden it.
     try {
         window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
             if (followSystem && !darkManual) setDarkSlides(e.matches, false);
         });
     } catch (e) {}
 
-    // Berichten enkel van de Canvas-pagina zelf aanvaarden.
+    // Only accept messages from the Canvas page itself.
     window.addEventListener('message', (e) => {
         if (!e.data || e.source !== window.parent) return;
         const type = e.data.type;
@@ -173,8 +173,8 @@ function startViewer(cfg) {
     const round2 = (n) => Math.round(n * 100) / 100;
     const round4 = (n) => Math.round(n * 10000) / 10000;
 
-    // ─── POSITIE ONTHOUDEN (per PDF) ───
-    // De sessie-URL is telkens nieuw, maar de "d"-claim in de sessietoken is stabiel per document.
+    // ─── REMEMBER POSITION (per PDF) ───
+    // The session URL is new every time, but the "d" claim in the session token is stable per document.
     let docKeyCache;
     function getDocKey() {
         if (docKeyCache !== undefined) return docKeyCache;
@@ -197,7 +197,7 @@ function startViewer(cfg) {
         const key = getDocKey();
         let saved = null;
         if (key && rememberOn) { try { saved = JSON.parse(localStorage.getItem(key)); } catch (e) {} }
-        // Zelf gekozen zoom onthouden; anders de startzoom (bij dia's: 1 stap uitgezoomd).
+        // Remember a self-chosen zoom; otherwise the start zoom (for slides: zoomed out 1 step).
         if (saved && saved.userZoomed && typeof saved.scale === 'number') {
             userZoomed = true;
             requestScale(saved.scale, null);
@@ -233,7 +233,7 @@ function startViewer(cfg) {
         return key ? el[key] : null;
     }
 
-    // Props van de viewer (bevat scalePage). Elke keer opnieuw opgezocht: nooit een verouderde instantie.
+    // Viewer props (contains scalePage). Looked up fresh every time: never a stale instance.
     function getViewerProps() {
         let node = getPagesFiber();
         for (let d = 0; node && d < 30; d++, node = node.return) {
@@ -263,7 +263,7 @@ function startViewer(cfg) {
 
     function firstPage() { return document.querySelector('.Page.PageComponent'); }
 
-    // Huidige echte scale (synchroon bijgewerkt door de store, in tegenstelling tot de DOM)
+    // Current real scale (updated synchronously by the store, unlike the DOM)
     function getScale() {
         const store = getStore();
         if (store) {
@@ -275,8 +275,8 @@ function startViewer(cfg) {
         return null;
     }
 
-    // De viewer past bij het openen zijn scale nog aan (bv. naar paginabreedte). Pas als die een
-    // tijdje stabiel is, leggen we "100%" vast; anders klopt de startzoom niet.
+    // The viewer still adjusts its scale on open (e.g. to page width). Only once it has been
+    // stable for a while do we fix "100%"; otherwise the start zoom would be wrong.
     let baseCandidate = null, baseCandidateAt = 0;
     function initBase() {
         if (baseScale) return true;
@@ -294,7 +294,7 @@ function startViewer(cfg) {
         baseScale = s;
         baseWidth = pg.offsetWidth;
         desiredScale = s;
-        // Dia's (liggend formaat, bv. een pptx) starten 1 zoomstap kleiner; staande documenten niet.
+        // Slides (landscape format, e.g. a pptx) start 1 zoom step smaller; portrait documents don't.
         const landscape = pg.offsetWidth > pg.offsetHeight * 1.1;
         startScale = landscape && slidesSmaller ? clampScale(baseScale / BUTTON_FACTOR) : baseScale;
         return true;
@@ -308,7 +308,7 @@ function startViewer(cfg) {
         queueSavePosition();
     }
 
-    // Vraag een nieuwe absolute scale aan; meerdere aanvragen (wiel, pinch) worden samengevoegd.
+    // Request a new absolute scale; multiple requests (wheel, pinch) are merged.
     function requestScale(abs, anchor) {
         if (!initBase()) {
             if (retryCount++ < 40) setTimeout(() => requestScale(abs, anchor), 250);
@@ -360,7 +360,7 @@ function startViewer(cfg) {
 
         let actual = cur;
         try {
-            // Eén globale aanroep. Bij een (zeldzame) weigering: stapsgewijs dichter naar de huidige waarde.
+            // One global call. On a (rare) refusal: step gradually closer to the current value.
             for (let i = 0; i < 4; i++) {
                 props.scalePage(round4(target - cur));
                 actual = getScale();
@@ -370,28 +370,28 @@ function startViewer(cfg) {
                 target = round2(next);
             }
         } catch (e) {
-            console.error('[Study Tools] zoom fout:', e);
+            console.error('[Canvas Go] zoom error:', e);
             storeCache = null;
             return;
         }
 
         lastApply = performance.now();
         if (actual != null) {
-            // Blijf in sync met de werkelijkheid: als de viewer weigerde, niet blijven "dromen".
+            // Stay in sync with reality: if the viewer refused, don't keep "dreaming".
             if (Math.abs(actual - desiredScale) > 0.03) desiredScale = actual;
             reportZoom();
         }
         if (sc && before && actual != null && Math.abs(actual - cur) > 0.001) {
             restoreScrollAfterZoom(sc, before, anchor, anchorInfo);
         }
-        // Kwam er tijdens het renderen een nieuwe aanvraag binnen? Dan meteen opnieuw plannen.
+        // Did a new request come in while rendering? Then schedule again right away.
         if (actual != null && Math.abs(round2(clampScale(desiredScale)) - actual) >= 0.005 && !applyTimer) {
             applyTimer = setTimeout(() => { applyTimer = 0; flushScale(); }, MIN_APPLY_INTERVAL);
         }
     }
 
-    // Onthoud welke pagina (en welk punt daarop) onder het anker ligt. Exacter dan proportioneel
-    // schalen, want de marges tussen de pagina's schalen niet mee.
+    // Remember which page (and which point on it) is under the anchor. More exact than
+    // proportional scaling, since the margins between pages don't scale along.
     function captureAnchor(sc, anchor) {
         const r = scrollerRect(sc);
         const cx = r.left + anchor.x, cy = r.top + anchor.y;
@@ -403,7 +403,7 @@ function startViewer(cfg) {
         return { page, cx, cy, relX: (cx - b.left) / b.width, relY: (cy - b.top) / b.height };
     }
 
-    // Na een zoom herberekent de viewer zijn layout asynchroon. Houd het punt onder de cursor vast.
+    // After a zoom the viewer recalculates its layout asynchronously. Keep the point under the cursor fixed.
     function restoreScrollAfterZoom(sc, before, anchor, info) {
         const token = ++restoreToken;
         let frames = 0;
@@ -416,7 +416,7 @@ function startViewer(cfg) {
                     return true;
                 }
             }
-            // Fallback: proportioneel t.o.v. de totale scrollgrootte
+            // Fallback: proportional to the total scroll size
             const sh = sc.scrollHeight, sw = sc.scrollWidth;
             if (!sh || !before.sh) return false;
             const ry = sh / before.sh;
@@ -431,7 +431,7 @@ function startViewer(cfg) {
             const changed = sc.scrollHeight && sc.scrollHeight !== before.sh;
             if (changed || frames > 15) {
                 apply();
-                // Native scroll-correctie van de viewer kan er later nog achteraan komen: nog eens vastzetten.
+                // The viewer's native scroll correction may still follow later: pin it once more.
                 setTimeout(() => { if (token === restoreToken) apply(); }, 120);
             } else {
                 requestAnimationFrame(tick);
@@ -440,13 +440,13 @@ function startViewer(cfg) {
         requestAnimationFrame(tick);
     }
 
-    // ─── SCROLL-CONTAINER ───
+    // ─── SCROLL CONTAINER ───
     let fallbackScroller = null;
     function getScroller() {
         const pages = document.querySelector('.Pages');
         if (pages && pages.scrollHeight > pages.clientHeight + 1) return pages;
 
-        // Fallback: zoek het element dat echt scrolt (alleen als .Pages niet zelf scrolt)
+        // Fallback: find the element that actually scrolls (only if .Pages doesn't scroll itself)
         if (fallbackScroller && fallbackScroller.isConnected && fallbackScroller.scrollHeight > fallbackScroller.clientHeight) {
             return fallbackScroller;
         }
@@ -467,7 +467,7 @@ function startViewer(cfg) {
             ? { left: 0, top: 0 } : sc.getBoundingClientRect();
     }
 
-    // ─── PAGINA-VOOR-PAGINA NAVIGEREN (pijltjes) ───
+    // ─── PAGE-BY-PAGE NAVIGATION (arrows) ───
     function currentPageIndex(sc, pages) {
         const r = scrollerRect(sc);
         const mid = r.top + sc.clientHeight / 2;
@@ -486,7 +486,7 @@ function startViewer(cfg) {
         else sc.scrollTop = top;
     }
 
-    // ─── VOORTGANGSLIJN ───
+    // ─── PROGRESS LINE ───
     function injectProgress() {
         if (document.getElementById('sct-progress-container') || !document.body) return;
         const c = document.createElement('div');
@@ -519,7 +519,7 @@ function startViewer(cfg) {
         }
         if (scrollRange > 0) pct = (scrollTop / scrollRange) * 100;
 
-        // Backup: paginanummers uit de toolbar als de pixels niets zeggen ("3 / 20", "3 of 20", ...)
+        // Backup: page numbers from the toolbar if the pixels say nothing ("3 / 20", "3 of 20", ...)
         if (pct === 0) {
             const nav = findNav();
             if (nav) {
@@ -536,7 +536,7 @@ function startViewer(cfg) {
         fill.style.setProperty('width', pct + '%', 'important');
     }
 
-    // ─── ZWEVEND ZOEKPANEEL ───
+    // ─── FLOATING SEARCH PANEL ───
     function injectSearchPanel() {
         if (document.getElementById('sct-search-panel') || !document.body) return;
 
@@ -602,7 +602,7 @@ function startViewer(cfg) {
         }
     }
 
-    // Markeert het echte woord in de tekstlaag (i.p.v. de hele pagina geel te omranden).
+    // Highlights the actual word in the text layer (instead of outlining the whole page in yellow).
     function countMatches(q) {
         clearHL();
         searchMatches = [];
@@ -618,7 +618,7 @@ function startViewer(cfg) {
             const nodes = [];
             let n;
             while ((n = walker.nextNode())) {
-                // Eigen notities niet markeren: de markering maakt tekst doorzichtig.
+                // Don't highlight our own notes: the highlight makes text transparent.
                 if (n.parentElement && n.parentElement.closest('.sct-note-layer')) continue;
                 nodes.push(n);
             }
@@ -670,7 +670,7 @@ function startViewer(cfg) {
         queueProgress();
     }
 
-    // Marks weer terug in platte tekst veranderen (en samengevoegde tekstnodes normaliseren).
+    // Turn marks back into plain text (and normalize merged text nodes).
     function clearHL() {
         document.querySelectorAll('.sct-search-hit').forEach((m) => {
             const parent = m.parentNode;
@@ -680,19 +680,19 @@ function startViewer(cfg) {
         });
     }
 
-    // ─── SPARE IMAGES: foto's in originele kleuren in donkere modus ───
-    // Een pagina is 1 platte canvas. Op een verkleinde kopie zoeken we foto's: gebieden die niet
-    // effen zijn, veel verschillende kleuren hebben en weinig vlakke stukken. Diagrammen, iconen en
-    // tekst zijn vlak/kleurarm en worden dus gewoon mee geïnverteerd (dat oogt daar het best).
-    // Een gevonden foto tekenen we in zijn geheel in originele kleuren op een overlay-canvas; enkel
-    // de effen pagina-achtergrond die er van buitenaf tegenaan loopt, blijft geïnverteerd. Zo krijg
-    // je geen lappendeken van losse tegels in witte stukken van een foto.
-    const SPARE_SAMPLE_W = 360;      // breedte van de analysekopie (px)
-    const SPARE_TILE = 8;            // tegelgrootte in analysepixels
-    const SPARE_MIN_COLORS = 220;    // minstens zoveel verschillende kleuren (5 bit/kanaal) = foto
-    const SPARE_MAX_FLAT = 0.6;      // hoogstens dit aandeel "vlakke" pixels = foto
-    const SPARE_DELAYS = [350, 1300]; // analyseren zoveel ms na een (her)render van een pagina
-    const SPARE_SCROLL_QUIET = 250;  // niet analyseren tot zolang na de laatste scroll (geen gehapper)
+    // ─── SPARE IMAGES: photos in original colors in dark mode ───
+    // A page is one flat canvas. On a downscaled copy we look for photos: areas that are not
+    // uniform, have many different colors and few flat stretches. Diagrams, icons and
+    // text are flat/low-color and are simply inverted along with everything else (which looks best there).
+    // A photo that is found is drawn in its entirety in original colors on an overlay canvas; only
+    // the plain page background bordering it from outside stays inverted. That way you
+    // don't get a patchwork of separate tiles in white parts of a photo.
+    const SPARE_SAMPLE_W = 360;      // width of the analysis copy (px)
+    const SPARE_TILE = 8;            // tile size in analysis pixels
+    const SPARE_MIN_COLORS = 220;    // at least this many distinct colors (5 bit/channel) = photo
+    const SPARE_MAX_FLAT = 0.6;      // at most this share of "flat" pixels = photo
+    const SPARE_DELAYS = [350, 1300]; // analyze this many ms after a (re)render of a page
+    const SPARE_SCROLL_QUIET = 250;  // don't analyze until this long after the last scroll (no stutter)
     let spareSampler = null;
     let spareMaskCanvas = null;
     let lastScrollAt = 0;
@@ -717,13 +717,13 @@ function startViewer(cfg) {
         return lum > 235 || lum < 20;
     }
 
-    // -> { alpha: ImageData-masker of null, boxes: [[x, y, b, h, kleuren, vlak, foto?]] }
+    // -> { alpha: ImageData mask or null, boxes: [[x, y, w, h, colors, flat, photo?]] }
     function findPhotoMask(data, w, h) {
         const T = SPARE_TILE;
         const tw = Math.ceil(w / T), th = Math.ceil(h / T);
 
-        // 1. Tegels die geen effen achtergrond/tekst zijn. Dikke zwarte tekst is ook "niet effen",
-        //    maar kleurloos en zonder veel middentinten.
+        // 1. Tiles that are not plain background/text. Thick black text is also "not uniform",
+        //    but colorless and without many midtones.
         const raw = new Uint8Array(tw * th);
         for (let ty = 0; ty < th; ty++) {
             for (let tx = 0; tx < tw; tx++) {
@@ -742,15 +742,15 @@ function startViewer(cfg) {
                         if (Math.abs(r - r0) + Math.abs(g - g0) + Math.abs(b - b0) < 12) same++;
                     }
                 }
-                // Een egale tegel (bv. een gekleurde balk van de dia-sjabloon) is geen beeld: anders
-                // plakt zo'n balk via het sluiten aan een foto vast. Egale stukken ín een foto komen
-                // er later via het doorgroeien (stap 4) toch weer bij.
+                // A uniform tile (e.g. a colored bar from the slide template) is not an image: otherwise
+                // such a bar sticks to a photo through the closing. Uniform parts inside a photo come
+                // back later through the growing (step 4) anyway.
                 if (same / total >= 0.9) continue;
                 if (bg / total < 0.6 && (chroma / total >= 0.15 || mid / total >= 0.5)) raw[ty * tw + tx] = 1;
             }
         }
 
-        // 2. Morfologisch sluiten (1 tegel) zodat een foto met lichte stukken 1 geheel wordt.
+        // 2. Morphological closing (1 tile) so a photo with light parts becomes one whole.
         const morph = (src, grow) => {
             const dst = new Uint8Array(src.length);
             for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
@@ -767,10 +767,10 @@ function startViewer(cfg) {
         };
         const mask = morph(morph(raw, true), false);
 
-        // 3. Aaneengesloten groepen; per groep beslissen: foto of niet.
+        // 3. Connected groups; decide per group: photo or not.
         const seen = new Uint8Array(tw * th);
         const photo = new Uint8Array(tw * th);
-        const growZone = new Uint8Array(tw * th); // foto-kader + 1 tegel: verder mag het niet groeien
+        const growZone = new Uint8Array(tw * th); // photo frame + 1 tile: it may not grow further
         const boxes = [];
         let anyPhoto = false;
         for (let start = 0; start < mask.length; start++) {
@@ -793,7 +793,7 @@ function startViewer(cfg) {
                         if (isBgPixel(r, g, b)) continue;
                         n++;
                         colors.add(((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3));
-                        // "Vlak": nauwelijks verschil met de rechter- en onderbuur (effen vulling).
+                        // "Flat": hardly any difference with the right and bottom neighbor (uniform fill).
                         const j = px + 1 < w ? i + 4 : i, d = py + 1 < h ? i + w * 4 : i;
                         const diff = Math.abs(r - data[j]) + Math.abs(g - data[j + 1]) + Math.abs(b - data[j + 2])
                             + Math.abs(r - data[d]) + Math.abs(g - data[d + 1]) + Math.abs(b - data[d + 2]);
@@ -813,7 +813,7 @@ function startViewer(cfg) {
             for (let y = Math.max(0, minY - 1); y <= Math.min(th - 1, maxY + 1); y++) {
                 for (let x = Math.max(0, minX - 1); x <= Math.min(tw - 1, maxX + 1); x++) growZone[y * tw + x] = 1;
             }
-            // 1 tegel ruimer, zodat de rand van de foto zeker mee is.
+            // 1 tile wider, so the edge of the photo is certainly included.
             for (const k of tiles) {
                 const x = k % tw, y = (k - x) / tw;
                 for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
@@ -824,13 +824,13 @@ function startViewer(cfg) {
         }
         if (!anyPhoto) return { alpha: null, boxes };
 
-        // 4. Per pixel afwerken. De pagina-achtergrond is exact wit (of zwart); een foto bijna nooit,
-        //    ook niet in een lichte lucht of een wit shirt. Dus:
-        //    a) vanuit de foto-tegels doorgroeien in alles wat niet exact achtergrond is (lichte lucht
-        //       die de tegeltest niet haalde, randen), en
-        //    b) exact witte stukjes die volledig binnen de foto liggen (niet vanaf de paginarand
-        //       bereikbaar) ook behouden.
-        //    Alles wat vanaf de rand via exact wit/zwart bereikbaar is, blijft gewoon geïnverteerd.
+        // 4. Finish per pixel. The page background is exactly white (or black); a photo almost never is,
+        //    not even in a light sky or a white shirt. So:
+        //    a) grow from the photo tiles into everything that is not exactly background (light sky
+        //       that failed the tile test, edges), and
+        //    b) also keep exactly-white bits that lie entirely inside the photo (not reachable from the
+        //       page edge).
+        //    Everything reachable from the edge via exact white/black simply stays inverted.
         const isExactBg = (k) => {
             const i = k * 4, r = data[i], g = data[i + 1], b = data[i + 2];
             return (r >= 253 && g >= 253 && b >= 253) || (r <= 2 && g <= 2 && b <= 2);
@@ -856,8 +856,8 @@ function startViewer(cfg) {
         };
         let seedCount = 0;
         for (let k = 0; k < w * h; k++) if (inPhotoTile(k) && !isExactBg(k)) seedCount++;
-        // Doorgroeien begrenzen: enkel vlak rond de foto (niet tot in een balk of logo van de
-        // dia-sjabloon), en bij een niet-witte dia-achtergrond helemaal niet (dan enkel de foto-tegels).
+        // Limit the growing: only right around the photo (not into a bar or logo of the
+        // slide template), and with a non-white slide background not at all (then only the photo tiles).
         const grown = flood((add) => { for (let k = 0; k < w * h; k++) if (inPhotoTile(k)) add(k); },
             (k) => growZone[tileOf(k)] === 1 && !isExactBg(k), Math.max(seedCount * 2, w * h * 0.15)) || null;
         const reach = flood((add) => {
@@ -869,8 +869,8 @@ function startViewer(cfg) {
         for (let k = 0; k < w * h; k++) {
             keep[k] = (grown && grown[k]) || (inPhotoTile(k) && !reach[k]) ? 1 : 0;
         }
-        // Lichte randpixels (antialiasing van een uitgeknipte foto op wit) die tegen de achtergrond
-        // liggen, toch mee inverteren: anders krijg je een wit randje rond de uitsnede.
+        // Light edge pixels (antialiasing of a cut-out photo on white) that border the
+        // background are inverted anyway: otherwise you get a white fringe around the cutout.
         for (let pass = 0; pass < 2; pass++) {
             const drop = [];
             for (let k = 0; k < w * h; k++) {
@@ -900,9 +900,9 @@ function startViewer(cfg) {
         try {
             sctx.drawImage(c, 0, 0, w, h);
             data = sctx.getImageData(0, 0, w, h).data;
-        } catch (e) { return; } // canvas niet uitleesbaar: dan gewoon mee inverteren
+        } catch (e) { return; } // canvas not readable: then just invert it along
 
-        // Handtekening: enkel opnieuw rekenen als de pagina echt veranderd is.
+        // Signature: only recompute if the page really changed.
         let sig = c.width * 31 + c.height;
         for (let i = 0; i < data.length; i += 28) sig = (sig * 33 + data[i] + data[i + 1] * 3 + data[i + 2] * 7) | 0;
         if (c.__sctSpareSig === sig) return;
@@ -927,7 +927,7 @@ function startViewer(cfg) {
         overlay.style.width = c.offsetWidth + 'px';
         overlay.style.height = c.offsetHeight + 'px';
 
-        // Volledige pagina kopiëren en wegknippen met het (opgeschaalde, dus zachtgerande) masker.
+        // Copy the full page and cut away with the (upscaled, hence soft-edged) mask.
         if (!spareMaskCanvas) spareMaskCanvas = document.createElement('canvas');
         spareMaskCanvas.width = w; spareMaskCanvas.height = h;
         spareMaskCanvas.getContext('2d').putImageData(found.alpha, 0, 0);
@@ -941,8 +941,8 @@ function startViewer(cfg) {
         octx.globalCompositeOperation = 'source-over';
     }
 
-    // Goedkoop (elke tick): enkel kijken of een pagina rond beeld nieuw of van grootte veranderd is,
-    // en dan een analyse inplannen. Het zware werk gebeurt in processSpareQueue.
+    // Cheap (every tick): only check whether a page around view is new or changed size,
+    // and then schedule an analysis. The heavy work happens in processSpareQueue.
     function scheduleSpareChecks() {
         if (!spareWanted()) return;
         document.querySelectorAll('.sct-spare-overlay').forEach((o) => {
@@ -952,7 +952,7 @@ function startViewer(cfg) {
         document.querySelectorAll('.Page.PageComponent canvas.pageContainer').forEach((c) => {
             if (!c.width || !c.height) return;
             const br = c.getBoundingClientRect();
-            if (br.bottom < -vh || br.top > 2 * vh) return; // enkel pagina's in/rond beeld
+            if (br.bottom < -vh || br.top > 2 * vh) return; // only pages in/around view
             const key = c.width + 'x' + c.height;
             if (c.__sctSpareKey === key) return;
             c.__sctSpareKey = key;
@@ -962,7 +962,7 @@ function startViewer(cfg) {
         processSpareQueue();
     }
 
-    // Max 1 pagina per keer, nooit tijdens het scrollen, en liefst wanneer de browser niets te doen heeft.
+    // Max 1 page at a time, never while scrolling, and preferably when the browser is idle.
     function processSpareQueue() {
         if (spareBusy || !spareQueue.size || !spareWanted()) return;
         const now = performance.now();
@@ -986,12 +986,12 @@ function startViewer(cfg) {
         else setTimeout(run, 0);
     }
 
-    // ─── TEKSTNOTITIES EN MARKERINGEN OP DE DIA'S ───
-    // Een item hangt aan een pagina. Positie, breedte (en hoogte bij markeringen) en lettergrootte
-    // zijn fracties van de paginabreedte/-hoogte, dus ze schalen vanzelf mee met de zoom.
-    // Opslag per document in localStorage (zelfde stabiele sleutel als de leespositie).
-    //   tekst:     {id, page, x, y, w, text, size, color, bold, bg}
-    //   markering: {id, type: 'mark', page, x, y, w, h, color}
+    // ─── TEXT NOTES AND HIGHLIGHTS ON THE SLIDES ───
+    // An item belongs to a page. Position, width (and height for highlights) and font size
+    // are fractions of the page width/height, so they scale along with the zoom automatically.
+    // Storage per document in localStorage (same stable key as the reading position).
+    //   text:      {id, page, x, y, w, text, size, color, bold, bg}
+    //   highlight: {id, type: 'mark', page, x, y, w, h, color}
     const NOTE_COLORS = ['auto', '#e53935', '#1e88e5', '#43a047', '#8e24aa', '#fb8c00'];
     const NOTE_BGS = ['none', 'paper', 'yellow'];
     const NOTE_BG_LABELS = { none: t('pdf_bgNone'), paper: t('pdf_bgPaper'), yellow: t('pdf_bgYellow') };
@@ -999,7 +999,7 @@ function startViewer(cfg) {
     const MARK_ALPHA = 0.38;
     const NOTE_MIN_SIZE = 0.006;
     const NOTE_MAX_SIZE = 0.12;
-    const BACKUP_APPS = ['sct-pdf-notes', 'leho-pdf-notes']; // leho- = back-ups van het oude userscript
+    const BACKUP_APPS = ['sct-pdf-notes', 'leho-pdf-notes']; // leho- = backups of the old userscript
     const clampN = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
     const isMark = (n) => n && n.type === 'mark';
 
@@ -1008,7 +1008,7 @@ function startViewer(cfg) {
     let notesSaveTimer = 0;
     let markerMode = false;
     let notesHidden = false;
-    let docFileName = '';         // krijgen we van de Canvas-pagina (SCT_DOC_INFO)
+    let docFileName = '';         // received from the Canvas page (SCT_DOC_INFO)
     let noteStyle = { size: 0.018, color: 'auto', bold: false, bg: 'none' };
     let markColor = MARK_COLORS[0];
     try { Object.assign(noteStyle, JSON.parse(localStorage.getItem('sct_note_style')) || {}); } catch (e) {}
@@ -1047,7 +1047,7 @@ function startViewer(cfg) {
             const keep = keptItems();
             if (keep.length) localStorage.setItem(key, JSON.stringify(keep));
             else localStorage.removeItem(key);
-        } catch (e) { console.error('[Study Tools] notities opslaan mislukt:', e); }
+        } catch (e) { console.error('[Canvas Go] saving notes failed:', e); }
         reportNotesState();
         if (notesPanelOpen()) renderNotesPanel();
     }
@@ -1057,7 +1057,7 @@ function startViewer(cfg) {
     }
     window.addEventListener('pagehide', saveNotesNow);
 
-    // De Canvas-pagina laat de gewone "Download"-link dan de versie mét notities maken.
+    // The Canvas page then lets the normal "Download" link produce the version with notes.
     function reportNotesState() {
         if (!notesOn) return;
         try { window.parent.postMessage({ type: 'SCT_NOTES_STATE', count: keptItems().length }, '*'); } catch (e) {}
@@ -1080,7 +1080,7 @@ function startViewer(cfg) {
         return 'rgba(' + (v >> 16) + ', ' + ((v >> 8) & 255) + ', ' + (v & 255) + ', ' + a + ')';
     }
 
-    // ─── meldingen ───
+    // ─── notifications ───
     let toastTimer = 0;
     function toast(msg, ms) {
         let el = document.getElementById('sct-toast');
@@ -1096,7 +1096,7 @@ function startViewer(cfg) {
         if (ms !== 0) toastTimer = setTimeout(() => el.classList.remove('show'), ms || 2600);
     }
 
-    // Paginabreedte doorgeven aan de laag, zodat font-size (fractie) meeschaalt met de zoom.
+    // Pass the page width on to the layer, so font-size (fraction) scales along with the zoom.
     const pageResizeObs = new ResizeObserver((entries) => {
         entries.forEach((en) => {
             const layer = en.target.querySelector(':scope > .sct-note-layer');
@@ -1144,7 +1144,7 @@ function startViewer(cfg) {
         });
     }
 
-    // De viewer mag niets van muis/toetsen binnen een notitie zien (tekstselectie, sneltoetsen).
+    // The viewer must not see anything of the mouse/keys inside a note (text selection, shortcuts).
     function shieldEvents(el) {
         ['mousedown', 'click', 'dblclick', 'pointerup', 'mouseup'].forEach((type) => el.addEventListener(type, (e) => e.stopPropagation()));
     }
@@ -1156,7 +1156,7 @@ function startViewer(cfg) {
         el.title = t('pdf_markMove');
         shieldEvents(el);
         el.addEventListener('pointerdown', (e) => {
-            if (e.target !== el) return;       // hoekjes hebben hun eigen handler
+            if (e.target !== el) return;       // corners have their own handler
             startNoteDrag(e, n, el, 'move');
         });
         addCorners(el, n);
@@ -1219,8 +1219,8 @@ function startViewer(cfg) {
         return el;
     }
 
-    // Voegt ontbrekende items toe aan hun pagina. Bestaande worden niet herbouwd (focus blijft).
-    // Draait ook vanuit tick(): als de viewer een pagina opnieuw rendert, komt de laag terug.
+    // Adds missing items to their page. Existing ones are not rebuilt (focus stays).
+    // Also runs from tick(): when the viewer re-renders a page, the layer comes back.
     function renderNotes() {
         loadNotes();
         if (!notes.length) return;
@@ -1245,7 +1245,7 @@ function startViewer(cfg) {
         if (hide) toast(t('pdf_hiddenToast'));
     }
 
-    // Nieuw tekstvak. Zonder positie: midden van het zichtbare stuk van de huidige dia.
+    // New text box. Without a position: middle of the visible part of the current slide.
     function addNote(pageIdx, fx, fy) {
         loadNotes();
         if (!notesKey()) return;
@@ -1277,7 +1277,7 @@ function startViewer(cfg) {
         if (el) el.querySelector('.sct-note-text').focus();
     }
 
-    let lastRemoved = null;       // voor Ctrl+Z
+    let lastRemoved = null;       // for Ctrl+Z
     function removeNote(id, silent) {
         if (!notes) return;
         const gone = findNote(id);
@@ -1340,13 +1340,13 @@ function startViewer(cfg) {
     }
 
     if (notesOn) {
-        // Klik buiten een notitie en buiten het menu = deselecteren
+        // Click outside a note and outside the menu = deselect
         document.addEventListener('pointerdown', (e) => {
             if (selectedNoteId && !insideNoteUi(e.target)) deselectNote();
         }, true);
 
-        // Dubbelklik op een lege plek van een dia = tekstvak op die plek. Dubbelklikken op een woord
-        // (tekstlaag-span) blijft gewoon het woord selecteren.
+        // Double-click on an empty spot of a slide = text box at that spot. Double-clicking on a word
+        // (text-layer span) still just selects the word.
         document.addEventListener('dblclick', (e) => {
             if (markerMode || insideNoteUi(e.target)) return;
             const page = e.target.closest && e.target.closest('.Page.PageComponent');
@@ -1358,7 +1358,7 @@ function startViewer(cfg) {
             addNote(pageEls().indexOf(page), (e.clientX - pr.left) / pr.width, (e.clientY - pr.top) / pr.height);
         }, true);
 
-        // Markeerstift: slepen op een dia tekent een markering
+        // Highlighter: dragging on a slide draws a highlight
         document.addEventListener('pointerdown', (e) => {
             if (!markerMode || e.button !== 0 || insideNoteUi(e.target)) return;
             const page = e.target.closest && e.target.closest('.Page.PageComponent');
@@ -1380,14 +1380,14 @@ function startViewer(cfg) {
             const up = () => {
                 window.removeEventListener('pointermove', move, true);
                 window.removeEventListener('pointerup', up, true);
-                if (n.w * pr.width < 6 || n.h * pr.height < 4) { el.remove(); return; }   // gewoon een klik
+                if (n.w * pr.width < 6 || n.h * pr.height < 4) { el.remove(); return; }   // just a click
                 notes.push(n);
                 saveNotesNow();
             };
             window.addEventListener('pointermove', move, true);
             window.addEventListener('pointerup', up, true);
         }, true);
-        // Geen tekstselectie starten tijdens het markeren
+        // Don't start text selection while highlighting
         document.addEventListener('mousedown', (e) => {
             if (markerMode && !insideNoteUi(e.target) && e.target.closest && e.target.closest('.Page.PageComponent')) e.preventDefault();
         }, true);
@@ -1401,9 +1401,9 @@ function startViewer(cfg) {
         if (b) b.classList.toggle('active', on);
     }
 
-    // ─── slepen: verplaatsen, breedte, hoekjes ───
-    // mode 'move' | 'width' (enkel tekstvak-breedte) | 'corner' (tekstvak: alles schaalt mee incl.
-    // lettergrootte; markering: vrije breedte/hoogte).
+    // ─── dragging: move, width, corners ───
+    // mode 'move' | 'width' (text box width only) | 'corner' (text box: everything scales along incl.
+    // font size; highlight: free width/height).
     function startNoteDrag(e, n, el, mode, corner) {
         if (e.button !== 0) return;
         e.preventDefault();
@@ -1416,7 +1416,7 @@ function startViewer(cfg) {
         const startX = e.clientX, startY = e.clientY;
         const grabX = startX - er.left, grabY = startY - er.top;
         const o = { x: n.x, y: n.y, w: n.w, h: n.h, size: n.size, hFrac: er.height / pr.height };
-        const sx = corner && corner[1] === 'e' ? 1 : -1;      // richting van het hoekje
+        const sx = corner && corner[1] === 'e' ? 1 : -1;      // direction of the corner
         const sy = corner && corner[0] === 's' ? 1 : -1;
         const target = e.currentTarget;
         try { target.setPointerCapture(e.pointerId); } catch (_) {}
@@ -1437,7 +1437,7 @@ function startViewer(cfg) {
                 if (sy > 0) n.h = clampN(o.h + dy, 0.01, 1 - o.y);
                 else { const ny = clampN(o.y + dy, 0, o.y + o.h - 0.01); n.h = o.h + (o.y - ny); n.y = ny; }
             } else {
-                // Schaalfactor uit de beweging langs de diagonaal van het hoekje
+                // Scale factor from the movement along the corner's diagonal
                 const wPx = o.w * pr.width, hPx = o.hFrac * pr.height;
                 let f = (wPx + hPx + sx * dxPx + sy * dyPx) / (wPx + hPx);
                 f = clampN(f, Math.max(NOTE_MIN_SIZE / o.size, 0.05 / o.w), Math.min(NOTE_MAX_SIZE / o.size, 1 / o.w));
@@ -1456,7 +1456,7 @@ function startViewer(cfg) {
             target.removeEventListener('pointerup', up);
             target.removeEventListener('pointercancel', up);
             el.classList.remove('sct-note-dragging');
-            // Losgelaten boven een andere dia? Dan verhuist het item daarheen.
+            // Released over another slide? Then the item moves there.
             if (mode === 'move') {
                 const pages = pageEls();
                 const to = pages.findIndex((p) => {
@@ -1529,7 +1529,7 @@ function startViewer(cfg) {
             '<span class="sct-nm-group" data-for="mark">' + marks + '</span>' +
             '<span class="sct-nm-sep"></span>' +
             '<button type="button" data-act="delete" title="' + t('pdf_delete') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>';
-        // Klikken in het menu mag de focus niet uit het tekstvak halen.
+        // Clicking in the menu must not take focus out of the text box.
         m.addEventListener('mousedown', (e) => e.preventDefault());
         m.addEventListener('pointerdown', (e) => e.stopPropagation());
         m.addEventListener('click', (e) => {
@@ -1573,14 +1573,14 @@ function startViewer(cfg) {
         const r = el.getBoundingClientRect();
         m.classList.toggle('offscreen', r.bottom < 45 || r.top > window.innerHeight);
         const mw = m.offsetWidth, mh = m.offsetHeight;
-        let top = r.top - mh - 24;               // boven de sleepbalk/hoekjes
-        if (top < 46) top = r.bottom + 12;       // geen plaats onder de toolbar: eronder
+        let top = r.top - mh - 24;               // above the drag bar/corners
+        if (top < 46) top = r.bottom + 12;       // no room under the toolbar: put it below
         m.style.top = Math.min(top, window.innerHeight - mh - 8) + 'px';
         m.style.left = clampN(r.left, 8, Math.max(8, window.innerWidth - mw - 8)) + 'px';
     }
     window.addEventListener('resize', queueNoteMenu);
 
-    // ─── notitie-paneel: lijst, verbergen, download, export/import ───
+    // ─── notes panel: list, hide, download, export/import ───
     function notesPanelOpen() {
         const p = document.getElementById('sct-notes-panel');
         return !!(p && p.classList.contains('open'));
@@ -1698,7 +1698,7 @@ function startViewer(cfg) {
         setTimeout(() => URL.revokeObjectURL(url), 30000);
     }
 
-    // Back-up van de notities van ALLE PDF's (per document-sleutel), handig om over te zetten.
+    // Backup of the notes of ALL PDFs (per document key), handy for transferring.
     function exportNotes() {
         saveNotesNow();
         const docs = {};
@@ -1739,7 +1739,7 @@ function startViewer(cfg) {
                     data.docs[docId].filter(validItem).forEach((n) => { if (!ids.has(n.id)) { cur.push(n); added++; } });
                     localStorage.setItem(key, JSON.stringify(cur));
                 });
-                notes = null;                 // huidige PDF opnieuw inladen
+                notes = null;                 // reload the current PDF
                 renderNotes();
                 renderNotesPanel();
                 reportNotesState();
@@ -1751,9 +1751,9 @@ function startViewer(cfg) {
         input.click();
     }
 
-    // ─── PDF downloaden mét notities ───
-    // Neemt de originele PDF uit de viewer (pdf.js) en tekent de tekstvakken/markeringen er met
-    // pdf-lib in. pdf-lib zit in de extensie en wordt pas geladen als je dit echt gebruikt.
+    // ─── DOWNLOAD PDF WITH NOTES ───
+    // Takes the original PDF from the viewer (pdf.js) and draws the text boxes/highlights onto it with
+    // pdf-lib. pdf-lib ships with the extension and is only loaded when you actually use this.
     let pdfLibPromise = null;
     function loadPdfLib() {
         if (window.PDFLib) return Promise.resolve(window.PDFLib);
@@ -1779,7 +1779,7 @@ function startViewer(cfg) {
         return PDFLib.rgb((v >> 16) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255);
     }
 
-    // Tekens die het standaardlettertype niet kent (emoji, …) zouden pdf-lib laten crashen.
+    // Characters the standard font doesn't know (emoji, …) would make pdf-lib crash.
     function pdfSafeText(font, text) {
         const ok = new Set(font.getCharacterSet());
         return [...text].map((ch) => ch === '\n' || ok.has(ch.codePointAt(0)) ? ch : '?').join('');
@@ -1790,11 +1790,11 @@ function startViewer(cfg) {
         const lines = [];
         text.split('\n').forEach((par) => {
             let line = '';
-            par.split(/(?<=[\s-])/).forEach((word) => {   // afbreken na spaties en koppeltekens
+            par.split(/(?<=[\s-])/).forEach((word) => {   // break after spaces and hyphens
                 if (width(line + word) <= maxW) { line += word; return; }
                 if (line) { lines.push(line.trimEnd()); line = ''; }
                 let w = word;
-                while (w.length > 1 && width(w) > maxW) {     // te lang woord: hard afbreken
+                while (w.length > 1 && width(w) > maxW) {     // word too long: hard break
                     let k = w.length - 1;
                     while (k > 1 && width(w.slice(0, k)) > maxW) k--;
                     lines.push(w.slice(0, k));
@@ -1823,7 +1823,7 @@ function startViewer(cfg) {
             const regular = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
             const bold = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
             const pages = doc.getPages();
-            // Markeringen eerst, zodat tekstvakken erboven liggen
+            // Highlights first, so text boxes lie on top
             items.slice().sort((a, b) => (isMark(b) ? 1 : 0) - (isMark(a) ? 1 : 0)).forEach((n) => {
                 const page = pages[n.page];
                 if (!page) return;
@@ -1838,8 +1838,8 @@ function startViewer(cfg) {
                 }
                 const font = n.bold ? bold : regular;
                 const fs = n.size * W, lh = 1.25 * fs, padX = 0.35 * fs, padY = 0.15 * fs;
-                // Helvetica is ~6% breder dan Lato op het scherm: iets kleiner tekenen zodat de
-                // regels op dezelfde plaats afbreken als in de viewer.
+                // Helvetica is ~6% wider than Lato on screen: draw slightly smaller so the
+                // lines wrap at the same place as in the viewer.
                 const fsDraw = fs * 0.94;
                 const boxX = cb.x + n.x * W, boxTop = cb.y + (1 - n.y) * H, boxW = n.w * W;
                 const lines = wrapPdfText(pdfSafeText(font, n.text), font, fsDraw, Math.max(fs, boxW - 2 * padX));
@@ -1861,14 +1861,14 @@ function startViewer(cfg) {
             triggerDownload(new Blob([out], { type: 'application/pdf' }), pdfFileName());
             toast(items.length ? t('pdf_downloaded', { n: items.length }) : t('pdf_downloadedNone'));
         } catch (e) {
-            console.error('[Study Tools] download met notities mislukt:', e);
+            console.error('[Canvas Go] download with notes failed:', e);
             toast(t('pdf_downloadFailed', { e: e.message }), 5000);
         } finally {
             downloadBusy = false;
         }
     }
 
-    // ─── TOOLBAR KNOPPEN ───
+    // ─── TOOLBAR BUTTONS ───
     function findNav() {
         return document.querySelector('nav.ViewerControls, .ViewerControls, header, [role="banner"]');
     }
@@ -1912,7 +1912,7 @@ function startViewer(cfg) {
         if (searchOn) g.appendChild(toolbarButton('sct-search-btn', t('pdf_search'), 'search', () => toggleSearch()));
         if (notesOn) {
             const tb = toolbarButton('sct-add-note-btn', t('pdf_addNote'), 'text', () => addNote());
-            // mousedown tegenhouden: anders verliest een nieuw tekstvak meteen de focus
+            // block mousedown: otherwise a new text box immediately loses focus
             tb.addEventListener('mousedown', (e) => e.preventDefault());
             g.appendChild(tb);
             g.appendChild(toolbarButton('sct-marker-btn', t('pdf_marker'), 'marker', () => setMarkerMode(!markerMode), markerMode));
@@ -1934,10 +1934,10 @@ function startViewer(cfg) {
         }
     }
 
-    // Zoom-knoppen van de viewer overnemen. Op window-niveau in de capture-fase:
-    // overleeft een herrenderde toolbar en draait vóór de eigen handlers van de viewer.
-    // De knoppen hebben geen vaste class/id; de viewer volgt de taal van de browser, dus
-    // herkennen we de titel in meerdere talen.
+    // Take over the viewer's zoom buttons. At window level in the capture phase:
+    // survives a re-rendered toolbar and runs before the viewer's own handlers.
+    // The buttons have no fixed class/id; the viewer follows the browser language, so
+    // we recognize the title in multiple languages.
     const ZOOM_IN_RE = /zoom\s*in|inzoomen|vergr[öo](ß|ss)ern|zoom avant|agrandir|acercar|ampliar/i;
     const ZOOM_OUT_RE = /zoom\s*out|uitzoomen|verkleinern|zoom arri[eè]re|r[ée]duire|alejar|reducir/i;
     function zoomButtonKind(target) {
@@ -1957,7 +1957,7 @@ function startViewer(cfg) {
         zoomBy(kind === 'in' ? BUTTON_FACTOR : 1 / BUTTON_FACTOR, null);
     }, true);
 
-    // De viewer disabled zoom-knoppen op zijn eigen min/max; wij bepalen dat zelf.
+    // The viewer disables zoom buttons at its own min/max; we decide that ourselves.
     function keepButtonsEnabled() {
         document.querySelectorAll('button[disabled], button[aria-disabled="true"]').forEach((b) => {
             const label = b.getAttribute('title') || b.getAttribute('aria-label') || '';
@@ -1969,8 +1969,8 @@ function startViewer(cfg) {
         });
     }
 
-    // Periodieke controle: de viewer herrendert toolbar en pagina's (lazy loading), dan moeten
-    // knoppen/lagen terug. Alles hierin is goedkoop als er niets te doen is.
+    // Periodic check: the viewer re-renders the toolbar and pages (lazy loading), then
+    // buttons/layers must come back. Everything in here is cheap when there is nothing to do.
     function tick() {
         initBase();
         restorePosition();
@@ -1981,18 +1981,18 @@ function startViewer(cfg) {
         scheduleSpareChecks();
         if (notesOn) { injectNoteMenu(); injectNotesPanel(); renderNotes(); }
     }
-    // Onzichtbaar tabblad: niets doen.
+    // Invisible tab: do nothing.
     setInterval(() => { if (!document.hidden) tick(); }, 500);
 
-    // Voortgang direct bij scrollen (scroll bubbelt niet, dus capture)
+    // Progress immediately on scroll (scroll doesn't bubble, hence capture)
     document.addEventListener('scroll', () => {
         lastScrollAt = performance.now(); queueProgress(); queueSavePosition();
         if (selectedNoteId) queueNoteMenu();
     }, { capture: true, passive: true });
 
-    // Zodra de knoppen door de viewer opnieuw gedisabled worden, meteen weer aanzetten.
-    // Gebundeld via rAF: bij veel gelijktijdige mutaties (bv. tijdens zoomen) draait dit
-    // maar 1x per frame i.p.v. voor elke losse mutatie, om hapering te vermijden.
+    // As soon as the viewer disables the buttons again, enable them right away.
+    // Batched via rAF: with many simultaneous mutations (e.g. while zooming) this runs
+    // only once per frame instead of for every single mutation, to avoid stutter.
     let buttonsCheckQueued = false;
     function queueKeepButtonsEnabled() {
         if (buttonsCheckQueued) return;
@@ -2007,7 +2007,7 @@ function startViewer(cfg) {
     }
     observeButtons();
 
-    // ─── CTRL+WIEL / PINCH ───
+    // ─── CTRL+WHEEL / PINCH ───
     window.addEventListener('wheel', (e) => {
         if (!e.ctrlKey) return;
         e.preventDefault(); e.stopImmediatePropagation();
@@ -2025,7 +2025,7 @@ function startViewer(cfg) {
     }, { passive: false, capture: true });
 
     window.addEventListener('keydown', (e) => {
-        if (e.target.isContentEditable) return;   // typen in een notitie
+        if (e.target.isContentEditable) return;   // typing in a note
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
             if (e.key === 'Escape' && searchOpen) { toggleSearch(false); e.preventDefault(); }
             return;
@@ -2050,7 +2050,7 @@ function startViewer(cfg) {
         else if (arrowsOn && plain && (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp')) { e.preventDefault(); gotoPageDelta(-1); }
     });
 
-    // Debug-haakje: window.__sctPdf.status() in de console van de viewer-iframe
+    // Debug hook: window.__sctPdf.status() in the console of the viewer iframe
     window.__sctPdf = {
         status: () => ({ scale: getScale(), base: baseScale, desired: desiredScale, factor: baseScale ? getScale() / baseScale : null }),
         zoomBy, resetZoom, requestScale, gotoPageDelta, setSpareImages, setDarkSlides,
@@ -2058,8 +2058,8 @@ function startViewer(cfg) {
         spareInfo: () => [...document.querySelectorAll('.Page.PageComponent canvas.pageContainer')].map((c, i) => c.dataset.sctSpare ? (i + 1) + ': ' + c.dataset.sctSpare : null).filter(Boolean)
     };
 
-    // Enkel in development-builds: vanaf de Canvas-pagina __sctPdf-functies aanroepen (de iframe is
-    // cross-origin, dus testtools kunnen er niet rechtstreeks in).
+    // Development builds only: call __sctPdf functions from the Canvas page (the iframe is
+    // cross-origin, so test tools can't reach into it directly).
     if (import.meta.env.MODE === 'development') {
         window.__sctPdf.inspect = (sel, props) => [...document.querySelectorAll(sel)].slice(0, 5).map((el) => {
             const cs = getComputedStyle(el);
@@ -2074,6 +2074,6 @@ function startViewer(cfg) {
     }
 
     tick();
-    // Canvas-pagina vragen om thema + bestandsnaam (zie canvas-docpreview.content.js)
+    // Ask the Canvas page for theme + file name (see canvas-docpreview.content.js)
     window.parent.postMessage({ type: 'SCT_VIEWER_READY' }, '*');
 }

@@ -1,5 +1,5 @@
-/* Zelfde stijl als Canvas: lichtgrijze balk zoals de moduleheaders, Canvas-knoppen (.btn),
-   merkkleur van de school voor accenten. */
+/* Same style as Canvas: light grey bar like the module headers, Canvas buttons (.btn),
+   the school's brand color for accents. */
 #sct-bd-toolbar, .sct-bd-actions {
     --sct-bd-accent: var(--ic-brand-primary, #0374b5);
     --sct-bd-muted: #6b7780;
@@ -36,14 +36,14 @@
 #sct-bd-toolbar .sct-bd-count.active { color: var(--ic-brand-font-color-dark, #2d3b45); font-weight: 700; }
 .sct-theme-dark #sct-bd-toolbar .sct-bd-count.active { color: #fff; }
 #sct-bd-toolbar .sct-bd-right { display: inline-flex; gap: 6px; margin-left: auto; }
-/* Canvas-knoppen (.btn) met een icoon ervoor */
+/* Canvas buttons (.btn) with an icon in front */
 #sct-bd-toolbar .btn { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
 #sct-bd-toolbar .btn svg { width: 14px; height: 14px; flex: none; }
 #sct-bd-toolbar .btn:disabled { opacity: 0.5; cursor: default; }
 #sct-bd-toolbar .sct-bd-cancel { color: var(--sct-bd-bad); }
 .sct-bd-progress { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--sct-bd-accent); transition: width 0.2s ease-out; }
 
-/* Acties per rij (bestand / tussenkopje / module) */
+/* Actions per row (file / subheader / module) */
 .sct-bd-row { display: flex !important; align-items: center !important; }
 .sct-bd-row > .ig-info { flex: 1 1 auto !important; min-width: 0 !important; }
 .sct-bd-actions { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 0 12px; }
@@ -55,7 +55,7 @@
     accent-color: var(--sct-bd-accent);
     cursor: pointer;
 }
-/* Icoonknop zoals de Canvas-iconen in de modulelijst: grijs, merkkleur bij hover */
+/* Icon button like the Canvas icons in the module list: grey, brand color on hover */
 .sct-bd-icon {
     display: inline-flex;
     align-items: center;

@@ -4,10 +4,10 @@ import { getSettings } from '@/utils/settings';
 import { t } from '@/utils/i18n';
 import { renderSettings, settingsCss } from '@/utils/settings-ui';
 
-// Item onderaan in de globale Canvas-zijbalk (#menu) dat het instellingenpaneel opent.
-// Het paneel zit in een Shadow DOM: de CSS van Canvas en van de extensie beïnvloeden elkaar niet.
-// Het paneel wordt pas gebouwd bij de eerste klik.
-// Start al bij document_start zodat het item samen met de zijbalk verschijnt (niet pas na het laden).
+// Item at the bottom of the global Canvas sidebar (#menu) that opens the settings panel.
+// The panel lives in a Shadow DOM: the CSS of Canvas and of the extension do not affect each other.
+// The panel is only built on the first click.
+// Starts at document_start so the item appears together with the sidebar (not only after loading).
 export default defineContentScript({
   matches: CANVAS_MATCHES,
   runAt: 'document_start',
@@ -21,8 +21,8 @@ export default defineContentScript({
   },
 });
 
-// Wacht tot #menu volledig geparsed is (de parser zit al voorbij het element), zodat ons item
-// echt als laatste komt. Geeft null als er geen Canvas-zijbalk is.
+// Wait until #menu is fully parsed (the parser is already past the element), so our item
+// really comes last. Returns null if there is no Canvas sidebar.
 function whenMenuParsed() {
   const ready = () => {
     const menu = document.getElementById('menu');
@@ -42,8 +42,8 @@ function whenMenuParsed() {
   });
 }
 
-// Zwevende ReadSpeaker-knop (sommige scholen): verbergen, of lager zetten zodat hij niet over de
-// zijbalk-items (en ons menu-item) staat.
+// Floating ReadSpeaker button (some schools): hide it, or move it lower so it doesn't cover the
+// sidebar items (and our menu item).
 function styleReadSpeaker(hide) {
   const style = document.createElement('style');
   style.textContent = hide
@@ -95,7 +95,7 @@ function addNavItem(menu) {
     wrap.style.outline = 'none';
     shadow.append(style, wrap);
     document.body.appendChild(host);
-    // Zelfde lettertype als Canvas (de @font-face van de pagina werkt ook in de Shadow DOM).
+    // Same font as Canvas (the page's @font-face also works inside the Shadow DOM).
     await renderSettings(wrap, { dark: isDarkPage(), onClose: () => setOpen(false), font: getComputedStyle(document.body).fontFamily });
   }
 
@@ -107,13 +107,13 @@ function addNavItem(menu) {
     host.style.display = open ? 'block' : 'none';
     link.setAttribute('aria-expanded', String(open));
     li.classList.toggle('ic-app-header__menu-list-item--active', open);
-    // Focus in het paneel (voor toetsenbordgebruikers), zonder zichtbare focusrand op een knop.
+    // Focus inside the panel (for keyboard users), without a visible focus ring on a button.
     if (open) host.shadowRoot.querySelector('.wrap').focus();
   }
 
   link.addEventListener('click', (e) => { e.preventDefault(); setOpen(!open); });
   document.addEventListener('keydown', (e) => { if (open && e.key === 'Escape') { setOpen(false); link.focus(); } });
-  // Klik buiten het paneel (en buiten het menu-item) sluit het.
+  // A click outside the panel (and outside the menu item) closes it.
   document.addEventListener('pointerdown', (e) => {
     if (open && !host.contains(e.target) && !li.contains(e.target)) setOpen(false);
   });

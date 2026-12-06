@@ -2,10 +2,10 @@ import { DOCVIEWER_MATCHES, isDocViewerFrame } from '@/utils/matches';
 import { getSettings } from '@/utils/settings';
 import { stringsWithPrefix } from '@/utils/i18n';
 
-// Het viewer-script (docviewer.content) draait in de "MAIN world" omdat het de interne
-// React-state van de DocViewer moet lezen. Daar zijn geen extensie-API's beschikbaar, dus dit
-// script (gewone content-script-wereld) geeft instellingen, vertalingen en de pdf-lib-URL door
-// via een data-attribuut + event op <html>.
+// The viewer script (docviewer.content) runs in the "MAIN world" because it has to read the
+// DocViewer's internal React state. No extension APIs are available there, so this
+// script (regular content-script world) passes settings, translations and the pdf-lib URL
+// via a data attribute + event on <html>.
 export default defineContentScript({
   matches: DOCVIEWER_MATCHES,
   allFrames: true,

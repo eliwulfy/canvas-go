@@ -1,17 +1,17 @@
-// Kleine helpers voor de Canvas REST API en het thema van de pagina.
+// Small helpers for the Canvas REST API and the page theme.
 
-// fetch "als de pagina": in Firefox draait gewone fetch in een content script met de rechten van de
-// extensie (andere cookie-/CORS-regels, relatieve URL's niet t.o.v. de pagina). `content.fetch` is
-// daar de fetch van de pagina zelf. Chrome doet dat standaard al.
-// Het opties-object moet daar eerst naar de paginacontext gekopieerd worden (cloneInto).
+// fetch "as the page": in Firefox a plain fetch in a content script runs with the extension's privileges
+// (different cookie/CORS rules, relative URLs not resolved against the page). `content.fetch` is
+// the page's own fetch there. Chrome already does that by default.
+// The options object must first be copied into the page context there (cloneInto).
 export const pageFetch = typeof content !== 'undefined' && content && typeof content.fetch === 'function'
   ? (url, init) => content.fetch(url, init && typeof cloneInto === 'function' ? cloneInto(init, content) : init)
   : (url, init) => fetch(url, init);
 
-// GET op de Canvas-API (zelfde domein, met de sessie van de gebruiker). Volgt de paginering
-// (Link: rel="next") zodat je bij >100 items niets mist. `maxPages` begrenst het aantal requests.
+// GET on the Canvas API (same domain, with the user's session). Follows pagination
+// (Link: rel="next") so nothing is missed with >100 items. `maxPages` caps the number of requests.
 export async function canvasGet(path, maxPages = 10) {
-  // Absolute URL: in Firefox worden relatieve URL's in content scripts niet t.o.v. de pagina opgelost.
+  // Absolute URL: in Firefox, relative URLs in content scripts are not resolved against the page.
   let url = new URL(path, location.origin).href;
   let all = null;
   for (let page = 0; url && page < maxPages; page++) {
@@ -25,7 +25,7 @@ export async function canvasGet(path, maxPages = 10) {
   return all || [];
 }
 
-// POST/PUT/DELETE op de Canvas-API. Canvas vereist de CSRF-token uit de cookie `_csrf_token`.
+// POST/PUT/DELETE on the Canvas API. Canvas requires the CSRF token from the `_csrf_token` cookie.
 export async function canvasSend(method, path, body) {
   const token = decodeURIComponent((document.cookie.match(/(?:^|;\s*)_csrf_token=([^;]+)/) || [])[1] || '');
   const resp = await pageFetch(new URL(path, location.origin).href, {
@@ -39,10 +39,10 @@ export async function canvasSend(method, path, body) {
   return text ? JSON.parse(text.replace(/^while\(1\);/, '')) : null;
 }
 
-// Voor scripts die al bij document_start draaien: wacht tot het element met dit id in de DOM zit
-// (de parser is er voorbij). Geeft null als het er dan nog niet is: standaard na DOMContentLoaded,
-// met untilLoad na het load-event (voor elementen die Canvas pas via JavaScript aanmaakt).
-// De observer stopt meteen zodra het element er is.
+// For scripts that already run at document_start: wait until the element with this id is in the DOM
+// (the parser is past it). Returns null if it is still not there: by default after DOMContentLoaded,
+// with untilLoad after the load event (for elements Canvas only creates via JavaScript).
+// The observer stops as soon as the element is there.
 export function whenElement(id, untilLoad = false) {
   return new Promise((resolve) => {
     const found = document.getElementById(id);
@@ -59,8 +59,8 @@ export function whenElement(id, untilLoad = false) {
   });
 }
 
-// Roept `fn` op bij wijzigingen onder `root`, gebundeld per microtask: nog vóór de browser tekent,
-// dus zonder zichtbare vertraging, maar niet voor elke losse mutatie apart.
+// Calls `fn` on changes under `root`, batched per microtask: before the browser paints,
+// so without visible delay, but not separately for every single mutation.
 export function onMutations(root, fn) {
   let queued = false;
   new MutationObserver(() => {
@@ -75,8 +75,8 @@ export function courseIdFromPath() {
   return location.pathname.match(/\/courses\/(\d+)/)?.[1] || null;
 }
 
-// Donker thema? Op basis van de achtergrondkleur van de pagina (werkt met Canvas' eigen
-// "hoog contrast"/donkere thema's en met extensies zoals Dark Reader).
+// Dark theme? Based on the page's background color (works with Canvas' own
+// "high contrast"/dark themes and with extensions such as Dark Reader).
 export function isDarkPage() {
   for (const el of [document.getElementById('content'), document.getElementById('main'), document.body, document.documentElement]) {
     if (!el) continue;

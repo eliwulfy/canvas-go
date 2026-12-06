@@ -1,49 +1,49 @@
 import { setLanguage } from './i18n';
 
-// Alle instellingen op één plek. Nieuwe feature = hier een sleutel + standaardwaarde toevoegen,
-// en in FEATURES opnemen zodat hij in het instellingenmenu verschijnt.
+// All settings in one place. New feature = add a key + default value here,
+// and include it in FEATURES so it shows up in the settings menu.
 export const DEFAULT_SETTINGS = {
-  language: 'en',           // taal van de extensie: 'en' of 'nl'
+  language: 'en',           // extension language: 'en' or 'nl'
 
-  // Betere PDF-viewer + per hulpmiddel aan/uit
+  // Better PDF viewer + each tool on/off
   pdfViewer: true,
-  pdfDarkMode: 'system',    // donkere dia's bij openen: 'system' (volgt OS, onthoudt D), 'on', 'off'
-  pdfToolDark: true,        // knop + D voor donkere dia's
-  pdfSpareImages: true,     // knop "afbeeldingen in originele kleuren" (in donkere modus)
-  pdfSearch: true,          // zoekknop + Ctrl+F
-  pdfNotes: true,           // tekstvakken + markeerstift + notitiepaneel
-  pdfProgress: true,        // dunne voortgangslijn
-  pdfRememberPosition: true, // leespositie en zoom per PDF onthouden
-  pdfArrowKeys: true,       // pijltjes/PageUp/PageDown = per dia
-  pdfSlidesSmaller: true,   // liggende dia's 1 zoomstap kleiner openen
-  pdfHideScrollbars: true,  // schuifbalken in/rond de viewer verbergen
+  pdfDarkMode: 'system',    // dark slides on open: 'system' (follows OS, remembers D), 'on', 'off'
+  pdfToolDark: true,        // button + D for dark slides
+  pdfSpareImages: true,     // "images in original colors" button (in dark mode)
+  pdfSearch: true,          // search button + Ctrl+F
+  pdfNotes: true,           // text boxes + highlighter + notes panel
+  pdfProgress: true,        // thin progress line
+  pdfRememberPosition: true, // remember reading position and zoom per PDF
+  pdfArrowKeys: true,       // arrows/PageUp/PageDown = per slide
+  pdfSlidesSmaller: true,   // open landscape slides 1 zoom step smaller
+  pdfHideScrollbars: true,  // hide scrollbars in/around the viewer
 
-  moduleShortcut: true,     // snelknoppen naar Modules
-  moduleShortcutDashboard: true, // ... op de dashboardkaarten
-  moduleShortcutTray: true,      // ... in het Courses-menu van de zijbalk
+  moduleShortcut: true,     // shortcut buttons to Modules
+  moduleShortcutDashboard: true, // ... on the dashboard cards
+  moduleShortcutTray: true,      // ... in the Courses menu of the sidebar
 
-  bulkDownload: true,       // bestanden selecteren/downloaden (ook als ZIP) op de modulepagina
-  codeCopy: true,           // kopieerknop in codeblokken
-  gradeChart: true,        // grafiek + statistieken boven de cijferpagina
-  gradeScale: 10,           // cijfers tonen op 10, 20 of 100
-  hideReadSpeaker: true,    // zwevende ReadSpeaker-knop verbergen (anders lager zetten, weg van het menu)
-  darkMode: false,          // donkere modus voor heel Canvas
-  darkModeFollowSystem: false, // ... enkel als het systeem op donker staat
+  bulkDownload: true,       // select/download files (also as ZIP) on the modules page
+  codeCopy: true,           // copy button in code blocks
+  gradeChart: true,        // chart + statistics above the grades page
+  gradeScale: 10,           // show grades out of 10, 20 or 100
+  hideReadSpeaker: true,    // hide the floating ReadSpeaker button (otherwise move it lower, away from the menu)
+  darkMode: false,          // dark mode for all of Canvas
+  darkModeFollowSystem: false, // ... only when the system is set to dark
 
-  // Uit Better Canvas overgenomen
-  todoList: true,           // betere To Do-lijst in de zijbalk van het dashboard
-  todoHoverPreview: true,   // ... voorbeeld bij hover
-  todoHideCompleted: true,  // ... ingediende/afgevinkte taken verbergen
-  todo24h: true,            // ... 24-uursnotatie
-  todoShowPastDue: true,    // ... te late taken tonen
-  todoAnnouncements: true,  // ... recente aankondigingen eronder
-  todoMaxItems: 5,          // ... max. aantal per lijst
-  cardGrades: true,         // huidig cijfer op de dashboardkaarten
-  cardGradesHover: true,    // ... enkel tonen bij hover
+  // Adopted from Better Canvas
+  todoList: true,           // better To Do list in the dashboard sidebar
+  todoHoverPreview: true,   // ... preview on hover
+  todoHideCompleted: true,  // ... hide submitted/checked-off tasks
+  todo24h: true,            // ... 24-hour notation
+  todoShowPastDue: true,    // ... show overdue tasks
+  todoAnnouncements: true,  // ... recent announcements below it
+  todoMaxItems: 5,          // ... max. number per list
+  cardGrades: true,         // current grade on the dashboard cards
+  cardGradesHover: true,    // ... only show on hover
 };
 
-// Wat het instellingenmenu toont. Teksten: feat_<key>, feat_<key>_desc, opt_<key>, optioneel
-// opt_<key>_desc, en bij een select opt_<key>_<waarde> als label (anders de waarde zelf).
+// What the settings menu shows. Texts: feat_<key>, feat_<key>_desc, opt_<key>, optional
+// opt_<key>_desc, and for a select opt_<key>_<value> as the label (otherwise the value itself).
 export const FEATURES = [
   { key: 'darkMode', options: [{ key: 'darkModeFollowSystem', type: 'toggle' }] },
   { key: 'pdfViewer', options: [
@@ -79,7 +79,7 @@ export const FEATURES = [
 
 export const LANGUAGE_CHOICES = [['en', 'English'], ['nl', 'Nederlands']];
 
-// Overzicht in de tab "Sneltoetsen". Toetsen die met k_ beginnen worden vertaald.
+// Overview in the "Shortcuts" tab. Keys starting with k_ are translated.
 export const SHORTCUTS = [
   { group: 'sc_groupPdf', items: [
     ['Ctrl + scroll', 'sc_zoom'],
@@ -103,7 +103,7 @@ export const SHORTCUTS = [
   ] },
 ];
 
-// Leest alle instellingen en zet meteen de taal voor t() (utils/i18n.js).
+// Reads all settings and immediately sets the language for t() (utils/i18n.js).
 export async function getSettings() {
   const settings = await browser.storage.local.get(DEFAULT_SETTINGS);
   setLanguage(settings.language);

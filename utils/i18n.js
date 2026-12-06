@@ -1,9 +1,9 @@
 import en from '~/public/_locales/en/messages.json';
 import nl from '~/public/_locales/nl/messages.json';
 
-// Eigen vertaling i.p.v. browser.i18n: die volgt altijd de browsertaal, terwijl de gebruiker de taal
-// van de extensie zelf kiest (instelling `language`, standaard Engels). Zelfde messages.json-bestanden;
-// $1, $2, ... worden vervangen door `subs`. Ontbrekende vertalingen vallen terug op Engels.
+// Own translation instead of browser.i18n: that always follows the browser language, while the user picks the
+// extension's language themselves (setting `language`, English by default). Same messages.json files;
+// $1, $2, ... are replaced by `subs`. Missing translations fall back to English.
 export const LANGUAGES = { en, nl };
 let dict = en;
 let current = 'en';
@@ -13,7 +13,7 @@ export function setLanguage(lang) {
   dict = LANGUAGES[current];
 }
 
-// Voor datums/getallen in de gekozen taal (toLocaleDateString e.d.).
+// For dates/numbers in the chosen language (toLocaleDateString etc.).
 export function currentLanguage() {
   return current;
 }
@@ -25,7 +25,7 @@ export function t(key, subs) {
   return s;
 }
 
-// Alle teksten met een bepaald voorvoegsel (bv. voor het viewer-script in de MAIN world).
+// All strings with a given prefix (e.g. for the viewer script in the MAIN world).
 export function stringsWithPrefix(prefix) {
   const out = {};
   for (const key of Object.keys(en)) if (key.startsWith(prefix)) out[key] = t(key);

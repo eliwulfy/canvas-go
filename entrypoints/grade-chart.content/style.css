@@ -1,5 +1,5 @@
 #sct-grade-chart {
-    /* Kleuren van Canvas zelf: wit vlak, grijze kop (zoals moduleheaders), Canvas-statuskleuren */
+    /* Canvas's own colors: white surface, grey header (like module headers), Canvas status colors */
     --gc-surface: #ffffff;
     --gc-header: #f5f5f5;
     --gc-border: #c7cdd1;
@@ -79,7 +79,7 @@
 #sct-grade-chart .gc-bad { color: var(--gc-bad); }
 #sct-grade-chart .gc-muted { color: var(--gc-muted); }
 
-/* Laadvak: zelfde hoogte als de grafiek (kop + statistieken + 380px), zodat niets verspringt */
+/* Loading box: same height as the chart (header + stats + 380px), so nothing jumps */
 #sct-grade-chart-loading {
     display: flex;
     align-items: center;

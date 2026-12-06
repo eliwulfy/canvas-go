@@ -2,6 +2,7 @@
   "name": "canvas-go",
   "description": "Handy extras for Canvas LMS: better PDF viewer, quick links and more.",
   "private": true,
+  "license": "MIT",
   "version": "0.4.0",
   "type": "module",
   "scripts": {
@@ -14,7 +15,8 @@
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
     "sign:firefox": "node scripts/sign-firefox.mjs",
-    "postinstall": "wxt prepare"
+    "postinstall": "wxt prepare",
+    "test": "node --test"
   },
   "devDependencies": {
     "web-ext": "^10.7.0",

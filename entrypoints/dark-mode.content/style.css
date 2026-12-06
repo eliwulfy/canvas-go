@@ -1,7 +1,7 @@
-/* Donkere modus voor Canvas. Actief als <html> de class .sct-dark heeft.
-   1. Canvas-variabelen (thema van de school) omzetten: veel van Canvas kleurt daardoor vanzelf mee.
-   2. Bekende Canvas-onderdelen (oude CSS + vaste InstUI-structuren) expliciet donker maken.
-   De navigatiebalk links behoudt de kleur van de school. */
+/* Dark mode for Canvas. Active when <html> has the .sct-dark class.
+   1. Convert Canvas variables (the school's theme): much of Canvas then follows automatically.
+   2. Explicitly darken known Canvas components (old CSS + fixed InstUI structures).
+   The navigation bar on the left keeps the school's color. */
 html.sct-dark {
     --sct-d-bg: #16181b;
     --sct-d-surface: #1e2125;
@@ -22,7 +22,7 @@ html.sct-dark {
     color-scheme: dark;
 }
 
-/* ── Basis ── */
+/* ── Base ── */
 html.sct-dark, .sct-dark body, .sct-dark #application, .sct-dark #wrapper, .sct-dark #main,
 .sct-dark #content, .sct-dark #content-wrapper, .sct-dark #not_right_side, .sct-dark #right-side-wrapper,
 .sct-dark #right-side, .sct-dark #left-side, .sct-dark .ic-Layout-wrapper, .sct-dark .ic-Layout-contentMain,
@@ -42,21 +42,21 @@ html.sct-dark, .sct-dark body, .sct-dark #application, .sct-dark #wrapper, .sct-
 .sct-dark .text-muted, .sct-dark .muted, .sct-dark small, .sct-dark .ic-Action-header__Secondary,
 .sct-dark .screenreader-only + span { color: var(--sct-d-muted); }
 .sct-dark ::selection { background: #2d5f7c; color: #fff; }
-/* Canvas geeft titels een witte tekstschaduw (voor lichte achtergronden): op donker wordt dat wazig */
+/* Canvas gives titles a white text shadow (for light backgrounds): on dark it looks blurry */
 .sct-dark #content *, .sct-dark #left-side *, .sct-dark #right-side *, .sct-dark #breadcrumbs * { text-shadow: none !important; }
 .sct-dark #breadcrumbs, .sct-dark .header-bar, .sct-dark .header-bar-outer-container, .sct-dark .page-toolbar,
 .sct-dark .sticky-toolbar { background: var(--sct-d-bg) !important; border-color: var(--sct-d-border) !important; }
 
-/* Kruimelpad bovenaan */
+/* Breadcrumbs at the top */
 .sct-dark .ic-app-crumbs a, .sct-dark #breadcrumbs a, .sct-dark #breadcrumbs span { color: var(--sct-d-text) !important; }
 .sct-dark .ic-app-course-nav-toggle, .sct-dark #courseMenuToggle { color: var(--sct-d-text) !important; }
 
-/* Cursusmenu links */
+/* Course menu on the left */
 .sct-dark #section-tabs a, .sct-dark .section-tabs a { color: var(--sct-d-link) !important; }
 .sct-dark #section-tabs a.active, .sct-dark #section-tabs a:hover { color: var(--sct-d-text) !important; background: var(--sct-d-hover) !important; }
 .sct-dark #section-tabs-header-subtitle, .sct-dark .section-tabs-header-subtitle { color: var(--sct-d-muted) !important; }
 
-/* ── Formulieren en knoppen ── */
+/* ── Forms and buttons ── */
 .sct-dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
 .sct-dark select, .sct-dark textarea,
 .sct-dark .ic-Input {
@@ -82,9 +82,9 @@ html.sct-dark, .sct-dark body, .sct-dark #application, .sct-dark #wrapper, .sct-
 .sct-dark .ic-DashboardCard { background: var(--sct-d-surface) !important; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5) !important; }
 .sct-dark .ic-DashboardCard__header-content, .sct-dark .ic-DashboardCard__header_content,
 .sct-dark .ic-DashboardCard__action-container { background: var(--sct-d-surface) !important; }
-/* Cursustitel in de cursuskleur (inline gezet door React): lichter maken, kleur blijft herkenbaar */
+/* Course title in the course color (set inline by React): lighten it, color stays recognizable */
 .sct-dark .ic-DashboardCard__header-title span[style*="color"] { filter: brightness(1.75) saturate(0.85); }
-/* ⋮-knop op de kaartafbeelding: geen donkere knopachtergrond (staat op de gekleurde afbeelding) */
+/* ⋮ button on the card image: no dark button background (it sits on the colored image) */
 .sct-dark .ic-DashboardCard__header-button { background: transparent !important; border-color: transparent !important; color: #fff !important; }
 .sct-dark .ic-DashboardCard__header-subtitle, .sct-dark .ic-DashboardCard__header-term { color: var(--sct-d-muted) !important; }
 .sct-dark .ic-DashboardCard__action { color: var(--sct-d-muted) !important; }
@@ -109,7 +109,7 @@ html.sct-dark, .sct-dark body, .sct-dark #application, .sct-dark #wrapper, .sct-
 .sct-dark .ig-details, .sct-dark .ig-details__item { color: var(--sct-d-muted) !important; }
 .sct-dark .module-sequence-footer, .sct-dark .module-sequence-footer-content { background: transparent !important; border-color: var(--sct-d-border) !important; }
 
-/* ── Tabellen (cijfers, bestanden, ...) ── */
+/* ── Tables (grades, files, ...) ── */
 .sct-dark table, .sct-dark .ic-Table { background: transparent !important; color: var(--sct-d-text); }
 .sct-dark th, .sct-dark td, .sct-dark tr { border-color: var(--sct-d-border) !important; }
 .sct-dark .ic-Table--striped tbody tr:nth-child(odd), .sct-dark .ic-Table--hover-row tbody tr:hover,
@@ -120,7 +120,7 @@ html.sct-dark, .sct-dark body, .sct-dark #application, .sct-dark #wrapper, .sct-
 .sct-dark #grades_summary .context, .sct-dark #grades_summary .details { color: var(--sct-d-muted) !important; }
 .sct-dark #student-grades-right-content, .sct-dark #student-grades-final, .sct-dark .student_grades { color: var(--sct-d-text) !important; }
 
-/* ── Pagina-inhoud, opdrachten, discussies ── */
+/* ── Page content, assignments, discussions ── */
 .sct-dark .user_content, .sct-dark .show-content { color: var(--sct-d-text); }
 .sct-dark .user_content pre, .sct-dark .show-content pre, .sct-dark pre {
     background: var(--sct-d-surface) !important;
@@ -135,7 +135,7 @@ html.sct-dark, .sct-dark body, .sct-dark #application, .sct-dark #wrapper, .sct-
 .sct-dark .ic-discussion-row, .sct-dark .announcement-details { background: var(--sct-d-surface) !important; border-color: var(--sct-d-border) !important; }
 .sct-dark .student-assignment-overview, .sct-dark .assignment-title, .sct-dark .description { color: var(--sct-d-text); }
 
-/* ── Meldingen, dialogen, dropdowns (jQuery UI) ── */
+/* ── Notifications, dialogs, dropdowns (jQuery UI) ── */
 .sct-dark .ui-dialog, .sct-dark .ui-widget-content, .sct-dark .ui-menu, .sct-dark .al-options,
 .sct-dark .popover, .sct-dark .dropdown-menu {
     background: var(--sct-d-surface) !important;
@@ -152,8 +152,8 @@ html.sct-dark, .sct-dark body, .sct-dark #application, .sct-dark #wrapper, .sct-
 .sct-dark .ui-menu-item a:hover, .sct-dark .ui-state-focus, .sct-dark .ui-state-hover { background: var(--sct-d-hover) !important; color: var(--sct-d-text) !important; }
 .sct-dark .alert, .sct-dark .ic-flash-info, .sct-dark .ic-notification { background: var(--sct-d-raised) !important; color: var(--sct-d-text) !important; border-color: var(--sct-d-border) !important; }
 
-/* ── InstUI (nieuwere React-onderdelen: trays, lijsten, tekst) ──
-   De class-namen zijn gegenereerd (css-xxxx-view, -text, ...): enkel de vaste achtervoegsels gebruiken. */
+/* ── InstUI (newer React components: trays, lists, text) ──
+   The class names are generated (css-xxxx-view, -text, ...): only use the fixed suffixes. */
 .sct-dark [class*="-tray__content"], .sct-dark [class*="-tray"] > div,
 .sct-dark .navigation-tray-container {
     background: var(--sct-d-surface) !important;
@@ -165,15 +165,15 @@ html.sct-dark, .sct-dark body, .sct-dark #application, .sct-dark #wrapper, .sct-
 .sct-dark [class*="-closeButton"] button, .sct-dark [class*="-baseButton"]:not([class*="primary"]) { color: var(--sct-d-text); }
 .sct-dark [class*="-baseButton__content"] { background-color: transparent; }
 
-/* ── Kalender en Postvak ── */
+/* ── Calendar and Inbox ── */
 .sct-dark .fc-widget-content, .sct-dark .fc-widget-header, .sct-dark .fc-view-container, .sct-dark .fc td, .sct-dark .fc th {
     border-color: var(--sct-d-border) !important;
 }
 .sct-dark .fc-today { background: var(--sct-d-raised) !important; }
 .sct-dark .fc-day-number, .sct-dark .fc-day-header { color: var(--sct-d-text) !important; }
 
-/* ── Afbeeldingen iets gedimd, zodat ze niet verblinden ── */
+/* ── Images slightly dimmed so they don't dazzle ── */
 .sct-dark .user_content img:not([src*=".svg"]), .sct-dark .show-content img:not([src*=".svg"]) { filter: brightness(0.92); }
 
-/* ── Schuifbalken ── */
+/* ── Scrollbars ── */
 html.sct-dark { scrollbar-color: #4a5058 var(--sct-d-bg); }

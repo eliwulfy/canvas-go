@@ -2,8 +2,8 @@ import { t } from '@/utils/i18n';
 import { CANVAS_MATCHES } from '@/utils/matches';
 import { getSettings } from '@/utils/settings';
 
-// Kopieerknop rechtsboven in elk codeblok (<pre>) in de inhoud van Canvas-pagina's,
-// opdrachten, discussies, ... Ook voor blokken die later geladen worden.
+// Copy button in the top right of every code block (<pre>) in the content of Canvas pages,
+// assignments, discussions, ... Also for blocks that are loaded later.
 export default defineContentScript({
   matches: CANVAS_MATCHES,
   runAt: 'document_idle',
@@ -41,7 +41,7 @@ export default defineContentScript({
     function addButtons() {
       root.querySelectorAll('pre:not([data-sct-copy])').forEach((pre) => {
         pre.dataset.sctCopy = '1';
-        // Niet in editors (Rich Content Editor, CodeMirror, ...) en geen lege blokken.
+        // Not in editors (Rich Content Editor, CodeMirror, ...) and no empty blocks.
         if (pre.isContentEditable || pre.closest('[contenteditable="true"], .CodeMirror, .cm-editor') || !pre.textContent.trim()) return;
         const wrap = document.createElement('div');
         wrap.className = 'sct-code-wrap';
@@ -63,12 +63,12 @@ export default defineContentScript({
       if (!btn) return;
       e.preventDefault();
       const pre = btn.parentElement.querySelector('pre');
-      // innerText: zoals je het ziet (zonder verborgen regelnummers of opmaak-tags).
+      // innerText: as you see it (without hidden line numbers or formatting tags).
       const text = pre.innerText.replace(/\n$/, '');
       try {
         await navigator.clipboard.writeText(text);
       } catch (err) {
-        // Terugval voor oudere browsers / geweigerde toegang: selecteren + execCommand.
+        // Fallback for older browsers / denied access: select + execCommand.
         const range = document.createRange();
         range.selectNodeContents(pre);
         const sel = getSelection();
@@ -86,8 +86,8 @@ export default defineContentScript({
     });
 
     addButtons();
-    // Later geladen inhoud (discussies, opdrachten via React): gebundeld per frame, enkel als er
-    // nieuwe <pre>-blokken bij zijn.
+    // Content loaded later (discussions, assignments via React): batched per frame, only if
+    // there are new <pre> blocks.
     let queued = false;
     new MutationObserver(() => {
       if (queued) return;

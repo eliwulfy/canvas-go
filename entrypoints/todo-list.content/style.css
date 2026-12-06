@@ -1,5 +1,5 @@
-/* Betere To Do-lijst in de rechterzijbalk van het dashboard. Kleuren en lettertype van Canvas;
-   tekstkleur via inherit/currentColor zodat het ook in een donker thema klopt. */
+/* Better To Do list in the dashboard's right sidebar. Canvas colors and font;
+   text color via inherit/currentColor so it also works in a dark theme. */
 #sct-todo {
     --td-accent: var(--ic-link-color, var(--ic-brand-primary, #0374b5));
     --td-muted: #6b7780;
@@ -19,7 +19,7 @@
     border-bottom: 1px solid var(--td-line);
 }
 #sct-todo .td-head + .td-list { margin-top: 0; }
-/* Canvas geeft h2's in de zijbalk een eigen rand: hier zit de rand op de hele kopregel. */
+/* Canvas gives sidebar h2s their own border: here the border is on the whole header row. */
 #sct-todo h2 { margin: 0 !important; padding: 0 !important; border: 0 !important; font-size: 1.1rem; font-weight: 700; }
 #sct-todo .td-head .btn { margin: 0; }
 #sct-todo .td-section + .td-section { margin-top: 20px; }
@@ -92,7 +92,7 @@
 }
 #sct-todo .td-menu button:hover { background: var(--td-soft); }
 
-/* Nieuw item toevoegen */
+/* Add new item */
 #sct-todo .td-add {
     display: grid;
     gap: 8px;
@@ -102,8 +102,8 @@
     border-radius: 4px;
 }
 #sct-todo .td-add[hidden] { display: none; }
-/* Alle velden even hoog en in dezelfde stijl: Canvas geeft elk type (tekst, datum, select) een eigen
-   hoogte/marge, waardoor ze over elkaar schoven. */
+/* All fields the same height and style: Canvas gives each type (text, date, select) its own
+   height/margin, which made them overlap. */
 #sct-todo .td-add input, #sct-todo .td-add select {
     box-sizing: border-box;
     width: 100%;
@@ -130,7 +130,7 @@
 #sct-todo .td-add .td-add-actions { display: flex; justify-content: flex-end; gap: 6px; }
 #sct-todo .td-add .td-add-actions .btn { margin: 0; }
 
-/* Voorbeeld bij hover */
+/* Hover preview */
 #sct-todo-preview {
     position: fixed;
     z-index: 10000;

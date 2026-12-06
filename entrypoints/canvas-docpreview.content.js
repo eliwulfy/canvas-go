@@ -3,9 +3,9 @@ import { CANVAS_MATCHES } from '@/utils/matches';
 import { getSettings } from '@/utils/settings';
 import { canvasGet } from '@/utils/canvas';
 
-// Canvas-pagina rond de PDF-viewer: viewer groter maken, Vorige/Volgende laten meescrollen,
-// thema + bestandsnaam doorgeven aan de viewer-iframe en de Download-link mét notities laten werken.
-// Doet niets op pagina's zonder PDF-preview (#doc_preview).
+// Canvas page around the PDF viewer: make the viewer larger, let Previous/Next scroll along,
+// pass theme + file name to the viewer iframe and make the Download link work with notes.
+// Does nothing on pages without a PDF preview (#doc_preview).
 export default defineContentScript({
   matches: CANVAS_MATCHES,
   runAt: 'document_idle',
@@ -30,19 +30,19 @@ export default defineContentScript({
       return matchMedia('(prefers-color-scheme: dark)').matches;
     }
 
-    // Accentkleur van het Canvas-thema van de school (kleur van de navigatiebalk), voor de voortgangslijn.
+    // Accent color of the school's Canvas theme (navigation bar color), for the progress line.
     function themeAccent() {
       return getComputedStyle(document.documentElement).getPropertyValue('--ic-brand-global-nav-bgd').trim() || '#44c8f5';
     }
 
-    // Download-link van het bestand op deze pagina (Canvas-standaard: /files/<id>/download).
+    // Download link of the file on this page (Canvas default: /files/<id>/download).
     function fileDownloadLink() {
       return [...document.querySelectorAll('#content a[href*="/files/"][href*="/download"]')]
         .find((a) => /\.pdf\s*$/i.test(a.textContent)) || null;
     }
 
-    // Bestandsnaam voor de download mét notities. De linktekst is vertaald ("Download X.pdf"),
-    // dus de naam komt uit de Canvas-API (1 request per pagina, enkel als er een PDF-link is).
+    // File name for the download with notes. The link text is translated ("Download X.pdf"),
+    // so the name comes from the Canvas API (1 request per page, only if there is a PDF link).
     let fileNamePromise = null;
     function pdfFileName() {
       if (fileNamePromise) return fileNamePromise;
@@ -64,7 +64,7 @@ export default defineContentScript({
       document.documentElement.classList.add('sct-has-docpreview');
       const sf = document.getElementById('sequence_footer');
       if (sf) {
-        // Canvas geeft deze containers een vaste hoogte: dan scrolt Vorige/Volgende niet mee.
+        // Canvas gives these containers a fixed height: then Previous/Next doesn't scroll along.
         ['content', 'content-wrapper', 'not_right_side', 'main', 'wrapper', 'application'].forEach((id) => {
           const el = document.getElementById(id);
           if (el) { el.style.setProperty('height', 'auto', 'important'); el.style.setProperty('min-height', '100vh', 'important'); }
@@ -83,8 +83,8 @@ export default defineContentScript({
       dp.querySelectorAll(':scope > div').forEach((d) => { d.style.setProperty('height', '100%', 'important'); d.style.setProperty('resize', 'none', 'important'); });
       dp.querySelectorAll('iframe').forEach((f) => {
         f.style.setProperty('height', '100%', 'important');
-        // Canvas zet min-height: 800px op het iframe: op kleinere schermen steekt het dan uit
-        // de viewer (2e scrollbalk, onderkant weg).
+        // Canvas sets min-height: 800px on the iframe: on smaller screens it then sticks out
+        // of the viewer (2nd scrollbar, bottom cut off).
         f.style.setProperty('min-height', '0', 'important');
         f.style.setProperty('display', 'block', 'important');
         f.style.setProperty('overscroll-behavior', 'none', 'important');
@@ -92,7 +92,7 @@ export default defineContentScript({
       syncThemeToViewers();
     }
 
-    // Schuifbalken van de Canvas-pagina verbergen (optie), enkel op pagina's met een PDF-preview.
+    // Hide the Canvas page's scrollbars (option), only on pages with a PDF preview.
     if (settings.pdfHideScrollbars) {
       const style = document.createElement('style');
       style.textContent = `
@@ -103,8 +103,8 @@ export default defineContentScript({
       document.head.appendChild(style);
     }
 
-    // #doc_preview wordt door Canvas pas na het laden ingevoegd: even kijken (max 15 s), dan stoppen.
-    // Enkel een goedkope getElementById per batch mutaties.
+    // Canvas only inserts #doc_preview after loading: watch for a while (max 15 s), then stop.
+    // Just a cheap getElementById per batch of mutations.
     let found = false;
     const bo = new MutationObserver(() => {
       if (!found && document.getElementById('doc_preview')) { found = true; bo.disconnect(); applyPdfFix(); }
@@ -113,15 +113,15 @@ export default defineContentScript({
     setTimeout(() => bo.disconnect(), 15000);
     if (document.getElementById('doc_preview')) { found = true; bo.disconnect(); applyPdfFix(); }
 
-    // Thema-wissel van het systeem (Canvas volgt dat soms) doorgeven.
+    // Pass on system theme changes (Canvas sometimes follows them).
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (found) syncThemeToViewers(); });
 
-    // ─── "Download"-link: mét notities als die PDF er heeft (Shift+klik = origineel) ───
+    // ─── "Download" link: with notes if the PDF has any (Shift+click = original) ───
     let viewerNotesCount = 0;
     window.addEventListener('message', (e) => {
       if (!e.data || typeof e.data.type !== 'string' || !e.data.type.startsWith('SCT_')) return;
       if (![...previewIframes()].some((f) => e.source === f.contentWindow)) return;
-      // De viewer meldt zich zodra hij klaar is: dan pas thema + bestandsnaam sturen.
+      // The viewer reports in once it is ready: only then send theme + file name.
       if (e.data.type === 'SCT_VIEWER_READY') { syncThemeToViewers(); return; }
       if (e.data.type !== 'SCT_NOTES_STATE') return;
       viewerNotesCount = e.data.count | 0;
@@ -136,7 +136,7 @@ export default defineContentScript({
       postToViewers({ type: 'SCT_DOWNLOAD_WITH_NOTES' });
     }, true);
 
-    // Sneltoetsen ook als de focus op de Canvas-pagina staat (niet in de viewer)
+    // Shortcuts also when focus is on the Canvas page (not in the viewer)
     window.addEventListener('keydown', (e) => {
       if (!found) return;
       const tag = e.target.tagName;
