@@ -484,3 +484,52 @@ nav.ViewerControls, .ViewerControls, header[role="banner"], [role="banner"] {
     transition: opacity 0.3s ease !important;
 }
 #sct-saved.show { opacity: 1; }
+
+/* One-time tips (first PDF, first photo on dark slides): balloon under a toolbar button. */
+#sct-callout {
+    position: fixed !important;
+    z-index: 1000002 !important;
+    max-width: 340px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #2b313a !important;
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    font: 13px/1.45 system-ui, sans-serif;
+    text-align: left;
+    animation: sct-callout-in .3s cubic-bezier(.2, .8, .2, 1) both;
+}
+#sct-callout::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: calc(var(--sct-arrow, 50%) - 6px);
+    width: 12px;
+    height: 12px;
+    background: #2b313a;
+    border-left: 1px solid rgba(255, 255, 255, 0.2);
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    transform: rotate(45deg);
+}
+#sct-callout h3 { margin: 0 0 6px; font-size: 14px; font-weight: 700; color: #fff; }
+#sct-callout p { margin: 6px 0 0; }
+#sct-callout ul { list-style: none; margin: 0; padding: 0; }
+#sct-callout li { display: flex; align-items: center; gap: 8px; padding: 3px 0; animation: sct-callout-in .3s both; }
+#sct-callout li svg { flex: none; width: 16px; height: 16px; }
+#sct-callout .sct-callout-ok {
+    display: block;
+    margin: 10px 0 0 auto;
+    padding: 5px 14px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--sct-accent, #0374b5);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.sct-pulse { animation: sct-pulse 1.4s ease-out infinite; border-radius: 4px; }
+@keyframes sct-callout-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes sct-pulse { 0% { box-shadow: 0 0 0 0 var(--sct-accent, #0374b5); } 100% { box-shadow: 0 0 0 10px transparent; } }
+@media (prefers-reduced-motion: reduce) { #sct-callout, #sct-callout li, .sct-pulse { animation: none !important; } }

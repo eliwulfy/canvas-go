@@ -706,7 +706,9 @@ function startViewer(cfg) {
     let spareBusy = false;
     const spareQueue = new Set();
 
-    function spareWanted() { return darkSlidesActive && spareImages; }
+    // Also analyze (without drawing) while the one-time tip about photos on dark slides hasn't been shown yet.
+    let imgTipDone = seenTip('sct_tip_images');
+    function spareWanted() { return darkSlidesActive && (spareImages || (spareOn && !imgTipDone)); }
 
     function removeSpareOverlays() {
         document.querySelectorAll('.sct-spare-overlay').forEach((o) => o.remove());
@@ -714,7 +716,8 @@ function startViewer(cfg) {
     }
 
     function refreshSpareOverlays() {
-        if (!spareWanted()) { removeSpareOverlays(); return; }
+        if (!darkSlidesActive || !spareImages) removeSpareOverlays();
+        if (!spareWanted()) return;
         document.querySelectorAll('.Page.PageComponent canvas.pageContainer').forEach((c) => { c.__sctSpareKey = null; c.__sctSpareSig = null; });
         scheduleSpareChecks();
     }
@@ -918,6 +921,7 @@ function startViewer(cfg) {
         let overlay = parent.querySelector(':scope > .sct-spare-overlay');
         const found = findPhotoMask(data, w, h);
         c.dataset.sctSpare = JSON.stringify(found.boxes);
+        if (!spareImages) { if (found.alpha) imageTip(); return; }   // only looking for the tip
         if (!found.alpha) { if (overlay) overlay.remove(); return; }
 
         if (getComputedStyle(parent).position === 'static') parent.style.setProperty('position', 'relative', 'important');
@@ -1136,6 +1140,68 @@ function startViewer(cfg) {
         el.classList.add('show');
         clearTimeout(toastTimer);
         if (ms !== 0) toastTimer = setTimeout(() => el.classList.remove('show'), ms || 2600);
+    }
+
+    // ─── ONE-TIME TIPS: first PDF (what the buttons do), first photo on a dark slide ───
+    function seenTip(key) { try { return localStorage.getItem(key) === '1'; } catch (e) { return true; } }
+    // Small balloon under `anchor` with an OK button; false if seen before or another one is open.
+    function callout(anchor, key, fill) {
+        if (seenTip(key) || document.getElementById('sct-callout') || !document.body) return false;
+        const box = document.createElement('div');
+        box.id = 'sct-callout';
+        box.setAttribute('role', 'dialog');
+        fill(box);
+        const ok = document.createElement('button');
+        ok.type = 'button';
+        ok.className = 'sct-callout-ok';
+        ok.textContent = t('pdf_tipOk');
+        box.appendChild(ok);
+        document.body.appendChild(box);
+        anchor.classList.add('sct-pulse');
+        const place = () => {
+            const r = anchor.getBoundingClientRect();
+            const left = Math.max(8, Math.min(r.left + r.width / 2 - box.offsetWidth / 2, innerWidth - box.offsetWidth - 8));
+            box.style.top = r.bottom + 10 + 'px';
+            box.style.left = left + 'px';
+            box.style.setProperty('--sct-arrow', r.left + r.width / 2 - left + 'px');
+        };
+        place();
+        const close = () => {
+            box.remove();
+            anchor.classList.remove('sct-pulse');
+            removeEventListener('resize', place);
+            try { localStorage.setItem(key, '1'); } catch (e) {}
+        };
+        ok.addEventListener('click', close);
+        addEventListener('resize', place);
+        ok.focus({ preventScroll: true });
+        return true;
+    }
+
+    function showIntro() {
+        const g = document.getElementById('sct-custom-controls');
+        if (!g) return;
+        const tips = { 'sct-reset-zoom-btn': 'pdf_resetZoom', 'sct-dark-slides-btn': 'pdf_tipDark', 'sct-spare-images-btn': 'pdf_tipSpare',
+            'sct-search-btn': 'pdf_search', 'sct-add-note-btn': 'pdf_addNote', 'sct-marker-btn': 'pdf_marker', 'sct-notes-btn': 'pdf_notesBtn' };
+        callout(g, 'sct_tip_intro', (box) => {
+            box.innerHTML = '<h3></h3><ul></ul><p></p>';
+            box.querySelector('h3').textContent = t('pdf_introTitle');
+            [...g.querySelectorAll('button[id]')].filter((b) => tips[b.id]).forEach((b, n) => {
+                const li = document.createElement('li');
+                li.style.animationDelay = 100 + n * 60 + 'ms';
+                li.append(b.querySelector('svg').cloneNode(true), t(tips[b.id]));
+                box.querySelector('ul').appendChild(li);
+            });
+            box.querySelector('p').textContent = t('pdf_introZoom');
+        });
+    }
+
+    function imageTip() {
+        const b = document.getElementById('sct-spare-images-btn');
+        if (!b || !callout(b, 'sct_tip_images', (box) => {
+            box.appendChild(Object.assign(document.createElement('p'), { textContent: t('pdf_imgTip') }));
+        })) return;
+        imgTipDone = true;
     }
 
     // Pass the page width on to the layer, so font-size (fraction) scales along with the zoom.
@@ -1895,6 +1961,7 @@ function startViewer(cfg) {
         }
 
         ic.appendChild(g);
+        setTimeout(showIntro, 800);
     }
 
     function makeNavBarSticky() {
