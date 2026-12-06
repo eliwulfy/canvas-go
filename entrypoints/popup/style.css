@@ -3,3 +3,4 @@ body { width: 380px; max-height: 580px; background: #ffffff; }
 @media (prefers-color-scheme: dark) { body { background: #1e2227; } }
 #app { display: flex; max-height: 580px; }
 .sct-settings .site { display: flex; align-items: center; gap: 8px; }
+.sct-settings .site .reload { white-space: nowrap; }
