@@ -47,7 +47,7 @@
 
 .sct-settings .feature { padding: 12px 0; border-bottom: 1px solid var(--line); }
 .sct-settings .feature:last-child { border-bottom: 0; }
-.sct-settings h3.group { margin: 28px 0 0; padding: 0 0 6px; border-bottom: 2px solid var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.sct-settings h3.group { margin: 28px 0 0; padding: 0 0 6px; border-bottom: 2px solid var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--fg); }   /* text not in the accent: school colours can be light (low contrast on white) */
 .sct-settings .feature:has(+ h3.group) { border-bottom: 0; }
 .sct-settings .row { display: flex; align-items: flex-start; gap: 12px; }
 .sct-settings .row .text { flex: 1; min-width: 0; }
