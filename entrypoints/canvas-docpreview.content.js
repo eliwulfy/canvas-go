@@ -75,20 +75,16 @@ export default defineContentScript({
         const mfc = sf.querySelector('.module-sequence-footer-content');
         if (mfc) mfc.style.setProperty('background', 'transparent', 'important');
       }
-      dp.style.setProperty('height', 'calc(100vh - 180px)', 'important');
-      dp.style.setProperty('min-height', '700px', 'important');
-      dp.style.setProperty('position', 'sticky', 'important');
-      dp.style.setProperty('top', '0', 'important');
-      dp.style.setProperty('z-index', '10', 'important');
-      dp.querySelectorAll(':scope > div').forEach((d) => { d.style.setProperty('height', '100%', 'important'); d.style.setProperty('resize', 'none', 'important'); });
-      dp.querySelectorAll('iframe').forEach((f) => {
-        f.style.setProperty('height', '100%', 'important');
-        // Canvas sets min-height: 800px on the iframe: on smaller screens it then sticks out
-        // of the viewer (2nd scrollbar, bottom cut off).
-        f.style.setProperty('min-height', '0', 'important');
-        f.style.setProperty('display', 'block', 'important');
-        f.style.setProperty('overscroll-behavior', 'none', 'important');
-      });
+      // A stylesheet, not inline styles: Canvas rewrites the style attributes after loading the viewer
+      // (height: 400px, iframe min-height: 800px), so the iframe stuck out of the viewer
+      // (2nd scrollbar, bottom cut off). Inline styles without !important lose against these rules.
+      const sizing = document.createElement('style');
+      sizing.textContent = `
+        #doc_preview { height: calc(100vh - 180px) !important; min-height: 700px !important; position: sticky !important; top: 0 !important; z-index: 10 !important; }
+        #doc_preview > div { height: 100% !important; resize: none !important; }
+        #doc_preview iframe { height: 100% !important; min-height: 0 !important; display: block !important; overscroll-behavior: none !important; }
+      `;
+      document.head.appendChild(sizing);
       syncThemeToViewers();
     }
 
