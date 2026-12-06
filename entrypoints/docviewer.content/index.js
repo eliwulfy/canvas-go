@@ -1518,7 +1518,10 @@ function startViewer(cfg) {
         } else {
             if (act === 'smaller' || act === 'bigger') {
                 const step = n.size < 0.03 ? 0.002 : 0.005;
+                const old = n.size;
                 n.size = clampN(round4(n.size + (act === 'bigger' ? step : -step)), NOTE_MIN_SIZE, NOTE_MAX_SIZE);
+                // Grow the box with the text (like the corner handle), so lines don't wrap further down.
+                n.w = clampN(round4(n.w * n.size / old), 0.05, 1 - n.x);
             } else if (act === 'bold') n.bold = !n.bold;
             else if (act === 'color') n.color = NOTE_COLORS.includes(val) ? val : 'auto';
             else if (act === 'bg') n.bg = NOTE_BGS.includes(val) ? val : 'none';
@@ -2094,6 +2097,7 @@ function startViewer(cfg) {
             return { text: el.textContent.slice(0, 40), ...Object.fromEntries(props.map((p) => [p, cs.getPropertyValue(p)])) };
         });
         window.__sctPdf.setNoteText = (id, text) => { const n = findNote(id); if (n) { n.text = text; saveNotesNow(); } };
+        window.__sctPdf.noteAction = noteAction;
         window.addEventListener('message', async (e) => {
             if (!e.data || e.data.type !== 'SCT_DEBUG' || e.source !== window.parent) return;
             let result;
