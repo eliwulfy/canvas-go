@@ -87,10 +87,17 @@ function renderChart(table, grades, scale) {
   setValue('avg', fmt(s.avg, 2), '/' + scale);
   setValue('median', fmt(s.median, 2), '/' + scale);
   setValue('high', fmt(s.high));
-  setValue('trendLabel', s.n > 1 ? t('gc_trendN', [String(s.n)]) : t('gc_trend1'));
   const trendEl = wrap.querySelector('[data-v="trend"]');
-  if (s.trend === null) { trendEl.textContent = '–'; trendEl.classList.add('gc-muted'); }
-  else {
+  const classVals = grades.filter((g) => g.classAvg !== null).map((g) => g.classAvg);
+  if (s.trend === null && classVals.length) {
+    // No trend yet (one grade): show the class average instead of a dash.
+    setValue('trendLabel', t('gc_class'));
+    setValue('trend', fmt(classVals.reduce((a, b) => a + b, 0) / classVals.length, 2), '/' + scale);
+  } else if (s.trend === null) {
+    setValue('trendLabel', t('gc_trend1'));
+    trendEl.textContent = '–'; trendEl.classList.add('gc-muted');
+  } else {
+    setValue('trendLabel', s.n > 1 ? t('gc_trendN', [String(s.n)]) : t('gc_trend1'));
     trendEl.textContent = s.trend > 0.05 ? '▲ +' + fmt(s.trend) : s.trend < -0.05 ? '▼ ' + fmt(s.trend) : '▬ 0';
     trendEl.classList.add(s.trend > 0.05 ? 'gc-good' : s.trend < -0.05 ? 'gc-bad' : 'gc-muted');
   }
@@ -98,9 +105,8 @@ function renderChart(table, grades, scale) {
 
   const canvas = wrap.querySelector('canvas');
   const tip = wrap.querySelector('.gc-tip');
-  const H = 380;
-  const PAD = { left: 50, right: 110, top: 40, bottom: 150 };
-  const plotBottom = H - PAD.bottom;
+  const PAD = { left: 50, right: 110, top: 40 };
+  let H, plotBottom;   // set in draw(): lower chart with straight labels when there are few grades
 
   function colors() {
     const cs = getComputedStyle(wrap);
@@ -112,6 +118,14 @@ function renderChart(table, grades, scale) {
   function draw() {
     const W = wrap.clientWidth;
     if (!W) return;
+    const n = grades.length;
+    const avail = W - PAD.left - PAD.right;
+    // Few grades: at most 140px apart, starting on the left (not one dot in the middle of an empty chart).
+    const step = n > 1 ? Math.min(avail / (n - 1), 140) : 0;
+    const flat = n === 1 || step >= 110;   // room for straight labels under each point
+    plotBottom = PAD.top + (flat ? 150 : 190);
+    H = plotBottom + (flat ? 48 : 150);
+    canvas.style.height = H + 'px';
     const dpr = window.devicePixelRatio || 1;
     canvas.width = W * dpr;
     canvas.height = H * dpr;
@@ -134,7 +148,7 @@ function renderChart(table, grades, scale) {
     }
 
     grades.forEach((g, i) => {
-      g.x = grades.length === 1 ? PAD.left + iW / 2 : PAD.left + (i / (grades.length - 1)) * iW;
+      g.x = PAD.left + (n === 1 ? 40 : i * step);
       g.y = PAD.top + iH - (g.value / scale) * iH;
       g.classY = g.classAvg !== null ? PAD.top + iH - (g.classAvg / scale) * iH : null;
     });
@@ -155,6 +169,10 @@ function renderChart(table, grades, scale) {
       if (g.classY !== null) {
         ctx.beginPath(); ctx.arc(g.x, g.classY, 3, 0, Math.PI * 2);
         ctx.fillStyle = C.cls; ctx.fill();
+        if (flat) {   // few points: the class average gets its number too
+          ctx.font = `10px ${font}`; ctx.textAlign = 'left'; ctx.fillStyle = C.muted;
+          ctx.fillText(fmt(g.classAvg), g.x + 8, g.classY);
+        }
       }
       ctx.beginPath(); ctx.arc(g.x, g.y, 5, 0, Math.PI * 2);
       ctx.fillStyle = ratio >= 0.7 ? C.good : ratio >= 0.5 ? C.medium : C.bad;
@@ -164,18 +182,40 @@ function renderChart(table, grades, scale) {
       ctx.fillStyle = C.strong;
       ctx.font = `bold 11px ${font}`;
       ctx.textAlign = 'center';
-      ctx.fillText(fmt(g.value), g.x, g.y - 14);
+      // Below the point when the class average sits just above it, so the two don't overlap.
+      const under = g.classY !== null && g.classY < g.y && g.y - g.classY < 22;
+      ctx.fillText(fmt(g.value), g.x, under ? g.y + 16 : g.y - 14);
 
+      const date = g.due.toLocaleDateString(currentLanguage(), { day: '2-digit', month: 'short' });
       ctx.save();
-      ctx.translate(g.x, plotBottom + 18);
-      ctx.rotate(Math.PI / 4);
-      ctx.textAlign = 'left';
-      ctx.fillStyle = C.text;
-      ctx.font = `11px ${font}`;
-      ctx.fillText(g.name.length > 35 ? g.name.slice(0, 33) + '…' : g.name, 0, 0);
-      ctx.fillStyle = C.muted;
-      ctx.font = `10px ${font}`;
-      ctx.fillText(g.due.toLocaleDateString(currentLanguage(), { day: '2-digit', month: 'short' }), 0, 14);
+      if (flat) {
+        // Straight label, cut to the space between two points.
+        ctx.translate(g.x, plotBottom + 18);
+        ctx.textAlign = 'center';
+        ctx.font = `11px ${font}`;
+        const max = (n === 1 ? 200 : step) - 12;
+        let name = g.name;
+        while (name.length > 3 && ctx.measureText(name).width > max) name = name.slice(0, -2) + '…';
+        if (name !== g.name) name = name.replace(/…+$/, '') + '…';
+        // Centred under the point, but never past the left edge of the chart.
+        const left = (w) => Math.max(-w / 2, 4 - g.x);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = C.text;
+        ctx.fillText(name, left(ctx.measureText(name).width), 0);
+        ctx.fillStyle = C.muted;
+        ctx.font = `10px ${font}`;
+        ctx.fillText(date, left(ctx.measureText(date).width), 14);
+      } else {
+        ctx.translate(g.x, plotBottom + 18);
+        ctx.rotate(Math.PI / 4);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = C.text;
+        ctx.font = `11px ${font}`;
+        ctx.fillText(g.name.length > 35 ? g.name.slice(0, 33) + '…' : g.name, 0, 0);
+        ctx.fillStyle = C.muted;
+        ctx.font = `10px ${font}`;
+        ctx.fillText(date, 0, 14);
+      }
       ctx.restore();
     });
   }
