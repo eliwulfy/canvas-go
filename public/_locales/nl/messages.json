@@ -272,5 +272,6 @@
   "feat_dashboardNote_desc": { "message": "Een eigen notitie boven de To Do-lijst, bewaard in deze browser." },
   "note_placeholder": { "message": "Notitie…" },
   "feat_compactCards": { "message": "Compacte cursuskaarten" },
-  "feat_compactCards_desc": { "message": "Kleinere afbeeldingen op de cursuskaarten, zodat er meer cursussen op het scherm passen." }
+  "feat_compactCards_desc": { "message": "Kleinere afbeeldingen op de cursuskaarten, zodat er meer cursussen op het scherm passen." },
+  "note_saved": { "message": "Opgeslagen" }
 }

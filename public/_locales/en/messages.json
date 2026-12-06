@@ -272,5 +272,6 @@
   "feat_dashboardNote_desc": { "message": "A personal note above the To Do list, saved in this browser." },
   "note_placeholder": { "message": "Note…" },
   "feat_compactCards": { "message": "Compact course cards" },
-  "feat_compactCards_desc": { "message": "Smaller pictures on the dashboard cards, so more courses fit on the screen." }
+  "feat_compactCards_desc": { "message": "Smaller pictures on the dashboard cards, so more courses fit on the screen." },
+  "note_saved": { "message": "Saved" }
 }
