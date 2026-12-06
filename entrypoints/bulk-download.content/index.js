@@ -71,7 +71,8 @@ function startBulkDownload(list, courseId) {
     else if (act === 'zip') downloadSelected(true);
     else if (act === 'cancel') cancelled = true;
   });
-  bar.hidden = true;             // only show once there are files
+  // Shown right away when the page already lists files (no jump once the API answers), else once files are found.
+  bar.hidden = !list.querySelector('.context_module_item.attachment');
   list.before(bar);
 
   function formatSize(bytes) {
@@ -258,8 +259,8 @@ function startBulkDownload(list, courseId) {
       row.appendChild(fileActions(f));
     }
     for (const [key, ids] of groups) {
-      if (!ids.length) continue;
       const isModule = key[0] === 'm';
+      if (!ids.length && !isModule) continue;
       const id = key.slice(1);
       const host = isModule
         ? document.querySelector(`#context_module_${id} .ig-header`)
@@ -267,7 +268,10 @@ function startBulkDownload(list, courseId) {
       if (!host) { pending++; continue; }
       if (host.querySelector(':scope > .sct-bd-actions')) continue;
       host.classList.add('sct-bd-row');
-      host.appendChild(groupActions(key, t(isModule ? 'bd_selectModule' : 'bd_selectSection'), isModule));
+      const actions = groupActions(key, t(isModule ? 'bd_selectModule' : 'bd_selectSection'), isModule);
+      // Module without files: an invisible checkbox, so the progress bars of all modules line up.
+      if (!ids.length) { actions.style.visibility = 'hidden'; actions.setAttribute('aria-hidden', 'true'); actions.firstChild.tabIndex = -1; }
+      host.appendChild(actions);
     }
     renderChecks();
     return pending === 0;

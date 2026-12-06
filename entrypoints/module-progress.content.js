@@ -57,7 +57,7 @@ function addBar(moduleId, n, total) {
   bar.className = 'sct-mprog' + (n === total ? ' sct-mprog-done' : '');
   bar.title = t('mod_progress', [n, total]);
   bar.innerHTML = `<span class="sct-mprog-track"><span style="width:${Math.round((100 * n) / total)}%"></span></span>`;
-  bar.append(`${n}/${total}`);
+  bar.insertAdjacentHTML('beforeend', `<span class="sct-mprog-n">${n}/${total}</span>`);
   (header.querySelector('.module_header_items') || header).before(bar);
   addStyle();
 }
@@ -81,6 +81,7 @@ function addStyle() {
   const style = document.createElement('style');
   style.textContent = `
     .sct-mprog { display: inline-flex; align-items: center; gap: 6px; margin: 0 12px; font-size: 12px; white-space: nowrap; opacity: .85; }
+    .sct-mprog-n { min-width: 5ch; font-variant-numeric: tabular-nums; }   /* "3/12" and "0/1": bars stay in one column */
     .sct-mprog-track { width: 80px; height: 6px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, currentColor 18%, transparent); }
     .sct-mprog-track > span { display: block; height: 100%; background: var(--ic-brand-primary, #0374b5); }
     .sct-mprog-done .sct-mprog-track > span { background: #0b874b; }
