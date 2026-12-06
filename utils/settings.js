@@ -12,6 +12,7 @@ export const DEFAULT_SETTINGS = {
   pdfSpareImages: true,     // "images in original colors" button (in dark mode)
   pdfSearch: true,          // search button + Ctrl+F
   pdfNotes: true,           // text boxes + highlighter + notes panel
+  pdfDownloadNotes: 'ask',  // Download link on a PDF with notes: 'ask', 'notes' or 'original'
   pdfProgress: true,        // thin progress line
   pdfRememberPosition: true, // remember reading position and zoom per PDF
   pdfArrowKeys: true,       // arrows/PageUp/PageDown = per slide
@@ -59,6 +60,7 @@ export const FEATURES = [
     { key: 'pdfSpareImages', type: 'toggle' },
     { key: 'pdfSearch', type: 'toggle' },
     { key: 'pdfNotes', type: 'toggle' },
+    { key: 'pdfDownloadNotes', type: 'select', values: ['ask', 'notes', 'original'] },
     { key: 'pdfProgress', type: 'toggle' },
     { key: 'pdfRememberPosition', type: 'toggle' },
     { key: 'pdfArrowKeys', type: 'toggle' },

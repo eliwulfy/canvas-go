@@ -60,6 +60,7 @@ function startBulkDownload(list, courseId) {
   const countEl = bar.querySelector('.sct-bd-count');
   const zipBtn = bar.querySelector('[data-act="zip"]');
   const dlBtn = bar.querySelector('[data-act="dl"]');
+  zipBtn.title = dlBtn.title = t('bd_noNotes');
   const cancelBtn = bar.querySelector('[data-act="cancel"]');
   const progress = bar.querySelector('.sct-bd-progress');
   bar.addEventListener('click', (e) => {

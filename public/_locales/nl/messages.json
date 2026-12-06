@@ -84,7 +84,7 @@
   "pdf_libFailed": { "message": "pdf-lib kon niet geladen worden" },
 
   "feat_bulkDownload": { "message": "Bulk download op de modulepagina" },
-  "feat_bulkDownload_desc": { "message": "Selecteer bestanden per item, tussenkopje of module en download ze los of als één ZIP." },
+  "feat_bulkDownload_desc": { "message": "Selecteer bestanden per item, tussenkopje of module en download ze los of als één ZIP (originele bestanden, zonder je PDF-notities)." },
   "feat_gradeChart": { "message": "Cijfergrafiek" },
   "feat_gradeChart_desc": { "message": "Toont boven de cijferpagina een grafiek van je cijfers met klasgemiddelde, mediaan, hoogste cijfer en trend." },
   "bd_selectAll": { "message": "Alles selecteren" },
@@ -274,5 +274,15 @@
   "feat_compactCards": { "message": "Compacte cursuskaarten" },
   "feat_compactCards_desc": { "message": "Kleinere afbeeldingen op de cursuskaarten, zodat er meer cursussen op het scherm passen." },
   "note_saved": { "message": "Opgeslagen" },
-  "pdf_saved": { "message": "Opgeslagen" }
+  "pdf_saved": { "message": "Opgeslagen" },
+
+  "opt_pdfDownloadNotes": { "message": "Downloadlink bij een PDF met notities" },
+  "opt_pdfDownloadNotes_ask": { "message": "Elke keer vragen" },
+  "opt_pdfDownloadNotes_notes": { "message": "Met mijn notities" },
+  "opt_pdfDownloadNotes_original": { "message": "Origineel bestand" },
+  "dl_title": { "message": "Deze PDF heeft notities van jou. Downloaden:" },
+  "dl_withNotes": { "message": "Met mijn notities" },
+  "dl_original": { "message": "Origineel (zonder notities)" },
+  "dl_remember": { "message": "Onthoud mijn keuze (aan te passen in het Canvas Go-menu, Betere PDF-viewer)" },
+  "bd_noNotes": { "message": "Downloadt de originele bestanden van Canvas: je PDF-notities zitten er niet in" }
 }

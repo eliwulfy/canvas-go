@@ -1,6 +1,6 @@
 import { t } from '@/utils/i18n';
 import { CANVAS_MATCHES } from '@/utils/matches';
-import { getSettings } from '@/utils/settings';
+import { getSettings, setSetting } from '@/utils/settings';
 import { canvasGet } from '@/utils/canvas';
 
 // Canvas page around the PDF viewer: make the viewer larger, let Previous/Next scroll along,
@@ -122,15 +122,56 @@ export default defineContentScript({
       if (e.data.type !== 'SCT_NOTES_STATE') return;
       viewerNotesCount = e.data.count | 0;
       const link = fileDownloadLink();
-      if (link) link.title = viewerNotesCount ? t('pdf_downloadLinkTitle') : '';
+      if (link) link.title = viewerNotesCount && settings.pdfDownloadNotes === 'notes' ? t('pdf_downloadLinkTitle') : '';
     });
+    // Setting pdfDownloadNotes: 'ask' (small menu), 'notes' or 'original'. Shift+click = original.
     document.addEventListener('click', (e) => {
       const a = e.target.closest && e.target.closest('a');
-      if (!a || e.shiftKey || !viewerNotesCount || a !== fileDownloadLink()) return;
+      if (!a || e.shiftKey || !viewerNotesCount || a !== fileDownloadLink() || settings.pdfDownloadNotes === 'original') return;
       e.preventDefault();
       e.stopPropagation();
-      postToViewers({ type: 'SCT_DOWNLOAD_WITH_NOTES' });
+      if (settings.pdfDownloadNotes === 'notes') postToViewers({ type: 'SCT_DOWNLOAD_WITH_NOTES' });
+      else askDownload(a);
     }, true);
+
+    function askDownload(link) {
+      document.getElementById('sct-dl-ask')?.remove();
+      const dark = isDarkTheme();
+      const box = document.createElement('div');
+      box.id = 'sct-dl-ask';
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-label', t('dl_title'));
+      box.innerHTML = '<p></p><div><button type="button" class="btn btn-primary" data-v="notes"></button> <button type="button" class="btn" data-v="original"></button></div><label><input type="checkbox"> <span></span></label>';
+      box.querySelector('p').textContent = t('dl_title');
+      box.querySelector('[data-v="notes"]').textContent = t('dl_withNotes');
+      box.querySelector('[data-v="original"]').textContent = t('dl_original');
+      box.querySelector('label span').textContent = t('dl_remember');
+      Object.assign(box.style, {
+        position: 'absolute', zIndex: 1000, maxWidth: '360px', padding: '12px 14px', borderRadius: '8px', fontSize: '14px',
+        background: dark ? '#2b313a' : '#fff', color: dark ? '#e6e8eb' : '#2d3b45',
+        border: '1px solid ' + (dark ? 'rgba(255,255,255,.15)' : '#c7cdd1'), boxShadow: '0 6px 20px rgba(0,0,0,.25)',
+      });
+      box.querySelector('p').style.margin = '0 0 10px';
+      box.querySelector('label').style.cssText = 'display:block;margin-top:10px;font-size:13px;';
+      const r = link.getBoundingClientRect();
+      box.style.left = r.left + window.scrollX + 'px';
+      box.style.top = r.bottom + window.scrollY + 6 + 'px';
+      const close = () => { box.remove(); document.removeEventListener('keydown', onKey); document.removeEventListener('click', onOutside, true); };
+      const onKey = (e) => { if (e.key === 'Escape') { close(); link.focus(); } };
+      const onOutside = (e) => { if (!box.contains(e.target)) close(); };
+      box.addEventListener('click', (e) => {
+        const v = e.target.closest('button')?.dataset.v;
+        if (!v) return;
+        if (box.querySelector('input').checked) { settings.pdfDownloadNotes = v; setSetting('pdfDownloadNotes', v); }
+        close();
+        if (v === 'notes') postToViewers({ type: 'SCT_DOWNLOAD_WITH_NOTES' });
+        else location.assign(link.href);
+      });
+      document.body.appendChild(box);
+      document.addEventListener('keydown', onKey);
+      setTimeout(() => document.addEventListener('click', onOutside, true));
+      box.querySelector('button').focus();
+    }
 
     // Shortcuts also when focus is on the Canvas page (not in the viewer)
     window.addEventListener('keydown', (e) => {

@@ -84,7 +84,7 @@
   "pdf_libFailed": { "message": "pdf-lib could not be loaded" },
 
   "feat_bulkDownload": { "message": "Bulk download on modules page" },
-  "feat_bulkDownload_desc": { "message": "Select files per item, section or module and download them one by one or as a single ZIP." },
+  "feat_bulkDownload_desc": { "message": "Select files per item, section or module and download them one by one or as a single ZIP (original files, without your PDF notes)." },
   "feat_gradeChart": { "message": "Grade chart" },
   "feat_gradeChart_desc": { "message": "Shows a chart of your grades with class average, median, highest grade and trend above the grades page." },
   "bd_selectAll": { "message": "Select all" },
@@ -274,5 +274,15 @@
   "feat_compactCards": { "message": "Compact course cards" },
   "feat_compactCards_desc": { "message": "Smaller pictures on the dashboard cards, so more courses fit on the screen." },
   "note_saved": { "message": "Saved" },
-  "pdf_saved": { "message": "Saved" }
+  "pdf_saved": { "message": "Saved" },
+
+  "opt_pdfDownloadNotes": { "message": "Download link on a PDF with notes" },
+  "opt_pdfDownloadNotes_ask": { "message": "Ask every time" },
+  "opt_pdfDownloadNotes_notes": { "message": "With my notes" },
+  "opt_pdfDownloadNotes_original": { "message": "Original file" },
+  "dl_title": { "message": "This PDF has your notes on it. Download:" },
+  "dl_withNotes": { "message": "With my notes" },
+  "dl_original": { "message": "Original (without notes)" },
+  "dl_remember": { "message": "Remember my choice (change it in the Canvas Go menu, Better PDF viewer)" },
+  "bd_noNotes": { "message": "Downloads the original files from Canvas: your PDF notes are not included" }
 }
