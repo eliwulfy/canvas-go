@@ -1,5 +1,6 @@
 import { DOCVIEWER_MATCHES, isDocViewerFrame } from '@/utils/matches';
 import css from './style.css?raw';
+import { instantTooltips } from '@/utils/tooltip';
 
 // Better PDF viewer in the Canvas DocViewer (canvadocs) iframe.
 // Runs in the MAIN world: zoom works via the viewer's internal Redux store/React props,
@@ -2106,6 +2107,7 @@ function startViewer(cfg) {
         });
     }
 
+    instantTooltips('[id^="sct-"], [class*="sct-"]');   // instant labels on our toolbar buttons and menus
     tick();
     // Ask the Canvas page for theme + file name (see canvas-docpreview.content.js)
     window.parent.postMessage({ type: 'SCT_VIEWER_READY' }, '*');
