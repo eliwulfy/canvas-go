@@ -239,5 +239,12 @@
   "popup_siteHint": { "message": "Is $1 your school's Canvas?" },
   "popup_siteEnabled": { "message": "Canvas Go is enabled on $1." },
   "popup_enableSite": { "message": "Enable here" },
-  "popup_disableSite": { "message": "Disable here" }
+  "popup_disableSite": { "message": "Disable here" },
+
+  "feat_moduleProgress": { "message": "Module progress" },
+  "feat_moduleProgress_desc": { "message": "Progress bar per module on the modules page. An item counts as done when its requirement is met or, without a requirement, once you opened it (remembered in this browser)." },
+  "feat_moduleNext": { "message": "Continue button" },
+  "feat_moduleNext_desc": { "message": "Button on the modules page that opens the first item you have not finished yet." },
+  "mod_progress": { "message": "$1 of $2 done" },
+  "mod_next": { "message": "Continue: $1" }
 }

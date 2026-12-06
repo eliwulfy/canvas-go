@@ -239,5 +239,12 @@
   "popup_siteHint": { "message": "Is $1 de Canvas van je school?" },
   "popup_siteEnabled": { "message": "Canvas Go staat aan op $1." },
   "popup_enableSite": { "message": "Hier inschakelen" },
-  "popup_disableSite": { "message": "Hier uitschakelen" }
+  "popup_disableSite": { "message": "Hier uitschakelen" },
+
+  "feat_moduleProgress": { "message": "Voortgang per module" },
+  "feat_moduleProgress_desc": { "message": "Voortgangsbalk per module op de modulepagina. Een item telt als klaar als de vereiste voldaan is of, zonder vereiste, zodra je het geopend hebt (onthouden in deze browser)." },
+  "feat_moduleNext": { "message": "Verder-knop" },
+  "feat_moduleNext_desc": { "message": "Knop op de modulepagina die het eerste item opent dat je nog niet af hebt." },
+  "mod_progress": { "message": "$1 van $2 klaar" },
+  "mod_next": { "message": "Verder: $1" }
 }

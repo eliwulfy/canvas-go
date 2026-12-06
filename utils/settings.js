@@ -21,6 +21,8 @@ export const DEFAULT_SETTINGS = {
   moduleShortcut: true,     // shortcut buttons to Modules
   moduleShortcutDashboard: true, // ... on the dashboard cards
   moduleShortcutTray: true,      // ... in the Courses menu of the sidebar
+  moduleProgress: true,     // progress bar per module on the modules page
+  moduleNext: true,         // "Continue" button to the first unfinished module item
 
   bulkDownload: true,       // select/download files (also as ZIP) on the modules page
   codeCopy: true,           // copy button in code blocks
@@ -62,6 +64,8 @@ export const FEATURES = [
     { key: 'moduleShortcutDashboard', type: 'toggle' },
     { key: 'moduleShortcutTray', type: 'toggle' },
   ] },
+  { key: 'moduleProgress' },
+  { key: 'moduleNext' },
   { key: 'todoList', options: [
     { key: 'todoHoverPreview', type: 'toggle' },
     { key: 'todoHideCompleted', type: 'toggle' },
