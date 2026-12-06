@@ -283,6 +283,7 @@
   "dl_title": { "message": "This PDF has your notes on it. Download:" },
   "dl_withNotes": { "message": "With my notes" },
   "dl_original": { "message": "Original (without notes)" },
-  "dl_remember": { "message": "Remember my choice (change it in the Canvas Go menu, Better PDF viewer)" },
+  "dl_remember": { "message": "Remember my choice" },
+  "dl_rememberHint": { "message": "You can change it later in the Canvas Go menu, under Better PDF viewer" },
   "bd_noNotes": { "message": "Downloads the original files from Canvas: your PDF notes are not included" }
 }

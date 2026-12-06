@@ -283,6 +283,7 @@
   "dl_title": { "message": "Deze PDF heeft notities van jou. Downloaden:" },
   "dl_withNotes": { "message": "Met mijn notities" },
   "dl_original": { "message": "Origineel (zonder notities)" },
-  "dl_remember": { "message": "Onthoud mijn keuze (aan te passen in het Canvas Go-menu, Betere PDF-viewer)" },
+  "dl_remember": { "message": "Onthoud mijn keuze" },
+  "dl_rememberHint": { "message": "Je kunt dit later aanpassen in het Canvas Go-menu, bij Betere PDF-viewer" },
   "bd_noNotes": { "message": "Downloadt de originele bestanden van Canvas: je PDF-notities zitten er niet in" }
 }

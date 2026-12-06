@@ -146,13 +146,15 @@ export default defineContentScript({
       box.querySelector('[data-v="notes"]').textContent = t('dl_withNotes');
       box.querySelector('[data-v="original"]').textContent = t('dl_original');
       box.querySelector('label span').textContent = t('dl_remember');
+      box.querySelector('label').title = t('dl_rememberHint');
       Object.assign(box.style, {
         position: 'absolute', zIndex: 1000, maxWidth: '360px', padding: '12px 14px', borderRadius: '8px', fontSize: '14px',
         background: dark ? '#2b313a' : '#fff', color: dark ? '#e6e8eb' : '#2d3b45',
         border: '1px solid ' + (dark ? 'rgba(255,255,255,.15)' : '#c7cdd1'), boxShadow: '0 6px 20px rgba(0,0,0,.25)',
       });
       box.querySelector('p').style.margin = '0 0 10px';
-      box.querySelector('label').style.cssText = 'display:block;margin-top:10px;font-size:13px;';
+      box.querySelector('label').style.cssText = 'display:flex;align-items:center;gap:6px;margin:10px 0 0;font-size:13px;font-weight:normal;';
+      box.querySelector('input').style.margin = '0';
       const r = link.getBoundingClientRect();
       box.style.left = r.left + window.scrollX + 'px';
       box.style.top = r.bottom + window.scrollY + 6 + 'px';
