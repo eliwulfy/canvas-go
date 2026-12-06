@@ -3,7 +3,7 @@ import { setLanguage } from './i18n';
 // All settings in one place. New feature = add a key + default value here,
 // and include it in FEATURES so it shows up in the settings menu.
 export const DEFAULT_SETTINGS = {
-  language: 'en',           // extension language: 'en' or 'nl'
+  language: 'auto',         // extension language: 'auto' (follows Canvas), 'en' or 'nl'
 
   // Better PDF viewer + each tool on/off
   pdfViewer: true,
@@ -52,9 +52,13 @@ export const DEFAULT_SETTINGS = {
 
 // What the settings menu shows. Texts: feat_<key>, feat_<key>_desc, opt_<key>, optional
 // opt_<key>_desc, and for a select opt_<key>_<value> as the label (otherwise the value itself).
+// `group` starts a section with heading t(group); keep entries of one area together.
 export const FEATURES = [
-  { key: 'darkMode', options: [{ key: 'darkModeFollowSystem', type: 'toggle' }] },
-  { key: 'pdfViewer', options: [
+  { group: 'grp_general', key: 'darkMode', options: [{ key: 'darkModeFollowSystem', type: 'toggle' }] },
+  { key: 'navShortcuts' },
+  { key: 'codeCopy' },
+  { key: 'hideReadSpeaker' },
+  { group: 'grp_pdf', key: 'pdfViewer', options: [
     { key: 'pdfDarkMode', type: 'select', values: ['system', 'on', 'off'] },
     { key: 'pdfToolDark', type: 'toggle' },
     { key: 'pdfSpareImages', type: 'toggle' },
@@ -67,14 +71,7 @@ export const FEATURES = [
     { key: 'pdfSlidesSmaller', type: 'toggle' },
     { key: 'pdfHideScrollbars', type: 'toggle' },
   ] },
-  { key: 'moduleShortcut', options: [
-    { key: 'moduleShortcutDashboard', type: 'toggle' },
-    { key: 'moduleShortcutTray', type: 'toggle' },
-  ] },
-  { key: 'moduleProgress' },
-  { key: 'moduleNext' },
-  { key: 'navShortcuts' },
-  { key: 'todoList', options: [
+  { group: 'grp_dashboard', key: 'todoList', options: [
     { key: 'todoHoverPreview', type: 'toggle' },
     { key: 'todoHideCompleted', type: 'toggle' },
     { key: 'todo24h', type: 'toggle' },
@@ -86,14 +83,18 @@ export const FEATURES = [
   { key: 'dashboardNote' },
   { key: 'compactCards' },
   { key: 'cardGrades', options: [{ key: 'cardGradesHover', type: 'toggle' }] },
+  { group: 'grp_courses', key: 'moduleShortcut', options: [
+    { key: 'moduleShortcutDashboard', type: 'toggle' },
+    { key: 'moduleShortcutTray', type: 'toggle' },
+  ] },
+  { key: 'moduleProgress' },
+  { key: 'moduleNext' },
   { key: 'bulkDownload' },
-  { key: 'codeCopy' },
-  { key: 'gradeChart', options: [{ key: 'gradeScale', type: 'select', values: [10, 20, 100] }] },
+  { group: 'grp_grades', key: 'gradeChart', options: [{ key: 'gradeScale', type: 'select', values: [10, 20, 100] }] },
   { key: 'gradeNeeded' },
-  { key: 'hideReadSpeaker' },
 ];
 
-export const LANGUAGE_CHOICES = [['en', 'English'], ['nl', 'Nederlands']];
+export const LANGUAGE_CHOICES = [['auto', null], ['en', 'English'], ['nl', 'Nederlands']];   // null: label from t('ui_langAuto')
 
 // Overview in the "Shortcuts" tab. Keys starting with k_ are translated.
 export const SHORTCUTS = [
@@ -134,8 +135,16 @@ export async function getSettings() {
     root.dataset.sctOwner ||= browser.runtime.id;
     if (root.dataset.sctOwner !== browser.runtime.id) return new Promise(() => {});
   }
-  const settings = await browser.storage.local.get(DEFAULT_SETTINGS);
-  setLanguage(settings.language);
+  const settings = await browser.storage.local.get({ ...DEFAULT_SETTINGS, sct_canvas_lang: '' });
+  let lang = settings.language;
+  if (lang === 'auto') {
+    // Canvas's own language from its page (<html lang>); the PDF viewer frame and the popup use the last one seen.
+    const seen = root && window.top === window ? (document.documentElement.lang || '').slice(0, 2) : '';
+    if (seen && seen !== settings.sct_canvas_lang) browser.storage.local.set({ sct_canvas_lang: seen });
+    lang = seen || settings.sct_canvas_lang || navigator.language.slice(0, 2);
+  }
+  delete settings.sct_canvas_lang;
+  setLanguage(lang);
   return settings;
 }
 

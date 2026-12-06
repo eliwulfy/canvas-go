@@ -180,6 +180,12 @@
   "cc_copied": { "message": "Copied!" },
 
   "ui_language": { "message": "Language" },
+  "ui_langAuto": { "message": "Automatic (language of Canvas)" },
+  "grp_general": { "message": "General" },
+  "grp_pdf": { "message": "PDF viewer" },
+  "grp_dashboard": { "message": "Dashboard" },
+  "grp_courses": { "message": "Courses and modules" },
+  "grp_grades": { "message": "Grades" },
   "ui_reload": { "message": "Reload" },
   "ui_reloadHint": { "message": "Changes apply after reloading the page." },
   "feat_hideReadSpeaker": { "message": "Hide read-aloud button" },

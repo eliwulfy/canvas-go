@@ -79,7 +79,7 @@ export async function renderSettings(container, options = {}) {
   // ─── Language ───
   const lang = el('div', { class: 'feature lang' }, el('div', { class: 'row' },
     el('div', { class: 'text' }, el('div', { class: 'name', text: t('ui_language') })),
-    select(LANGUAGE_CHOICES.map((c) => c[0]), settings.language, (v) => LANGUAGE_CHOICES.find((c) => c[0] === v)[1], t('ui_language'), async (v) => {
+    select(LANGUAGE_CHOICES.map((c) => c[0]), settings.language, (v) => LANGUAGE_CHOICES.find((c) => c[0] === v)[1] || t('ui_langAuto'), t('ui_language'), async (v) => {
       await setSetting('language', v);
       // Redraw the panel right away in the new language; the page itself only after a reload.
       const root2 = await renderSettings(container, options);
@@ -91,6 +91,7 @@ export async function renderSettings(container, options = {}) {
 
   // ─── Features ───
   for (const f of FEATURES) {
+    if (f.group) panels.features.appendChild(el('h3', { class: 'group', text: t(f.group) }));
     const name = t('feat_' + f.key);
     const row = el('div', { class: 'row' },
       el('div', { class: 'text' }, el('div', { class: 'name', text: name }), el('p', { class: 'desc', text: t('feat_' + f.key + '_desc') })));

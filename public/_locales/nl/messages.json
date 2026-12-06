@@ -180,6 +180,12 @@
   "cc_copied": { "message": "Gekopieerd!" },
 
   "ui_language": { "message": "Taal" },
+  "ui_langAuto": { "message": "Automatisch (taal van Canvas)" },
+  "grp_general": { "message": "Algemeen" },
+  "grp_pdf": { "message": "PDF-viewer" },
+  "grp_dashboard": { "message": "Dashboard" },
+  "grp_courses": { "message": "Cursussen en modules" },
+  "grp_grades": { "message": "Cijfers" },
   "ui_reload": { "message": "Herladen" },
   "ui_reloadHint": { "message": "Wijzigingen werken na het herladen van de pagina." },
   "feat_hideReadSpeaker": { "message": "Voorleesknop verbergen" },
