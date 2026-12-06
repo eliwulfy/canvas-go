@@ -81,8 +81,11 @@ async function startTodo(side, settings) {
   const addBtn = el('button', { type: 'button', class: 'btn btn-small', text: '+ ' + t('todo_add') });
   const todoList = el('ul', { class: 'td-list' });
   const form = buildAddForm();
+  // This week's tasks done (Monday to Sunday), as a thin bar under the heading.
+  const week = el('div', { class: 'td-week' });
+  week.hidden = true;
   box.appendChild(el('section', { class: 'td-section' },
-    el('div', { class: 'td-head' }, el('h2', { text: t('todo_title') }), addBtn), form, todoList));
+    el('div', { class: 'td-head' }, el('h2', { text: t('todo_title') }), addBtn), settings.todoWeekProgress && week, form, todoList));
   const annList = el('ul', { class: 'td-list' });
   if (settings.todoAnnouncements) {
     box.appendChild(el('section', { class: 'td-section' },
@@ -129,6 +132,20 @@ async function startTodo(side, settings) {
       })
       .slice(0, settings.todoMaxItems);
     fill(todoList, todos, true, t('todo_empty'));
+
+    if (settings.todoWeekProgress) {
+      const monday = new Date(now);
+      monday.setHours(0, 0, 0, 0);
+      monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+      const thisWeek = items.filter((it) => {
+        const d = new Date(it.plannable_date) - monday;
+        return it.plannable_type !== 'announcement' && d >= 0 && d < 7 * DAY;
+      });
+      const done = thisWeek.filter(isDone).length;
+      week.hidden = !thisWeek.length;
+      week.innerHTML = `<span class="td-week-bar"><span style="width:${thisWeek.length ? Math.round((100 * done) / thisWeek.length) : 0}%"></span></span>`;
+      week.append(t('todo_week', [done, thisWeek.length]));
+    }
 
     if (settings.todoAnnouncements) {
       const anns = items

@@ -264,5 +264,13 @@
   "gn_safe": { "message": "You reach this even with 0 on the $1 ungraded assignments." },
   "gn_impossible": { "message": "Not reachable: you would need $2 on average on the $1 ungraded assignments." },
   "gn_none": { "message": "No ungraded assignments left in Canvas." },
-  "gn_note": { "message": "Only counts assignments in Canvas (exams graded elsewhere are not included); drop rules are ignored." }
+  "gn_note": { "message": "Only counts assignments in Canvas (exams graded elsewhere are not included); drop rules are ignored." },
+
+  "opt_todoWeekProgress": { "message": "Progress this week" },
+  "todo_week": { "message": "This week: $1 of $2 done" },
+  "feat_dashboardNote": { "message": "Dashboard note" },
+  "feat_dashboardNote_desc": { "message": "A personal note above the To Do list, saved in this browser." },
+  "note_placeholder": { "message": "Note…" },
+  "feat_compactCards": { "message": "Compact course cards" },
+  "feat_compactCards_desc": { "message": "Smaller pictures on the dashboard cards, so more courses fit on the screen." }
 }

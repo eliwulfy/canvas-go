@@ -8,8 +8,9 @@ the bottom of the Canvas sidebar. Available in English and Dutch.
 - **Better PDF viewer**: smooth zoom (Ctrl+scroll, pinch), remembers where you were, arrow keys per
   slide, search with highlighting, dark slides, a progress bar, and notes and highlights on slides
   that are included when you download the PDF.
-- **To Do list**: due dates with "in 2 hours", past due in red, your own to-dos, mark as done, and
-  recent announcements.
+- **To Do list**: due dates with "in 2 hours", past due in red, your own to-dos, mark as done,
+  progress this week, and recent announcements. Plus a personal note above it and optional compact
+  course cards.
 - **Grades**: your current grade on every dashboard card, a chart with average, median, trend and
   class average above the grades page, and "What do I need?" for the remaining assignments.
 - **Modules**: a progress bar per module, a Continue button to the next unfinished item, and bulk

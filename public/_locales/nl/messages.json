@@ -264,5 +264,13 @@
   "gn_safe": { "message": "Dat haal je zelfs met 0 op de $1 niet-beoordeelde opdrachten." },
   "gn_impossible": { "message": "Niet haalbaar: je zou gemiddeld $2 nodig hebben op de $1 niet-beoordeelde opdrachten." },
   "gn_none": { "message": "Geen niet-beoordeelde opdrachten meer in Canvas." },
-  "gn_note": { "message": "Telt alleen opdrachten in Canvas (examens die elders beoordeeld worden tellen niet mee); regels om scores te laten vallen worden genegeerd." }
+  "gn_note": { "message": "Telt alleen opdrachten in Canvas (examens die elders beoordeeld worden tellen niet mee); regels om scores te laten vallen worden genegeerd." },
+
+  "opt_todoWeekProgress": { "message": "Voortgang deze week" },
+  "todo_week": { "message": "Deze week: $1 van $2 klaar" },
+  "feat_dashboardNote": { "message": "Notitie op het dashboard" },
+  "feat_dashboardNote_desc": { "message": "Een eigen notitie boven de To Do-lijst, bewaard in deze browser." },
+  "note_placeholder": { "message": "Notitie…" },
+  "feat_compactCards": { "message": "Compacte cursuskaarten" },
+  "feat_compactCards_desc": { "message": "Kleinere afbeeldingen op de cursuskaarten, zodat er meer cursussen op het scherm passen." }
 }

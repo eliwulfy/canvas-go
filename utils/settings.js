@@ -42,6 +42,9 @@ export const DEFAULT_SETTINGS = {
   todoShowPastDue: true,    // ... show overdue tasks
   todoAnnouncements: true,  // ... recent announcements below it
   todoMaxItems: 5,          // ... max. number per list
+  todoWeekProgress: true,   // ... "this week: 3 of 5 done" bar
+  dashboardNote: true,      // personal note above the To Do list
+  compactCards: false,      // smaller pictures on the dashboard course cards
   cardGrades: true,         // current grade on the dashboard cards
   cardGradesHover: true,    // ... only show on hover
 };
@@ -76,7 +79,10 @@ export const FEATURES = [
     { key: 'todoShowPastDue', type: 'toggle' },
     { key: 'todoAnnouncements', type: 'toggle' },
     { key: 'todoMaxItems', type: 'select', values: [3, 5, 8, 10, 15] },
+    { key: 'todoWeekProgress', type: 'toggle' },
   ] },
+  { key: 'dashboardNote' },
+  { key: 'compactCards' },
   { key: 'cardGrades', options: [{ key: 'cardGradesHover', type: 'toggle' }] },
   { key: 'bulkDownload' },
   { key: 'codeCopy' },
