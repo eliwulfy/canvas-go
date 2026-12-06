@@ -11,7 +11,9 @@ export default defineContentScript({
   runAt: 'document_idle',
   world: 'MAIN',
   main() {
-    if (!isDocViewerFrame()) return;
+    // Two copies of Canvas Go share this (MAIN) world: only one viewer.
+    if (!isDocViewerFrame() || document.documentElement.hasAttribute('data-sct-viewer')) return;
+    document.documentElement.setAttribute('data-sct-viewer', '');
     whenConfig((cfg) => { if (cfg.enabled) startViewer(cfg); });
   },
 });
@@ -1004,6 +1006,7 @@ function startViewer(cfg) {
     const isMark = (n) => n && n.type === 'mark';
 
     let notes = null;
+    let savedJson = null;   // what is in localStorage now: only real changes show "Saved"
     let selectedNoteId = null;
     let notesSaveTimer = 0;
     let markerMode = false;
@@ -1030,11 +1033,29 @@ function startViewer(cfg) {
         const key = notesKey();
         if (!key) return notes;
         try {
-            const v = JSON.parse(localStorage.getItem(key));
+            savedJson = localStorage.getItem(key);
+            const v = JSON.parse(savedJson);
             if (Array.isArray(v)) notes = v.filter(validItem);
         } catch (e) {}
         reportNotesState();
         return notes;
+    }
+
+    // Small "✓ Saved" in the corner after a change (own element: the toast is used for undo messages).
+    let savedTimer = 0;
+    function showSaved() {
+        let el = document.getElementById('sct-saved');
+        if (!el) {
+            if (!document.body) return;
+            el = document.createElement('div');
+            el.id = 'sct-saved';
+            el.setAttribute('aria-live', 'polite');
+            document.body.appendChild(el);
+        }
+        el.textContent = '✓ ' + t('pdf_saved');
+        el.classList.add('show');
+        clearTimeout(savedTimer);
+        savedTimer = setTimeout(() => el.classList.remove('show'), 1500);
     }
 
     function keptItems() { return (notes || []).filter((n) => isMark(n) || (n.text || '').trim()); }
@@ -1045,8 +1066,13 @@ function startViewer(cfg) {
         if (!key || !notes) return;
         try {
             const keep = keptItems();
-            if (keep.length) localStorage.setItem(key, JSON.stringify(keep));
-            else localStorage.removeItem(key);
+            const json = keep.length ? JSON.stringify(keep) : null;
+            if (json !== savedJson) {
+                if (json) localStorage.setItem(key, json);
+                else localStorage.removeItem(key);
+                savedJson = json;
+                showSaved();
+            }
         } catch (e) { console.error('[Canvas Go] saving notes failed:', e); }
         reportNotesState();
         if (notesPanelOpen()) renderNotesPanel();

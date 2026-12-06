@@ -467,3 +467,19 @@ nav.ViewerControls, .ViewerControls, header[role="banner"], [role="banner"] {
     transition: opacity 0.2s ease !important;
 }
 #sct-toast.show { opacity: 1; }
+/* Top right under the toolbar: the bottom of the viewer can be below the screen edge. */
+#sct-saved {
+    position: fixed !important;
+    right: 16px !important;
+    top: 52px !important;
+    z-index: 1000001 !important;
+    background: #2b313a !important;
+    color: #4cc38a !important;
+    border-radius: 6px !important;
+    padding: 4px 10px !important;
+    font: 12px "Segoe UI", system-ui, sans-serif !important;
+    opacity: 0;
+    pointer-events: none !important;
+    transition: opacity 0.3s ease !important;
+}
+#sct-saved.show { opacity: 1; }

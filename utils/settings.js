@@ -124,6 +124,14 @@ export const SHORTCUTS = [
 
 // Reads all settings and immediately sets the language for t() (utils/i18n.js).
 export async function getSettings() {
+  // Two copies of Canvas Go in one browser (e.g. the store version next to a self-built one) would
+  // add everything twice: on a web page only the copy that gets there first goes on, the other
+  // waits forever here.
+  const root = typeof document !== 'undefined' && /^https?:$/.test(location.protocol) && document.documentElement;
+  if (root) {
+    root.dataset.sctOwner ||= browser.runtime.id;
+    if (root.dataset.sctOwner !== browser.runtime.id) return new Promise(() => {});
+  }
   const settings = await browser.storage.local.get(DEFAULT_SETTINGS);
   setLanguage(settings.language);
   return settings;

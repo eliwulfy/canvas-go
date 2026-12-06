@@ -145,6 +145,9 @@ function startBulkDownload(list, courseId) {
     btn.dataset.state = state || '';
     btn.innerHTML = state === 'done' ? ICON.done : state === 'error' ? ICON.retry : ICON.download;
     btn.title = state === 'done' ? t('bd_done') : state === 'error' ? t('bd_failed') : t('bd_download');
+    // The check mark is only feedback: back to the download icon, so it can be downloaded again.
+    clearTimeout(btn.sctReset);
+    if (state === 'done') btn.sctReset = setTimeout(() => setRowState(f, ''), 2500);
   }
 
   async function downloadOne(f) {
