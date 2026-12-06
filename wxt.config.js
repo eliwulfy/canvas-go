@@ -3,6 +3,9 @@ import { resolve } from 'node:path';
 import { DOCVIEWER_MATCHES } from './utils/matches.js';
 
 export default defineConfig({
+  // `npm run dev` only builds and hot-reloads: the extension is loaded once into the normal browser
+  // (logged in to Canvas) instead of a fresh profile WXT would launch.
+  webExt: { disabled: true },
   manifest: ({ browser }) => ({
     name: '__MSG_extName__',
     short_name: '__MSG_extShortName__',
