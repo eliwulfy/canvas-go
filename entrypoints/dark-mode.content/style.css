@@ -1,7 +1,7 @@
 /* Dark mode for Canvas. Active when <html> has the .sct-dark class.
    1. Convert Canvas variables (the school's theme): much of Canvas then follows automatically.
    2. Explicitly darken known Canvas components (old CSS + fixed InstUI structures).
-   The navigation bar on the left keeps the school's color. */
+   The navigation bar on the left turns dark too, with the school's color as accent on the active item. */
 html.sct-dark {
     --sct-d-bg: #16181b;
     --sct-d-surface: #1e2125;
@@ -20,6 +20,19 @@ html.sct-dark {
     --ic-brand-button--secondary-bgd: var(--sct-d-raised);
     --ic-brand-button--secondary-text: var(--sct-d-text);
     color-scheme: dark;
+}
+
+/* ── Global navigation (left bar): a step lighter than the page so it still stands apart ── */
+html.sct-dark {
+    --ic-brand-global-nav-bgd: var(--sct-d-surface);
+    --ic-brand-global-nav-menu-item__text-color: var(--sct-d-text);
+    --ic-brand-global-nav-ic-icon-svg-fill: var(--sct-d-text);
+}
+.sct-dark .ic-app-header { border-right: 1px solid var(--sct-d-border); }
+.sct-dark .ic-app-header__menu-list-link:hover { background-color: var(--sct-d-raised) !important; }
+.sct-dark .ic-app-header__menu-list-item--active .ic-app-header__menu-list-link {
+    background-color: var(--sct-d-hover) !important;
+    box-shadow: inset 3px 0 0 var(--ic-brand-primary, var(--sct-d-link));
 }
 
 /* ── Base ── */
