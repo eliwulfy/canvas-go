@@ -1144,8 +1144,9 @@ function startViewer(cfg) {
 
     // ─── ONE-TIME TIPS: first PDF (what the buttons do), first photo on a dark slide ───
     function seenTip(key) { try { return localStorage.getItem(key) === '1'; } catch (e) { return true; } }
-    // Small balloon under `anchor` with an OK button; false if seen before or another one is open.
-    function callout(anchor, key, fill) {
+    // Small balloon under `anchor` with an OK button; `marks` get a ring meanwhile (pulsing with `pulse`).
+    // Returns false if seen before or another one is open.
+    function callout(anchor, key, fill, marks = [anchor], pulse = false) {
         if (seenTip(key) || document.getElementById('sct-callout') || !document.body) return false;
         const box = document.createElement('div');
         box.id = 'sct-callout';
@@ -1157,7 +1158,7 @@ function startViewer(cfg) {
         ok.textContent = t('pdf_tipOk');
         box.appendChild(ok);
         document.body.appendChild(box);
-        anchor.classList.add('sct-pulse');
+        marks.forEach((m) => m.classList.add('sct-tip-ring', ...(pulse ? ['sct-tip-pulse'] : [])));
         const place = () => {
             const r = anchor.getBoundingClientRect();
             const left = Math.max(8, Math.min(r.left + r.width / 2 - box.offsetWidth / 2, innerWidth - box.offsetWidth - 8));
@@ -1166,13 +1167,18 @@ function startViewer(cfg) {
             box.style.setProperty('--sct-arrow', r.left + r.width / 2 - left + 'px');
         };
         place();
+        let closed = false;
         const close = () => {
+            if (closed) return;
+            closed = true;
             box.remove();
-            anchor.classList.remove('sct-pulse');
+            marks.forEach((m) => { m.classList.remove('sct-tip-ring', 'sct-tip-pulse', 'sct-tip-hl'); m.style.animationDelay = ''; });
             removeEventListener('resize', place);
             try { localStorage.setItem(key, '1'); } catch (e) {}
         };
         ok.addEventListener('click', close);
+        // Using a marked button also counts as "got it": the ring goes, so its on/off state is visible again.
+        marks.forEach((m) => m.addEventListener('click', close, { once: true }));
         addEventListener('resize', place);
         ok.focus({ preventScroll: true });
         return true;
@@ -1183,24 +1189,28 @@ function startViewer(cfg) {
         if (!g) return;
         const tips = { 'sct-reset-zoom-btn': 'pdf_resetZoom', 'sct-dark-slides-btn': 'pdf_tipDark', 'sct-spare-images-btn': 'pdf_tipSpare',
             'sct-search-btn': 'pdf_search', 'sct-add-note-btn': 'pdf_addNote', 'sct-marker-btn': 'pdf_marker', 'sct-notes-btn': 'pdf_notesBtn' };
+        const buttons = [...g.querySelectorAll('button[id]')].filter((b) => tips[b.id]);
         callout(g, 'sct_tip_intro', (box) => {
             box.innerHTML = '<h3></h3><ul></ul><p></p>';
             box.querySelector('h3').textContent = t('pdf_introTitle');
-            [...g.querySelectorAll('button[id]')].filter((b) => tips[b.id]).forEach((b, n) => {
+            buttons.forEach((b, n) => {
                 const li = document.createElement('li');
-                li.style.animationDelay = 100 + n * 60 + 'ms';
+                // List line and its button appear together, one after the other.
+                li.style.animationDelay = b.style.animationDelay = 150 + n * 90 + 'ms';
                 li.append(b.querySelector('svg').cloneNode(true), t(tips[b.id]));
+                li.addEventListener('mouseenter', () => b.classList.add('sct-tip-hl'));
+                li.addEventListener('mouseleave', () => b.classList.remove('sct-tip-hl'));
                 box.querySelector('ul').appendChild(li);
             });
             box.querySelector('p').textContent = t('pdf_introZoom');
-        });
+        }, buttons);
     }
 
     function imageTip() {
         const b = document.getElementById('sct-spare-images-btn');
         if (!b || !callout(b, 'sct_tip_images', (box) => {
             box.appendChild(Object.assign(document.createElement('p'), { textContent: t('pdf_imgTip') }));
-        })) return;
+        }, [b], true)) return;
         imgTipDone = true;
     }
 
@@ -2107,8 +2117,19 @@ function startViewer(cfg) {
             const cs = getComputedStyle(el);
             return { text: el.textContent.slice(0, 40), ...Object.fromEntries(props.map((p) => [p, cs.getPropertyValue(p)])) };
         });
-        window.__sctPdf.setNoteText = (id, text) => { const n = findNote(id); if (n) { n.text = text; saveNotesNow(); } };
+        window.__sctPdf.setNoteText = (id, text) => {
+            const n = findNote(id);
+            if (!n) return;
+            // Also in the text box: its blur handler writes the box's text back into the note.
+            const body = document.querySelector(`.sct-note[data-note-id="${id}"] .sct-note-text`);
+            if (body) body.textContent = text;
+            n.text = text;
+            saveNotesNow();
+        };
         window.__sctPdf.noteAction = noteAction;
+        window.__sctPdf.showIntro = () => { localStorage.removeItem('sct_tip_intro'); showIntro(); };
+        window.__sctPdf.storage = () => ({ key: notesKey(), value: localStorage.getItem(notesKey()), keys: Object.keys(localStorage) });
+        window.__sctPdf.click = (sel) => { const el = document.querySelector(sel); if (el) el.click(); return !!el; };
         window.addEventListener('message', async (e) => {
             if (!e.data || e.data.type !== 'SCT_DEBUG' || e.source !== window.parent) return;
             let result;

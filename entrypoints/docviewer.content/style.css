@@ -529,7 +529,21 @@ nav.ViewerControls, .ViewerControls, header[role="banner"], [role="banner"] {
     font-weight: 600;
     cursor: pointer;
 }
-.sct-pulse { animation: sct-pulse 1.4s ease-out infinite; border-radius: 4px; }
+/* Buttons a tip talks about: a ring (::after, the buttons themselves have outline: none !important) */
+.sct-custom-btn.sct-tip-ring { position: relative !important; overflow: visible !important; animation: sct-tip-pop .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+.sct-custom-btn.sct-tip-ring::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border: 2px solid var(--sct-accent, #0374b5);
+    border-radius: 7px;
+    pointer-events: none;
+}
+.sct-custom-btn.sct-tip-pulse::after { animation: sct-pulse 1.4s ease-out infinite; }
+.sct-custom-btn.sct-tip-hl { background-color: color-mix(in srgb, var(--sct-accent, #0374b5) 45%, transparent) !important; }
+#sct-callout li { cursor: default; border-radius: 4px; }
+#sct-callout li:hover { background: rgba(255, 255, 255, 0.08); }
+@keyframes sct-tip-pop { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
 @keyframes sct-callout-in { from { opacity: 0; transform: translateY(6px); } }
 @keyframes sct-pulse { 0% { box-shadow: 0 0 0 0 var(--sct-accent, #0374b5); } 100% { box-shadow: 0 0 0 10px transparent; } }
-@media (prefers-reduced-motion: reduce) { #sct-callout, #sct-callout li, .sct-pulse { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { #sct-callout, #sct-callout li, .sct-tip-ring, .sct-tip-ring::after { animation: none !important; } }
