@@ -153,7 +153,7 @@
   "opt_moduleShortcutTray": { "message": "In the Courses menu of the sidebar" },
   "feat_pdfViewer_desc": { "message": "Smooth zoom (Ctrl+scroll, pinch), dark slides, search, notes and more in the PDF viewer. Choose below which tools you want." },
   "opt_pdfDarkMode": { "message": "Dark slides when opening" },
-  "opt_pdfDarkMode_system": { "message": "Follow system" },
+  "opt_pdfDarkMode_system": { "message": "Like Canvas / system" },
   "opt_pdfDarkMode_on": { "message": "Always" },
   "opt_pdfDarkMode_off": { "message": "Never" },
   "opt_pdfToolDark": { "message": "Dark slides button (D)" },

@@ -88,7 +88,7 @@ function startViewer(cfg) {
     let retryCount = 0;
 
     // Dark slides on open:
-    //  'system': follows the OS theme; after using D/the button yourself ("manual") that choice is remembered.
+    //  'system': follows Canvas Go's dark mode, otherwise the OS theme; after using D/the button yourself ("manual") that choice is remembered.
     //  'on' / 'off': always start that way; D then only toggles for this time (not remembered).
     const followSystem = darkMode === 'system';
     let darkManual = false;
@@ -98,7 +98,7 @@ function startViewer(cfg) {
         try {
             darkSlidesActive = darkManual && darkToolOn
                 ? localStorage.getItem('sct_dark_slides') === 'true'
-                : window.matchMedia('(prefers-color-scheme: dark)').matches;
+                : cfg.canvasDark === true || window.matchMedia('(prefers-color-scheme: dark)').matches;
         } catch (e) {}
     }
     let spareImages = false;
@@ -149,7 +149,7 @@ function startViewer(cfg) {
     // Follow the system theme live, as long as the user hasn't overridden it.
     try {
         window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-            if (followSystem && !darkManual) setDarkSlides(e.matches, false);
+            if (followSystem && !darkManual) setDarkSlides(e.matches || cfg.canvasDark === true, false);
         });
     } catch (e) {}
 

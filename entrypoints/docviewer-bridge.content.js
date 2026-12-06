@@ -18,6 +18,8 @@ export default defineContentScript({
       enabled: settings.pdfViewer,
       notes: settings.pdfNotes,
       darkMode: settings.pdfDarkMode,
+      // Canvas Go dark mode always on: 'system' slides start dark too (with "follow system" the OS decides anyway).
+      canvasDark: settings.darkMode && !settings.darkModeFollowSystem,
       dark: settings.pdfToolDark,
       spare: settings.pdfSpareImages,
       search: settings.pdfSearch,

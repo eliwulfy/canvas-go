@@ -87,9 +87,32 @@ function safetyNet(root) {
       queued = false;
       const list = pending;
       pending = [];
-      list.forEach((n) => n.isConnected && scan(n));
+      for (const n of list) {
+        if (!n.isConnected) continue;
+        scan(n);
+        if (n.matches(EDITOR)) darkEditor(n);
+        else n.querySelectorAll(EDITOR).forEach(darkEditor);
+      }
     });
   }).observe(root, { childList: true, subtree: true });
+}
+
+// The Rich Content Editor's text area is a same-origin iframe our stylesheet doesn't reach.
+// shortcut: colours set inline in existing content stay as they are, and switching the system theme
+// while the editor is open needs a reload; upgrade if people edit coloured teacher content.
+const EDITOR = 'iframe.tox-edit-area__iframe';
+const EDITOR_CSS = 'html, body { background: #1e2125 !important; color: #e6e8eb !important; } a { color: #6cc4f0 !important; }';
+function darkEditor(frame) {
+  const add = () => {
+    const d = frame.contentDocument;
+    if (!d || !d.head || d.getElementById('sct-dark-rce') || !document.documentElement.classList.contains('sct-dark')) return;
+    const style = d.createElement('style');
+    style.id = 'sct-dark-rce';
+    style.textContent = EDITOR_CSS;
+    d.head.appendChild(style);
+  };
+  add();
+  frame.addEventListener('load', add);
 }
 
 // ─── Fixed colors in page content ───

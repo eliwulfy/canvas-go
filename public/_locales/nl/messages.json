@@ -153,7 +153,7 @@
   "opt_moduleShortcutTray": { "message": "In het Cursussen-menu van de zijbalk" },
   "feat_pdfViewer_desc": { "message": "Vloeiend zoomen (Ctrl+scroll, pinch), donkere dia\u0027s, zoeken, notities en meer in de PDF-viewer. Kies hieronder welke hulpmiddelen je wilt." },
   "opt_pdfDarkMode": { "message": "Donkere dia\u0027s bij het openen" },
-  "opt_pdfDarkMode_system": { "message": "Volgens systeem" },
+  "opt_pdfDarkMode_system": { "message": "Zoals Canvas / systeem" },
   "opt_pdfDarkMode_on": { "message": "Altijd" },
   "opt_pdfDarkMode_off": { "message": "Nooit" },
   "opt_pdfToolDark": { "message": "Knop donkere dia\u0027s (D)" },

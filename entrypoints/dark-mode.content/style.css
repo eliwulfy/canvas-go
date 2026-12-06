@@ -172,6 +172,21 @@ html.sct-dark, .sct-dark body, .sct-dark #application, .sct-dark #wrapper, .sct-
 .sct-dark .fc-today { background: var(--sct-d-raised) !important; }
 .sct-dark .fc-day-number, .sct-dark .fc-day-header { color: var(--sct-d-text) !important; }
 
+/* ── Rich Content Editor (TinyMCE): toolbar, menus, status bar. The text area is an iframe (see index.js). ── */
+.sct-dark .tox.tox-tinymce, .sct-dark .tox .tox-editor-header, .sct-dark .tox .tox-menubar, .sct-dark .tox .tox-toolbar,
+.sct-dark .tox .tox-toolbar__primary, .sct-dark .tox .tox-toolbar-overlord, .sct-dark .tox .tox-statusbar {
+    background: var(--sct-d-surface) !important; border-color: var(--sct-d-border) !important;
+}
+.sct-dark .tox .tox-tbtn, .sct-dark .tox .tox-mbtn, .sct-dark .tox .tox-statusbar__text-container,
+.sct-dark .tox-collection__item { color: var(--sct-d-text) !important; }
+.sct-dark .tox .tox-tbtn svg, .sct-dark .tox .tox-statusbar svg, .sct-dark .tox-collection__item svg { fill: currentColor !important; }
+.sct-dark .tox .tox-tbtn--disabled, .sct-dark .tox .tox-tbtn--disabled:hover { color: var(--sct-d-muted) !important; opacity: 0.5; }
+.sct-dark .tox .tox-tbtn:hover, .sct-dark .tox .tox-mbtn:hover, .sct-dark .tox .tox-mbtn--active, .sct-dark .tox .tox-tbtn--enabled,
+.sct-dark .tox-collection__item--active { background: var(--sct-d-hover) !important; }
+.sct-dark .tox-collection__item-accessory { color: var(--sct-d-muted) !important; }
+.sct-dark .tox .tox-split-button, .sct-dark .tox .tox-split-button__chevron { background: transparent !important; }
+.sct-dark .tox-menu, .sct-dark .tox .tox-dialog, .sct-dark .tox-tinymce-aux .tox-toolbar__overflow { background: var(--sct-d-raised) !important; border-color: var(--sct-d-border) !important; }
+
 /* ── Images slightly dimmed so they don't dazzle ── */
 .sct-dark .user_content img:not([src*=".svg"]), .sct-dark .show-content img:not([src*=".svg"]) { filter: brightness(0.92); }
 
