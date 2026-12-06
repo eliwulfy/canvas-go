@@ -11,8 +11,12 @@ export default defineConfig({
     short_name: '__MSG_extShortName__',
     description: '__MSG_extDescription__',
     default_locale: 'en',
-    permissions: ['storage'],
+    // scripting + optional hosts: "Enable on this site" for schools with their own Canvas domain
+    // (entrypoints/background.js); activeTab lets the popup see the current tab's address.
+    permissions: ['storage', 'scripting', 'activeTab'],
     host_permissions: DOCVIEWER_MATCHES,
+    optional_host_permissions: ['*://*/*'],
+    ...(browser === 'firefox' && { optional_permissions: ['*://*/*'] }),   // MV2 has no optional_host_permissions
     web_accessible_resources: [
       { resources: ['vendor/pdf-lib.min.js'], matches: DOCVIEWER_MATCHES },
     ],

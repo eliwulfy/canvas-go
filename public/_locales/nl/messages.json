@@ -234,5 +234,10 @@
 
   "feat_darkMode": { "message": "Donkere modus" },
   "feat_darkMode_desc": { "message": "Donker thema voor heel Canvas, ook voor kleuren die docenten in pagina\u0027s instellen. Gebruik je Dark Reader, zet die dan uit voor Canvas." },
-  "opt_darkModeFollowSystem": { "message": "Enkel als het systeem donker staat" }
+  "opt_darkModeFollowSystem": { "message": "Enkel als het systeem donker staat" },
+
+  "popup_siteHint": { "message": "Is $1 de Canvas van je school?" },
+  "popup_siteEnabled": { "message": "Canvas Go staat aan op $1." },
+  "popup_enableSite": { "message": "Hier inschakelen" },
+  "popup_disableSite": { "message": "Hier uitschakelen" }
 }

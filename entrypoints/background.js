@@ -1,0 +1,33 @@
+import { CANVAS_MATCHES } from '@/utils/matches';
+
+// Custom school domains: "Enable on this site" in the popup grants an optional host permission
+// for that origin; here the Canvas content scripts from the manifest get registered for it.
+export default defineBackground(() => {
+  browser.runtime.onStartup.addListener(sync);
+  browser.runtime.onInstalled.addListener(sync);
+  browser.permissions.onAdded.addListener(sync);
+  browser.permissions.onRemoved.addListener(sync);
+});
+
+let queue = Promise.resolve();
+const sync = () => (queue = queue.then(syncCustomSites).catch((e) => console.error('Canvas Go:', e)));
+
+async function syncCustomSites() {
+  const manifest = browser.runtime.getManifest();
+  const required = [...(manifest.host_permissions || []), ...(manifest.permissions || [])];
+  const { origins = [] } = await browser.permissions.getAll();
+  const custom = origins.filter((o) => !required.includes(o));
+
+  const old = await browser.scripting.getRegisteredContentScripts();
+  if (old.length) await browser.scripting.unregisterContentScripts({ ids: old.map((s) => s.id) });
+  if (!custom.length) return;
+  const canvasScripts = (manifest.content_scripts || []).filter((cs) => cs.matches.join() === CANVAS_MATCHES.join());
+  await browser.scripting.registerContentScripts(canvasScripts.map((cs, i) => ({
+    id: 'sct-custom-' + i,
+    matches: custom,
+    js: cs.js.map((f) => f.replace(/^[a-z-]+:\/\/[^/]+\//, '')),   // Firefox returns full moz-extension:// URLs
+    runAt: cs.run_at,
+    // Re-registered on every browser start (onStartup), so no reliance on persistence support.
+    persistAcrossSessions: false,
+  })));
+}

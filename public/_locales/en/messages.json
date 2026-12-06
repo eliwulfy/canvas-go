@@ -234,5 +234,10 @@
 
   "feat_darkMode": { "message": "Dark mode" },
   "feat_darkMode_desc": { "message": "Dark theme for all of Canvas, including colours set by teachers in pages. If you use Dark Reader, turn it off for Canvas." },
-  "opt_darkModeFollowSystem": { "message": "Only when the system uses dark mode" }
+  "opt_darkModeFollowSystem": { "message": "Only when the system uses dark mode" },
+
+  "popup_siteHint": { "message": "Is $1 your school's Canvas?" },
+  "popup_siteEnabled": { "message": "Canvas Go is enabled on $1." },
+  "popup_enableSite": { "message": "Enable here" },
+  "popup_disableSite": { "message": "Disable here" }
 }

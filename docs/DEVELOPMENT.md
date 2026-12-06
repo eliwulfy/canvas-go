@@ -37,6 +37,9 @@ Current plan and progress: [plan-0.5.md](plan-0.5.md). Work in small steps, one 
   Firefox a plain `fetch` in a content script runs as the extension; `content.fetch` runs as the page.
 - In the viewer iframe, text with `opacity < 1` disappears completely: use rgba colours instead.
 - Old userscript storage (`leho_*` in the canvadocs localStorage) is copied once to `sct_*`.
+- Custom school domains: the popup asks an optional host permission for the current origin;
+  `entrypoints/background.js` registers the manifest's Canvas content scripts (those matching
+  `CANVAS_MATCHES`) for every granted origin that is not in the manifest.
 - Firefox needs 140+ (`world: "MAIN"` and `data_collection_permissions`).
 
 ## History (0.1 – 0.4)
