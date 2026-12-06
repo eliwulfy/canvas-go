@@ -23,6 +23,7 @@ export const DEFAULT_SETTINGS = {
   moduleShortcutTray: true,      // ... in the Courses menu of the sidebar
   moduleProgress: true,     // progress bar per module on the modules page
   moduleNext: true,         // "Continue" button to the first unfinished module item
+  navShortcuts: true,       // g d / g m / g c: dashboard, modules, grades
 
   bulkDownload: true,       // select/download files (also as ZIP) on the modules page
   codeCopy: true,           // copy button in code blocks
@@ -66,6 +67,7 @@ export const FEATURES = [
   ] },
   { key: 'moduleProgress' },
   { key: 'moduleNext' },
+  { key: 'navShortcuts' },
   { key: 'todoList', options: [
     { key: 'todoHoverPreview', type: 'toggle' },
     { key: 'todoHideCompleted', type: 'toggle' },
@@ -85,6 +87,11 @@ export const LANGUAGE_CHOICES = [['en', 'English'], ['nl', 'Nederlands']];
 
 // Overview in the "Shortcuts" tab. Keys starting with k_ are translated.
 export const SHORTCUTS = [
+  { group: 'sc_groupNav', items: [
+    ['g d', 'sc_goDashboard'],
+    ['g m', 'sc_goModules'],
+    ['g c', 'sc_goGrades'],
+  ] },
   { group: 'sc_groupPdf', items: [
     ['Ctrl + scroll', 'sc_zoom'],
     ['Ctrl + (+/−)', 'sc_zoomStep'],

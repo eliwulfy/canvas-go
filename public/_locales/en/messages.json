@@ -246,5 +246,13 @@
   "feat_moduleNext": { "message": "Continue button" },
   "feat_moduleNext_desc": { "message": "Button on the modules page that opens the first item you have not finished yet." },
   "mod_progress": { "message": "$1 of $2 done" },
-  "mod_next": { "message": "Continue: $1" }
+  "mod_next": { "message": "Continue: $1" },
+
+  "feat_navShortcuts": { "message": "Navigation shortcuts" },
+  "feat_navShortcuts_desc": { "message": "Press g and then d (dashboard), m (modules) or c (grades) to jump there." },
+  "sc_groupNav": { "message": "Navigation" },
+  "sc_groupNav_desc": { "message": "Anywhere in Canvas, not while typing (option: Navigation shortcuts)" },
+  "sc_goDashboard": { "message": "Dashboard" },
+  "sc_goModules": { "message": "Modules of this course" },
+  "sc_goGrades": { "message": "Grades of this course (outside a course: all grades)" }
 }

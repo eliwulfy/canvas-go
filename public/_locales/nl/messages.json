@@ -246,5 +246,13 @@
   "feat_moduleNext": { "message": "Verder-knop" },
   "feat_moduleNext_desc": { "message": "Knop op de modulepagina die het eerste item opent dat je nog niet af hebt." },
   "mod_progress": { "message": "$1 van $2 klaar" },
-  "mod_next": { "message": "Verder: $1" }
+  "mod_next": { "message": "Verder: $1" },
+
+  "feat_navShortcuts": { "message": "Sneltoetsen voor navigatie" },
+  "feat_navShortcuts_desc": { "message": "Druk g en dan d (dashboard), m (modules) of c (cijfers) om er meteen naartoe te gaan." },
+  "sc_groupNav": { "message": "Navigatie" },
+  "sc_groupNav_desc": { "message": "Overal in Canvas, niet tijdens het typen (optie: Sneltoetsen voor navigatie)" },
+  "sc_goDashboard": { "message": "Dashboard" },
+  "sc_goModules": { "message": "Modules van deze cursus" },
+  "sc_goGrades": { "message": "Cijfers van deze cursus (buiten een cursus: alle cijfers)" }
 }
