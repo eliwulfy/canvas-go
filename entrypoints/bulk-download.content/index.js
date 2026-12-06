@@ -82,7 +82,8 @@ function startBulkDownload(list, courseId) {
     const n = selected.size;
     let total = 0, unknown = 0;
     for (const id of selected) { const f = files.get(id); if (f.size) total += f.size; else unknown++; }
-    let text = t('bd_selected', [String(n)]);
+    // Nothing ticked yet: say what to do instead of "0 selected" next to greyed-out buttons.
+    let text = n ? t('bd_selected', [String(n)]) : t('bd_pickFiles');
     if (n && !unknown) text += ' · ' + formatSize(total);
     countEl.textContent = text;
     countEl.classList.toggle('active', n > 0);
@@ -91,6 +92,7 @@ function startBulkDownload(list, courseId) {
       dlBtn.lastChild.textContent = n ? t('bd_downloadCount', [String(n)]) : t('bd_download');
     }
     zipBtn.disabled = dlBtn.disabled = busy || !n;
+    zipBtn.title = dlBtn.title = n ? t('bd_noNotes') : t('bd_pickFiles');
   }
 
   // ─── Selection ───

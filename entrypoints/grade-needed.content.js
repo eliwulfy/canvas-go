@@ -28,12 +28,13 @@ export default defineContentScript({
 
     const box = document.createElement('div');
     box.id = 'sct-grade-needed';
-    box.innerHTML = '<h2></h2><label><span></span> <input type="number" min="0" step="0.5"></label><p class="gn-result" role="status"></p><p class="gn-note"></p>';
+    box.innerHTML = '<h2></h2><label><span></span> <input type="number" min="0" step="0.5"> <span class="gn-scale"></span></label><p class="gn-result" role="status"></p><p class="gn-note"></p>';
     box.querySelector('h2').textContent = t('gn_title');
     box.querySelector('label span').textContent = t('gn_target');
     box.querySelector('.gn-note').textContent = t('gn_note');
     const input = box.querySelector('input');
     input.max = scale;
+    box.querySelector('.gn-scale').textContent = '/ ' + scale;   // "5" alone does not say: 5 out of what
     input.value = scale / 2;
     const result = box.querySelector('.gn-result');
     const update = () => {
