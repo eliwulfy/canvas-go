@@ -32,8 +32,8 @@ export const DEFAULT_SETTINGS = {
   gradeScale: 10,           // show grades out of 10, 20 or 100
   gradeNeeded: true,        // "What do I need?" box on the grades page
   hideReadSpeaker: true,    // hide the floating ReadSpeaker button (otherwise move it lower, away from the menu)
-  darkMode: false,          // dark mode for all of Canvas
-  darkModeFollowSystem: false, // ... only when the system is set to dark
+  darkMode: true,           // dark mode for all of Canvas
+  darkModeFollowSystem: true,  // ... only when the system is set to dark
 
   // Adopted from Better Canvas
   todoList: true,           // better To Do list in the dashboard sidebar

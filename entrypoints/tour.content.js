@@ -13,18 +13,17 @@ export default defineContentScript({
     const { sct_tour } = await browser.storage.local.get('sct_tour');
     if (!sct_tour) return;
     await getSettings();   // sets the language
-    // Let the menu item render, and on the dashboard wait (max 5 s) for the To Do list it points at.
+    // Let the menu item render, and on the dashboard wait (max 5 s) for the course cards.
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await sleep(800);
-    for (let k = 0; k < 25 && location.pathname === '/' && !document.getElementById('sct-todo'); k++) await sleep(200);
+    for (let k = 0; k < 25 && location.pathname === '/' && !document.querySelector('.ic-DashboardCard'); k++) await sleep(200);
     start();
   },
 });
 
 const STEPS = [
   { target: '#sct-settings-nav', title: 'tour_menuTitle', text: 'tour_menuText' },
-  { target: '#sct-todo > .td-section',   // the To Do part, not the announcements below it
-    title: 'tour_todoTitle', text: 'tour_todoText' },
+  { target: '.ic-DashboardCard', title: 'tour_cardTitle', text: 'tour_cardText' },
   { title: 'tour_moreTitle', text: 'tour_moreText' },
 ];
 
@@ -34,7 +33,8 @@ function start() {
   const spot = document.createElement('div');
   spot.id = 'sct-tour-spot';
   spot.style.cssText = 'position:fixed;z-index:2147483000;pointer-events:none;border-radius:8px;' +
-    'box-shadow:0 0 0 9999px rgba(0,0,0,.55);transition:all .2s;';
+    'box-shadow:0 0 0 9999px rgba(0,0,0,.55);transition:all .2s;' +
+    'outline:3px solid var(--ic-brand-primary,#0374B5);'   // the dimming alone hardly shows on a dark page;
   const box = document.createElement('div');
   box.id = 'sct-tour';
   box.setAttribute('role', 'dialog');
