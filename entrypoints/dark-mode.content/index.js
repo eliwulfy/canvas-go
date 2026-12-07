@@ -64,8 +64,9 @@ function safetyNet(root) {
 
   function check(el) {
     const cs = getComputedStyle(el);
-    if (bright(rgba(cs.backgroundColor))) el.style.setProperty('background-color', 'var(--sct-d-surface)', 'important');
-    if (hasText(el) && darkText(rgba(cs.color))) el.style.setProperty('color', 'var(--sct-d-text)', 'important');
+    // Mark only; style.css colours marked elements under .sct-dark, so light mode stays untouched.
+    if (bright(rgba(cs.backgroundColor))) el.setAttribute('data-sct-bg', '');
+    if (hasText(el) && darkText(rgba(cs.color))) el.setAttribute('data-sct-fg', '');
   }
   // TreeWalker skips whole SKIP subtrees: ~2.5x faster than closest() on every element (Firefox, 3.6k elements).
   const skipSubtree = { acceptNode: (el) => (el.matches(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) };
@@ -119,7 +120,8 @@ function darkEditor(frame) {
 // Teachers often set black text or light frames (style="color:#000", "background:#eef"...).
 // On a dark background that becomes unreadable. We only adjust those elements: dark text
 // becomes light, light backgrounds become dark; the hue is preserved.
-// Only works in dark mode (via the .sct-dark class), so turning it off = reload the page.
+// The dark colour goes in a CSS variable + marker attribute, applied by style.css only under .sct-dark,
+// so the teacher's own colour returns when the system switches back to light.
 function fixUserColors(root) {
   if (!root) return;
   const ctx = document.createElement('canvas').getContext('2d');
@@ -140,7 +142,8 @@ function fixUserColors(root) {
       const c = parse(color);
       if (c && lum(c) < 0.5) {
         const [h, s, l] = toHsl(c);
-        el.style.setProperty('color', s < 0.15 ? 'var(--sct-d-text)' : hsl(h, Math.min(s, 0.85), Math.max(0.7, 1 - l)), 'important');
+        el.style.setProperty('--sct-fc', s < 0.15 ? 'var(--sct-d-text)' : hsl(h, Math.min(s, 0.85), Math.max(0.7, 1 - l)));
+        el.setAttribute('data-sct-fc', '');
       }
     }
     const bg = el.style.backgroundColor || el.getAttribute('bgcolor');
@@ -148,7 +151,8 @@ function fixUserColors(root) {
       const c = parse(bg);
       if (c && c[3] > 0.05 && lum(c) > 0.55) {
         const [h, s] = toHsl(c);
-        el.style.setProperty('background-color', s < 0.1 ? 'var(--sct-d-surface)' : hsl(h, Math.min(s, 0.45), 0.2, c[3]), 'important');
+        el.style.setProperty('--sct-fb', s < 0.1 ? 'var(--sct-d-surface)' : hsl(h, Math.min(s, 0.45), 0.2, c[3]));
+        el.setAttribute('data-sct-fb', '');
       }
     }
   }

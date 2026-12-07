@@ -205,3 +205,9 @@ html.sct-dark, .sct-dark body, .sct-dark #application, .sct-dark #wrapper, .sct-
 
 /* ── Scrollbars ── */
 html.sct-dark { scrollbar-color: #4a5058 var(--sct-d-bg); }
+
+/* Marked by the script (safety net, teachers' fixed colours); only applied in dark mode. */
+.sct-dark [data-sct-bg] { background-color: var(--sct-d-surface) !important; }
+.sct-dark [data-sct-fg] { color: var(--sct-d-text) !important; }
+.sct-dark [data-sct-fc] { color: var(--sct-fc) !important; }
+.sct-dark [data-sct-fb] { background-color: var(--sct-fb) !important; }
