@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<!-- Store screenshot frame, 1280x800. Options in the query string:
+     img=raw file, img2=second raw file (before/after), mode=single|split|side, theme=dark|light,
+     title=headline, sub=sub-line, pos=CSS object-position of the capture,
+     callout=raw file shown enlarged over the bottom right (cw=its width, cpos=left to move it), h=box height (whole box visible),
+     list=heading|item|… (panel on the right, set w), listMore=closing line under the list,
+     badges=a|b|…more (bar at the bottom; an item starting with … is shown muted),
+     crop=x,y,scale (raw px offset + zoom; single and split), w=width of the screenshot box (default 1100).
+     Rendered by render.py with headless Chrome; no remote fonts or scripts. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1280px; height: 800px; overflow: hidden; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: radial-gradient(120% 90% at 15% 0%, #4F46E5 0%, #4338CA 30%, #1E1B4B 100%);
+    color: #fff; position: relative;
+  }
+  body.light { background: radial-gradient(120% 90% at 15% 0%, #FFFFFF 0%, #EEF0FF 45%, #DCDDFB 100%); color: #1E1B4B; }
+  .brand { position: absolute; top: 26px; left: 34px; display: flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 600; opacity: .95; }
+  .brand svg { width: 28px; height: 28px; }
+  body:not(.light) .brand #g { fill: #fff; }
+  header { position: absolute; top: 58px; left: 0; right: 0; text-align: center; }
+  h1 { font-size: 46px; font-weight: 750; letter-spacing: -.02em; line-height: 1.1; }
+  p.sub { margin-top: 12px; font-size: 21px; opacity: .78; }
+  .shot { position: absolute; left: 50%; top: 200px; width: 1100px; height: 640px; transform: translateX(-50%);
+    border-radius: 14px 14px 0 0; overflow: hidden; background: #fff;
+    box-shadow: 0 30px 70px rgba(10, 8, 40, .45), 0 0 0 1px rgba(255, 255, 255, .12); }
+  body.light .shot { box-shadow: 0 30px 70px rgba(30, 27, 75, .22), 0 0 0 1px rgba(30, 27, 75, .08); }
+  .shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, top left); }
+  .split .b { position: absolute; inset: 0; clip-path: polygon(0 0, 57% 0, 43% 100%, 0 100%); }
+  .tag { position: absolute; bottom: 64px; padding: 6px 14px; border-radius: 999px; font-size: 15px; font-weight: 650;
+    background: rgba(17, 15, 50, .78); color: #fff; backdrop-filter: blur(4px); letter-spacing: .02em; }
+  .tag.l { left: 22px; } .tag.r { right: 22px; background: #4338CA; }
+  .callout { position: absolute; right: 70px; bottom: 34px; width: var(--cw, 540px); border-radius: 12px; overflow: hidden; background: #fff;
+    box-shadow: 0 24px 60px rgba(10, 8, 40, .5), 0 0 0 3px rgba(67, 56, 202, .9); }
+  .callout img { display: block; width: 100%; }
+  .badges { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center;
+    padding: 10px; border-radius: 999px; background: rgba(20, 17, 60, .82); backdrop-filter: blur(8px);
+    box-shadow: 0 16px 40px rgba(10, 8, 40, .45); white-space: nowrap; }
+  .badges span { padding: 7px 16px; border-radius: 999px; background: rgba(255, 255, 255, .1); color: #fff; font-size: 16px; font-weight: 650; }
+  .badges span::before { content: "✓"; color: #4ADE80; font-weight: 800; margin-right: 8px; }
+  .badges span.more { background: none; opacity: .75; font-weight: 500; }
+  .badges span.more::before { content: none; }
+  .list { position: absolute; right: 60px; top: 200px; width: 370px; padding: 26px 28px; border-radius: 14px;
+    background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .2); }
+  .list h2 { font-size: 26px; font-weight: 750; margin-bottom: 10px; }
+  .list ul { padding: 0; }
+  .list li { list-style: none; font-size: 19px; padding: 7px 0; text-wrap: pretty; border-bottom: 1px solid rgba(255, 255, 255, .12); }
+  .list li:last-child { border: 0; }
+  .list .more { margin-top: 6px; font-size: 19px; font-weight: 650; }
+  .side { position: absolute; top: 200px; left: 50%; transform: translateX(-50%); display: flex; gap: 28px; }
+  .side figure { position: relative; width: 586px; height: 640px; border-radius: 14px 14px 0 0; overflow: hidden;
+    box-shadow: 0 30px 70px rgba(10, 8, 40, .45), 0 0 0 1px rgba(255, 255, 255, .12); }
+  .side img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, top left); }
+  .side .tag { top: 16px; bottom: auto; left: 16px; }
+</style>
+</head>
+<body>
+<div class="brand">
+  <svg viewBox="0 0 256 256" aria-hidden="true">
+    <path id="g" fill="#4338CA" d="M166.99 52.93 A6 6 0 0 1 167.74 61.38 L149.74 82.83 A6 6 0 0 1 141.28 83.57 A58 58 0 1 0 152.37 160 H172 V176 A20 20 0 0 0 178.95 191.15 A98 98 0 1 1 166.99 52.93 Z"/>
+    <path fill="#16A34A" d="M96 108 H184 V80 A8 8 0 0 1 197.66 74.34 L245.66 122.34 A8 8 0 0 1 245.66 133.66 L197.66 181.66 A8 8 0 0 1 184 176 V148 H96 A8 8 0 0 1 91.56 133.34 L99.57 128 L91.56 122.66 A8 8 0 0 1 96 108 Z"/>
+  </svg>
+  Canvas Go
+</div>
+<header><h1 id="title"></h1><p class="sub" id="sub"></p></header>
+<script>
+  const q = new URLSearchParams(location.search);
+  document.body.classList.toggle('light', q.get('theme') === 'light');
+  document.getElementById('title').textContent = q.get('title') || '';
+  document.getElementById('sub').textContent = q.get('sub') || '';
+  document.documentElement.style.setProperty('--pos', q.get('pos') || 'top left');
+  const raw = (f) => '../raw/' + f;
+  const mode = q.get('mode') || 'single';
+  const tags = (q.get('tags') || 'Before,After').split(',');
+  let html;
+  if (mode === 'side') {
+    html = `<div class="side"><figure><img src="${raw(q.get('img'))}"><span class="tag">${tags[0]}</span></figure>` +
+      `<figure><img src="${raw(q.get('img2'))}"><span class="tag" style="background:#4338CA">${tags[1]}</span></figure></div>`;
+  } else if (mode === 'split') {
+    html = `<div class="shot split"><img src="${raw(q.get('img2'))}"><div class="b"><img src="${raw(q.get('img'))}"></div>` +
+      `<svg style="position:absolute;inset:0" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100"><line x1="57" y1="0" x2="43" y2="100" stroke="#fff" stroke-width="4" vector-effect="non-scaling-stroke"/></svg>` +
+      `<span class="tag l">${tags[0]}</span><span class="tag r">${tags[1]}</span></div>`;
+  } else {
+    html = `<div class="shot"><img src="${raw(q.get('img'))}"></div>`;
+  }
+  document.body.insertAdjacentHTML('beforeend', html);
+  if (q.get('callout')) {
+    document.body.insertAdjacentHTML('beforeend', `<div class="callout"><img src="${raw(q.get('callout'))}"></div>`);
+    if (q.get('cw')) document.documentElement.style.setProperty('--cw', q.get('cw') + 'px');
+    if (q.get('cpos') === 'left') Object.assign(document.querySelector('.callout').style, { left: '60px', right: 'auto' });
+  }
+  if (q.get('h')) Object.assign(document.querySelector('.shot').style, { height: q.get('h') + 'px', borderRadius: '14px' });
+  if (q.get('list')) {
+    const [head, ...items] = q.get('list').split('|');
+    const box = document.createElement('div'); box.className = 'list';
+    box.innerHTML = '<h2></h2><ul></ul>'; box.querySelector('h2').textContent = head;
+    for (const t of items) box.querySelector('ul').appendChild(Object.assign(document.createElement('li'), { textContent: t }));
+    if (q.get('listMore')) {
+      box.appendChild(Object.assign(document.createElement('p'), { className: 'more', textContent: q.get('listMore') }));
+    }
+    document.body.appendChild(box);
+    Object.assign(document.querySelector('.shot').style, { left: '60px', transform: 'none' });
+  }
+  if (q.get('badges')) {
+    const bar = document.createElement('div'); bar.className = 'badges';
+    for (const t of q.get('badges').split('|')) bar.appendChild(Object.assign(document.createElement('span'), { textContent: t, className: t.startsWith('…') || t.startsWith('...') ? 'more' : '' }));
+    document.body.appendChild(bar);
+  }
+  if (q.get('w')) document.querySelector('.shot').style.width = q.get('w') + 'px';
+  if (q.get('crop')) {
+    const [x, y, k] = q.get('crop').split(',').map(Number);
+    for (const img of document.querySelectorAll('.shot img')) img.onload = () => Object.assign(img.style, { inset: 'auto', left: -x * k + 'px', top: -y * k + 'px',
+      width: img.naturalWidth * k + 'px', height: 'auto', maxWidth: 'none', objectFit: 'fill' });
+  }
+</script>
+</body>
+</html>
