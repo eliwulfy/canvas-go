@@ -2,7 +2,7 @@ import { t, num, currentLanguage } from '@/utils/i18n';
 import css from './style.css?raw';
 import { CANVAS_MATCHES } from '@/utils/matches';
 import { getSettings } from '@/utils/settings';
-import { canvasGet, courseIdFromPath, isDarkPage } from '@/utils/canvas';
+import { canvasGet, courseIdFromPath, followTheme } from '@/utils/canvas';
 import { gradeStats } from '@/utils/grades';
 
 // Chart + statistics (average, median, highest, trend) above a course's grades page.
@@ -19,7 +19,7 @@ export default defineContentScript({
     const style = document.createElement('style');
     style.textContent = css;
     document.head.appendChild(style);
-    document.documentElement.classList.toggle('sct-theme-dark', isDarkPage());
+    followTheme();
     // Immediately show a box with a loading icon where the chart goes, same height: the page doesn't
     // jump when the data arrives.
     const loading = document.createElement('div');

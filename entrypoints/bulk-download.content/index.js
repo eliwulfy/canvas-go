@@ -5,7 +5,7 @@ import { CANVAS_MATCHES } from '@/utils/matches';
 import { getSettings } from '@/utils/settings';
 import { askDownloadChoice } from '@/utils/ask-download';
 import { toBase64, fromBase64 } from '@/utils/pdf-notes';
-import { canvasGet, courseIdFromPath, isDarkPage, pageFetch, triggerDownload } from '@/utils/canvas';
+import { canvasGet, courseIdFromPath, followTheme, pageFetch, triggerDownload } from '@/utils/canvas';
 
 // Select and download files from the modules page: per file, per subheader, per
 // module or everything, individually or as one ZIP. Works on any page with the module list (#context_modules),
@@ -35,7 +35,7 @@ function startBulkDownload(list, courseId, settings) {
   const style = document.createElement('style');
   style.textContent = css;
   document.head.appendChild(style);
-  document.documentElement.classList.toggle('sct-theme-dark', isDarkPage());
+  followTheme();
 
   const files = new Map();      // module-item-id -> { itemId, fileId, title, name, size, url, moduleId, subId }
   const groups = new Map();     // 'm<moduleId>' / 's<subheaderItemId>' -> [itemId]

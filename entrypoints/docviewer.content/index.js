@@ -1053,7 +1053,12 @@ function startViewer(cfg) {
 
     // Small "✓ Saved" in the corner after a change (own element: the toast is used for undo messages).
     let savedTimer = 0;
+    // Saving itself stays quick; the badge waits until you have stopped typing for a while.
     function showSaved() {
+        clearTimeout(savedTimer);
+        savedTimer = setTimeout(showSavedBadge, 2000);
+    }
+    function showSavedBadge() {
         let el = document.getElementById('sct-saved');
         if (!el) {
             if (!document.body) return;

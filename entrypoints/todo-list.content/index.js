@@ -1,7 +1,7 @@
 import css from './style.css?raw';
 import { CANVAS_MATCHES } from '@/utils/matches';
 import { getSettings } from '@/utils/settings';
-import { canvasGet, canvasSend, isDarkPage } from '@/utils/canvas';
+import { canvasGet, canvasSend, followTheme } from '@/utils/canvas';
 import { t, currentLanguage } from '@/utils/i18n';
 
 // Better To Do list in the dashboard's right sidebar (replaces the default list):
@@ -62,7 +62,7 @@ async function startTodo(side, settings) {
   const style = document.createElement('style');
   style.textContent = css;
   document.head.appendChild(style);
-  document.documentElement.classList.toggle('sct-theme-dark', isDarkPage());
+  followTheme();
   const lang = currentLanguage();
 
   // ─── Dates ───

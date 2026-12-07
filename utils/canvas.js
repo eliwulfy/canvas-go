@@ -86,6 +86,14 @@ export function isDarkPage() {
   return matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
+// Sets .sct-theme-dark on <html> for our own UI and keeps it in step with an OS theme switch.
+let followingTheme = false;
+export function followTheme() {
+  const sync = () => document.documentElement.classList.toggle('sct-theme-dark', isDarkPage());
+  sync();
+  if (!followingTheme) { followingTheme = true; matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sync); }
+}
+
 export function triggerDownload(blob, name) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
