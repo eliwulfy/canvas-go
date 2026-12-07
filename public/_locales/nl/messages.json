@@ -189,6 +189,7 @@
   "ui_language": { "message": "Taal" },
   "ui_langAuto": { "message": "Automatisch (taal van Canvas)" },
   "ui_footPrivacy": { "message": "je gegevens blijven in je browser" },
+  "ui_reportProblem": { "message": "Probleem melden" },
   "tour_menuTitle": { "message": "Welkom bij Canvas Go" },
   "tour_menuText": { "message": "Hier zet je alles van Canvas Go aan of uit, ook de donkere modus. Je vindt er ook alle sneltoetsen." },
   "tour_cardTitle": { "message": "Je cursuskaarten" },

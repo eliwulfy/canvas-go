@@ -1,0 +1,41 @@
+name: Bug report
+description: Something in Canvas Go does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping! Please do not paste names, grades or links that contain personal information.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, and what went wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: input
+    id: page
+    attributes:
+      label: Which Canvas page?
+      description: For example "PDF viewer", "Grades", "Modules", "Dashboard". No full address needed.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Canvas Go version
+      description: Shown at the bottom of the Canvas Go menu.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      description: Chrome, Firefox, Edge, ...
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot (optional)
+      description: Drag an image here. Hide personal information first.

@@ -1,6 +1,7 @@
 import css from './settings-ui.css?raw';
 import { FEATURES, SHORTCUTS, LANGUAGE_CHOICES, getSettings, setSetting } from './settings';
 import { t } from './i18n';
+import { reportUrl } from './report';
 
 export const settingsCss = css;
 
@@ -132,7 +133,9 @@ export async function renderSettings(container, options = {}) {
   }
   panels.shortcuts.appendChild(el('p', { class: 'note', text: t('sc_note') }));
 
-  const foot = el('p', { class: 'foot', text: 'Canvas Go ' + browser.runtime.getManifest().version + ' · ' + t('ui_footPrivacy') });
+  const version = browser.runtime.getManifest().version;
+  const foot = el('p', { class: 'foot', text: 'Canvas Go ' + version + ' · ' + t('ui_footPrivacy') + ' · ' },
+    el('a', { href: reportUrl(version, import.meta.env.BROWSER), target: '_blank', rel: 'noopener', text: t('ui_reportProblem') }));
   panels.features.appendChild(foot);   // at the end of the scroll, not fixed
   root.append(header, tablist, hint, panels.features, panels.shortcuts);
   container.appendChild(root);

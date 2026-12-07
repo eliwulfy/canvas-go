@@ -32,6 +32,11 @@ Store links follow once it is published. To build it yourself: `npm install`, th
 (Chrome) or `npm run build:firefox`, and load the folder in `.output/` as an unpacked extension.
 Development notes: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
+## Found a problem?
+Click **Report a problem** at the bottom of the Canvas Go menu, or open an
+[issue on GitHub](https://github.com/eliwulfy/canvas-go/issues/new?template=bug_report.yml).
+No GitHub account? Mail [supportcanvasgo@gmail.com](mailto:supportcanvasgo@gmail.com).
+
 ## Contributing
 Issues and pull requests are welcome. Before you open a pull request:
 - `npm install`, then `npm test`, `npm run build` and `npm run build:firefox` must pass.

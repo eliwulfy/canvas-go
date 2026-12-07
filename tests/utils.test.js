@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { uniqueName } from '../utils/files.js';
 import { gradeStats, neededAverage } from '../utils/grades.js';
 import { lum, toHsl, hsl } from '../utils/color.js';
+import { reportUrl } from '../utils/report.js';
 
 test('uniqueName numbers duplicates and never collides with an existing "(2)" name', () => {
   const used = new Set();
@@ -67,4 +68,10 @@ test('pdf-notes: drawNotes puts text and highlights on the right page', async ()
   assert.equal(doc.getPageCount(), 2);
   const content = (i) => doc.getPages()[i].node.Contents();
   assert.ok(content(0) && content(1), 'both pages got drawn content');
+});
+
+test('reportUrl opens the bug form with only version and browser filled in', () => {
+  assert.equal(reportUrl('0.5.0', 'firefox'),
+    'https://github.com/eliwulfy/canvas-go/issues/new?template=bug_report.yml&version=0.5.0&browser=firefox');
+  assert.match(reportUrl('1.0 beta&x', 'chrome'), /version=1\.0\+beta%26x&browser=chrome$/);
 });

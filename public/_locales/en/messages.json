@@ -189,6 +189,7 @@
   "ui_language": { "message": "Language" },
   "ui_langAuto": { "message": "Automatic (language of Canvas)" },
   "ui_footPrivacy": { "message": "your data stays in your browser" },
+  "ui_reportProblem": { "message": "Report a problem" },
   "tour_menuTitle": { "message": "Welcome to Canvas Go" },
   "tour_menuText": { "message": "Turn everything Canvas Go adds on or off here, dark mode included. All keyboard shortcuts are here too." },
   "tour_cardTitle": { "message": "Your course cards" },
