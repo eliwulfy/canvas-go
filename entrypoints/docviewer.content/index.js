@@ -1539,14 +1539,23 @@ function startViewer(cfg) {
         const target = e.currentTarget;
         try { target.setPointerCapture(e.pointerId); } catch (_) {}
         el.classList.add('sct-note-dragging');
+        let cur = page;
 
         const move = (ev) => {
             const dxPx = ev.clientX - startX, dyPx = ev.clientY - startY;
             const dx = dxPx / pr.width, dy = dyPx / pr.height;
             if (mode === 'move') {
-                const hFrac = Math.min(0.98, el.offsetHeight / pr.height);
-                n.x = clampN(o.x + dx, 0, 1 - Math.min(n.w, 1));
-                n.y = clampN(o.y + dy, 0, 1 - hFrac);
+                // Over another slide: the item moves there right away, so you see where it lands.
+                const pages = pageEls();
+                const over = pages.find((p) => {
+                    const b = p.getBoundingClientRect();
+                    return ev.clientX >= b.left && ev.clientX <= b.right && ev.clientY >= b.top && ev.clientY <= b.bottom;
+                });
+                if (over && over !== cur) { cur = over; n.page = pages.indexOf(over); noteLayer(over).appendChild(el); }
+                const r = cur.getBoundingClientRect();
+                const hFrac = Math.min(0.98, el.offsetHeight / r.height);
+                n.x = clampN((ev.clientX - grabX - r.left) / r.width, 0, 1 - Math.min(n.w, 1));
+                n.y = clampN((ev.clientY - grabY - r.top) / r.height, 0, 1 - hFrac);
             } else if (mode === 'width') {
                 n.w = clampN(o.w + dx, 0.05, 1 - n.x);
             } else if (isMark(n)) {
@@ -1570,32 +1579,17 @@ function startViewer(cfg) {
             if (mode === 'corner' && !isMark(n)) updateNoteMenu(); else positionNoteMenu();
         };
         const up = (ev) => {
-            target.removeEventListener('pointermove', move);
-            target.removeEventListener('pointerup', up);
-            target.removeEventListener('pointercancel', up);
+            window.removeEventListener('pointermove', move, true);
+            window.removeEventListener('pointerup', up, true);
+            window.removeEventListener('pointercancel', up, true);
             el.classList.remove('sct-note-dragging');
-            // Released over another slide? Then the item moves there.
-            if (mode === 'move') {
-                const pages = pageEls();
-                const to = pages.findIndex((p) => {
-                    const b = p.getBoundingClientRect();
-                    return ev.clientX >= b.left && ev.clientX <= b.right && ev.clientY >= b.top && ev.clientY <= b.bottom;
-                });
-                if (to >= 0 && pages[to] !== page) {
-                    const nr = pages[to].getBoundingClientRect();
-                    n.page = to;
-                    n.x = clampN((ev.clientX - grabX - nr.left) / nr.width, 0, 1 - Math.min(n.w, 1));
-                    n.y = clampN((ev.clientY - grabY - nr.top) / nr.height, 0, 0.97);
-                    noteLayer(pages[to]).appendChild(el);
-                    applyNoteStyle(el, n);
-                }
-            }
             saveNotesNow();
             positionNoteMenu();
         };
-        target.addEventListener('pointermove', move);
-        target.addEventListener('pointerup', up);
-        target.addEventListener('pointercancel', up);
+        // On window: moving the item to another slide's layer drops the pointer capture on it.
+        window.addEventListener('pointermove', move, true);
+        window.addEventListener('pointerup', up, true);
+        window.addEventListener('pointercancel', up, true);
     }
 
     function noteAction(act, val) {

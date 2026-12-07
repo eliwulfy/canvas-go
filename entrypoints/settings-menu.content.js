@@ -97,13 +97,19 @@ function addNavItem(menu) {
     document.body.appendChild(host);
     // Same font as Canvas (the page's @font-face also works inside the Shadow DOM).
     await renderSettings(wrap, { dark: isDarkPage(), onClose: () => setOpen(false), font: getComputedStyle(document.body).fontFamily });
+    // Follow a later switch of the OS theme (the dark-mode script toggles its class first).
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncTheme);
+  }
+
+  function syncTheme() {
+    host?.shadowRoot.querySelector('.sct-settings')?.classList.toggle('dark', isDarkPage());
   }
 
   async function setOpen(value) {
     if (value && !host) await build();
     open = value;
     if (!host) return;
-    if (open) place();
+    if (open) { place(); syncTheme(); }
     host.style.display = open ? 'block' : 'none';
     link.setAttribute('aria-expanded', String(open));
     li.classList.toggle('ic-app-header__menu-list-item--active', open);
