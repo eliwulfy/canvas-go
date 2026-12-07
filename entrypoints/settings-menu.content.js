@@ -1,5 +1,6 @@
 import { CANVAS_MATCHES } from '@/utils/matches';
 import { isDarkPage } from '@/utils/canvas';
+import { logoSvg } from '@/utils/logo';
 import { getSettings } from '@/utils/settings';
 import { t } from '@/utils/i18n';
 import { renderSettings, settingsCss } from '@/utils/settings-ui';
@@ -60,10 +61,7 @@ function addNavItem(menu) {
   li.innerHTML =
     '<a href="#" role="button" class="ic-app-header__menu-list-link" aria-haspopup="dialog" aria-expanded="false">' +
       '<div class="menu-item-icon-container" aria-hidden="true">' +
-        '<svg class="ic-icon-svg menu-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
-        '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/>' +
-        '<line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>' +
-        '<line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>' +
+        logoSvg('ic-icon-svg menu-item__icon') +
       '</div><div class="menu-item__text"></div></a>';
   li.querySelector('.menu-item__text').textContent = label;
   const link = li.querySelector('a');

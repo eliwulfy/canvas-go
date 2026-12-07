@@ -2,6 +2,7 @@ import css from './settings-ui.css?raw';
 import { FEATURES, SHORTCUTS, LANGUAGE_CHOICES, getSettings, setSetting } from './settings';
 import { t } from './i18n';
 import { reportUrl } from './report';
+import { logoSvg } from './logo';
 
 export const settingsCss = css;
 
@@ -44,6 +45,7 @@ export async function renderSettings(container, options = {}) {
   if (font) root.style.setProperty('--font', font);
 
   const header = el('header', {}, el('h1', { text: t('extName') }));
+  header.insertAdjacentHTML('afterbegin', logoSvg('logo'));
   if (onClose) {
     const close = el('button', { type: 'button', class: 'close', 'aria-label': t('ui_close'), title: t('ui_close'), text: '×' });
     close.addEventListener('click', onClose);

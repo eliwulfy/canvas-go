@@ -28,6 +28,11 @@
 .sct-settings *, .sct-settings *::before, .sct-settings *::after { box-sizing: border-box; }
 
 .sct-settings header { display: flex; align-items: center; gap: 8px; padding: 14px 16px 0; }
+.sct-settings header .logo { width: 22px; height: 22px; flex: none; }
+.sct-settings .logo .sct-logo-g { fill: #4338ca; }
+.sct-settings .logo .sct-logo-arrow { fill: #16a34a; }
+.sct-settings.dark .logo .sct-logo-g { fill: #fff; }
+.sct-settings.dark .logo .sct-logo-arrow { fill: #4ade80; }
 .sct-settings h1 { flex: 1; margin: 0; font-size: 16px; font-weight: 700; }
 .sct-settings .close {
     width: 30px; height: 30px; border: 0; border-radius: 6px; background: transparent;

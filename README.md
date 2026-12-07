@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/logo.svg" width="96" alt="Canvas Go logo"></p>
+
 # Canvas Go
 
 Handy extras for [Canvas LMS](https://www.instructure.com/canvas), for students. Works in Chrome and
