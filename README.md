@@ -32,5 +32,18 @@ Store links follow once it is published. To build it yourself: `npm install`, th
 (Chrome) or `npm run build:firefox`, and load the folder in `.output/` as an unpacked extension.
 Development notes: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
+## Contributing
+Issues and pull requests are welcome. Before you open a pull request:
+- `npm install`, then `npm test`, `npm run build` and `npm run build:firefox` must pass.
+- Every feature gets a setting (so it can be turned off) and its text in both
+  `public/_locales/en/messages.json` and `public/_locales/nl/messages.json`.
+- Use generic Canvas selectors, so it keeps working on every school's Canvas.
+
+The conventions are in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) and [AGENTS.md](AGENTS.md).
+
+## Security
+Found a security problem? Please report it privately through GitHub's "Report a vulnerability"
+(Security tab) instead of opening a public issue.
+
 ## License
 [MIT](LICENSE). Canvas Go is not affiliated with or endorsed by Instructure. Canvas is a trademark of Instructure, Inc.

@@ -5,6 +5,9 @@ web-ext.config.ts
 *.log
 
 # Mozilla keys and signed builds (never commit)
-.env.amo
+.env*
 signed/
 web-ext-artifacts/
+
+# Local agent settings
+.claude/settings.local.json
