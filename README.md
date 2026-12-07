@@ -46,4 +46,4 @@ Found a security problem? Please report it privately through GitHub's "Report a 
 (Security tab) instead of opening a public issue.
 
 ## License
-[MIT](LICENSE). Canvas Go is not affiliated with or endorsed by Instructure. Canvas is a trademark of Instructure, Inc.
+Copyright (C) 2026 eliwulfy. Licensed under [GPL-3.0](LICENSE): you may use, change and share Canvas Go, also sell it, but anyone who distributes it must give the full source code under the same license. Canvas Go is not affiliated with or endorsed by Instructure. Canvas is a trademark of Instructure, Inc.
