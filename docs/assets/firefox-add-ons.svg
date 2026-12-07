@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="168" height="42" viewBox="0 0 168 42" role="img" aria-labelledby="title">
+  <title id="title">Firefox Add-ons</title>
+  <rect x=".5" y=".5" width="167" height="41" rx="9.5" fill="#fff1e8" stroke="#fed7aa"/>
+  <path d="M16 14h5v-1a2 2 0 0 1 4 0v1h5v5h1a2 2 0 0 1 0 4h-1v5h-5v-1a2 2 0 0 0-4 0v1h-5v-5h1a2 2 0 0 0 0-4h-1Z"
+        fill="none" stroke="#9a3412" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="43" y="21" dominant-baseline="central" fill="#7c2d12" font-family="Arial, sans-serif" font-size="13.5" font-weight="700">Firefox Add-ons</text>
+</svg>

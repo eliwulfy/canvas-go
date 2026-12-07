@@ -1,20 +1,21 @@
 <p align="center"><img src="docs/assets/logo.svg" width="80" alt=""></p>
 <h1 align="center">Canvas Go</h1>
 <p align="center">A free browser extension for students using Canvas LMS.<br>Take notes on PDFs, track your grades and download course files in one go.</p>
-<p align="center"><strong>Chrome &amp; Firefox</strong> · English &amp; Dutch · <a href="#install">Install</a> · <a href="PRIVACY.md">Privacy</a></p>
+<p align="center">
+  <img src="docs/assets/chrome-web-store.svg" width="168" height="42" alt="Chrome Web Store">
+  <img src="docs/assets/firefox-add-ons.svg" width="168" height="42" alt="Firefox Add-ons">
+</p>
+<p align="center">Store links coming soon · <a href="#install">Build from source</a></p>
 
-[![Canvas Go dashboard with grades on course cards, a To Do list and more features](docs/screenshots/readme/05-dashboard.png)](docs/screenshots/readme/05-dashboard.png)
+![Canvas and PDF slides in dark mode](docs/screenshots/readme/01-dark-slides.png)
 
-<table>
-  <tr>
-    <td width="50%"><a href="docs/screenshots/readme/01-dark-slides.png"><img src="docs/screenshots/readme/01-dark-slides.png" alt="Canvas and PDF slides in dark mode"></a></td>
-    <td width="50%"><a href="docs/screenshots/readme/02-pdf-notes.png"><img src="docs/screenshots/readme/02-pdf-notes.png" alt="PDF notes and highlights, with an option to download the annotated PDF"></a></td>
-  </tr>
-  <tr>
-    <td width="50%"><a href="docs/screenshots/readme/03-grades.png"><img src="docs/screenshots/readme/03-grades.png" alt="Grade trends and a calculator for your target grade"></a></td>
-    <td width="50%"><a href="docs/screenshots/readme/04-modules.png"><img src="docs/screenshots/readme/04-modules.png" alt="Module progress and bulk downloads as a ZIP"></a></td>
-  </tr>
-</table>
+![PDF notes and highlights, with an option to download the annotated PDF](docs/screenshots/readme/02-pdf-notes.png)
+
+![Grade trends and a calculator for your target grade](docs/screenshots/readme/03-grades.png)
+
+![Module progress and bulk downloads as a ZIP](docs/screenshots/readme/04-modules.png)
+
+![Canvas Go dashboard with grades on course cards, a To Do list and more features](docs/screenshots/readme/05-dashboard.png)
 
 ## Install
 
