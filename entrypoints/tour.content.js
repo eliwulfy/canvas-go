@@ -20,8 +20,12 @@ export default defineContentScript({
 });
 
 const FEATURES = [
-  ['📄', 'tour_fPdf'], ['📊', 'tour_fGrades'], ['🎓', 'tour_fCards'], ['📋', 'tour_fCode'],
-  ['📦', 'tour_fBulk'], ['🌙', 'tour_fDark'],
+  ['tour_fPdf', '<path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3M13 3v5h5m-5-5 5 5v2M8 9h1"/><circle cx="15" cy="15" r="3"/><path d="m17.2 17.2 3.8 3.8"/>'],
+  ['tour_fGrades', '<path d="M4 4v15a1 1 0 0 0 1 1h15M8 15l4-4 3 2 5-6"/>'],
+  ['tour_fCards', '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18m-12 0v11m3-5h6m-2-2 2 2-2 2"/>'],
+  ['tour_fCode', '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2"/>'],
+  ['tour_fBulk', '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 3v2m0 3v2m0 3v2"/><rect x="10" y="15" width="4" height="3" rx="1"/>'],
+  ['tour_fDark', '<path d="M20.9 13.3A9 9 0 0 1 10.7 3.1a9 9 0 1 0 10.2 10.2Z"/>'],
 ];
 
 const CSS = `
@@ -38,8 +42,9 @@ const CSS = `
   #sct-tour h2 { margin: 0 0 6px; font-size: 17px; font-weight: 700; }
   #sct-tour p { margin: 0; }
   #sct-tour ul { list-style: none; margin: 4px 0 0; padding: 0; }
-  #sct-tour li { display: flex; gap: 10px; align-items: baseline; padding: 4px 0; animation: sct-tour-in .3s both; }
-  #sct-tour li span { width: 20px; flex: none; text-align: center; }
+  #sct-tour li { display: flex; gap: 10px; align-items: flex-start; padding: 4px 0; animation: sct-tour-in .3s both; }
+  #sct-tour .sct-tour-icon { display: block; flex: none; width: 20px; height: 20px;
+    color: var(--sct-tour-accent, #0374b5); }
   #sct-tour .sct-tour-end { margin-top: 6px; font-weight: 700; }
   #sct-tour .sct-tour-actions { flex: none; display: flex; justify-content: flex-end;
     padding: 8px 18px 12px; border-top: 1px solid rgba(127,127,127,.3); }
@@ -58,6 +63,7 @@ function showWelcome(nav) {
   box.id = 'sct-tour';
   box.setAttribute('role', 'dialog');
   box.style.cssText = dark ? 'background:#2b313a;color:#e6e8eb;border:1px solid rgba(255,255,255,.15);' : 'background:#fff;color:#2d3b45;border:1px solid #c7cdd1;';
+  if (dark) box.style.setProperty('--sct-tour-accent', '#4fb3f0');
   box.setAttribute('aria-labelledby', 'sct-tour-title');
   box.innerHTML = '<div class="sct-tour-content" tabindex="0"><h2 id="sct-tour-title"></h2><p></p>' +
     '<ul></ul><p class="sct-tour-end"></p></div><div class="sct-tour-actions">' +
@@ -68,13 +74,12 @@ function showWelcome(nav) {
   box.querySelector('p').append(before, menuName, after);
   box.querySelector('.sct-tour-end').textContent = t('tour_more');
   const list = box.querySelector('ul');
-  FEATURES.forEach(([icon, key], n) => {
+  FEATURES.forEach(([key, icon], n) => {
     const li = document.createElement('li');
-    const emoji = document.createElement('span');
-    emoji.textContent = icon;
-    emoji.setAttribute('aria-hidden', 'true');
     li.style.animationDelay = 80 + n * 60 + 'ms';
-    li.append(emoji, t(key));
+    li.innerHTML = `<svg class="sct-tour-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>`;
+    li.append(t(key));
     list.appendChild(li);
   });
   const done = box.querySelector('button');
