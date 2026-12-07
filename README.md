@@ -2,7 +2,12 @@
 <h1 align="center">Canvas Go</h1>
 <p align="center"><strong>A free browser extension that makes Canvas LMS nicer to study in.</strong><br>
 A PDF viewer that works, dark mode, a grade chart, bulk downloads and more. For Chrome and Firefox.</p>
-<p align="center"><sub>Coming soon to the Chrome Web Store and Firefox Add-ons · <a href="#install">Build from source</a></sub></p>
+<p align="center">
+  <!-- Chrome: replace the search link with https://chromewebstore.google.com/detail/<item id> once published. -->
+  <a href="https://chromewebstore.google.com/search/Canvas%20Go"><img src="https://img.shields.io/badge/Chrome-Add_to_Chrome-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Add to Chrome"></a>
+  <a href="https://addons.mozilla.org/firefox/addon/canvas-go/"><img src="https://img.shields.io/badge/Firefox-Get_the_add--on-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white" alt="Get the Firefox add-on"></a>
+</p>
+<p align="center"><sub>Store listings go live soon · <a href="#install">Build from source</a></sub></p>
 
 ![The Canvas PDF viewer without and with Canvas Go](docs/screenshots/readme/00-pdf-viewer.png)
 
