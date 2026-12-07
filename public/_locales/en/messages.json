@@ -197,7 +197,7 @@
   "tour_fCards": { "message": "Go straight to Modules from your course card" },
   "tour_fCode": { "message": "Copy code in one click" },
   "tour_fBulk": { "message": "Download multiple files in one ZIP" },
-  "tour_fDark": { "message": "Dark mode and keyboard shortcuts" },
+  "tour_fDark": { "message": "Dark mode for Canvas and your slides" },
   "tour_more": { "message": "& More!" },
   "tour_done": { "message": "Have fun!" },
   "grp_general": { "message": "General" },

@@ -13,6 +13,10 @@ CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 
 # name: frame options (see frame.html). Order = store order; 5 shots, used for Chrome and AMO.
 SHOTS = {
+    "00-pdf-viewer": dict(mode="side", img="pdf-viewer-before.png", img2="pdf-viewer-after.png",
+                          tags="Canvas,Canvas with Canvas Go", h="391",
+                          title="See the whole slide", sub="Same slide, same window",
+                          notes="Small box, half a slide|The whole slide, plus tools"),
     "01-dark-slides": dict(mode="split", img="pdf-light.png", img2="pdf-dark.png", title="Dark Canvas, dark slides",
                            sub="Easy on your eyes, from dashboard to PDF", crop="0,0,0.611"),
     "02-pdf-notes": dict(img="pdf-notes.png", title="Notes and highlights on slides",

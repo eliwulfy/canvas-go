@@ -197,7 +197,7 @@
   "tour_fCards": { "message": "Rechtstreeks naar Modules vanaf je cursuskaart" },
   "tour_fCode": { "message": "Code kopiëren met één klik" },
   "tour_fBulk": { "message": "Meerdere bestanden downloaden als één ZIP" },
-  "tour_fDark": { "message": "Donkere modus en sneltoetsen" },
+  "tour_fDark": { "message": "Donkere modus voor Canvas en je slides" },
   "tour_more": { "message": "& Meer!" },
   "tour_done": { "message": "Veel plezier!" },
   "grp_general": { "message": "Algemeen" },
