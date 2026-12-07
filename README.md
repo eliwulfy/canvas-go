@@ -9,11 +9,11 @@ A PDF viewer that works, dark mode, a grade chart, bulk downloads and more. For 
 </p>
 <p align="center"><sub>Store listings go live soon · <a href="#install">Build from source</a></sub></p>
 
-![The Canvas PDF viewer without and with Canvas Go](docs/screenshots/readme/00-pdf-viewer.png)
-
 ## Features
 
 **A PDF viewer that works.** Slides open bigger, with one scrollbar instead of two. Zoom smoothly, flip slides with the arrow keys, search with Ctrl+F, and pick up where you left off.
+
+![The Canvas PDF viewer without and with Canvas Go](docs/screenshots/readme/00-pdf-viewer.png)
 
 **Notes on your slides.** Write text boxes and highlight right on the PDF. Your notes stay in your browser and come along when you download the PDF.
 
