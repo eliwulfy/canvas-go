@@ -182,6 +182,7 @@ function startBulkDownload(list, courseId, settings) {
       triggerDownload(await fetchBlob(f, notes), notes ? notesName(f.name) : f.name);
       setRowState(f, 'done');
     } catch (e) {
+      console.warn('Canvas Go:', e);
       // Fetching the blob failed (e.g. CORS on a school's file server): just open the link (not with notes).
       if (f.url && !notes) { location.assign(f.url); setRowState(f, 'done'); }
       else setRowState(f, 'error');
@@ -214,6 +215,7 @@ function startBulkDownload(list, courseId, settings) {
         else { triggerDownload(blob, name); await new Promise((r) => setTimeout(r, 300)); }
         setRowState(f, 'done');
       } catch (e) {
+        console.warn('Canvas Go:', e);
         failed++;
         setRowState(f, 'error');
       }
