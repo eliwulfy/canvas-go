@@ -6,6 +6,8 @@ export default defineConfig({
   // `npm run dev` only builds and hot-reloads: the extension is loaded once into the normal browser
   // (logged in to Canvas) instead of a fresh profile WXT would launch.
   webExt: { disabled: true },
+  // The sources zip for Mozilla's review must never carry signed builds or the AMO keys.
+  zip: { excludeSources: ['signed/**', '.env*'] },
   manifest: ({ browser }) => ({
     name: '__MSG_extName__',
     short_name: '__MSG_extShortName__',
