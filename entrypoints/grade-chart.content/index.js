@@ -267,4 +267,6 @@ function renderChart(table, grades, scale) {
   // Redraw when the width changes (window, sidebar collapse/expand).
   let lastW = wrap.clientWidth;
   new ResizeObserver(() => { if (wrap.clientWidth !== lastW) { lastW = wrap.clientWidth; draw(); } }).observe(wrap);
+  // The canvas keeps the colors it was drawn with: redraw after an OS theme switch (followTheme runs first).
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
 }
