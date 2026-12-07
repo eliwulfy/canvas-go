@@ -1,6 +1,6 @@
 import { CANVAS_MATCHES } from '@/utils/matches';
 import { getSettings } from '@/utils/settings';
-import { isDarkPage } from '@/utils/canvas';
+import { followTheme } from '@/utils/canvas';
 import { t } from '@/utils/i18n';
 
 // First-install welcome, anchored to the Canvas Go menu item.
@@ -35,7 +35,12 @@ const CSS = `
     animation: sct-tour-dim .4s ease-out; }
   #sct-tour { position: fixed; z-index: 2147483001; box-sizing: border-box; width: 360px;
     display: flex; flex-direction: column; overflow: hidden;
+    background: #fff; color: #2d3b45; border: 1px solid #c7cdd1; color-scheme: light;
     border-radius: 10px; font-size: 14px; line-height: 1.45; box-shadow: 0 8px 28px rgba(0,0,0,.35); }
+  .sct-dark #sct-tour, .sct-theme-dark #sct-tour {
+    background: #2b313a; color: #e6e8eb; border-color: rgba(255,255,255,.15); color-scheme: dark;
+    --sct-tour-accent: #4fb3f0;
+  }
   #sct-tour { animation: sct-tour-in .35s cubic-bezier(.2,.8,.2,1) both; }
   #sct-tour .sct-tour-content { min-height: 0; overflow: auto; overscroll-behavior: contain;
     padding: 16px 18px 10px; overflow-wrap: anywhere; }
@@ -54,7 +59,7 @@ const CSS = `
 `;
 
 function showWelcome(nav) {
-  const dark = isDarkPage();
+  followTheme();
   const style = document.createElement('style');
   style.textContent = CSS;
   const spot = document.createElement('div');
@@ -62,8 +67,6 @@ function showWelcome(nav) {
   const box = document.createElement('div');
   box.id = 'sct-tour';
   box.setAttribute('role', 'dialog');
-  box.style.cssText = dark ? 'background:#2b313a;color:#e6e8eb;border:1px solid rgba(255,255,255,.15);' : 'background:#fff;color:#2d3b45;border:1px solid #c7cdd1;';
-  if (dark) box.style.setProperty('--sct-tour-accent', '#4fb3f0');
   box.setAttribute('aria-labelledby', 'sct-tour-title');
   box.innerHTML = '<div class="sct-tour-content" tabindex="0"><h2 id="sct-tour-title"></h2><p></p>' +
     '<ul></ul><p class="sct-tour-end"></p></div><div class="sct-tour-actions">' +
