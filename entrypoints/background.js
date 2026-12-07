@@ -11,6 +11,26 @@ export default defineBackground(() => {
   browser.runtime.onInstalled.addListener(({ reason }) => { if (reason === 'install') browser.storage.local.set({ sct_tour: 1 }); });
   browser.permissions.onAdded.addListener(sync);
   browser.permissions.onRemoved.addListener(sync);
+  let claimingTour = false;
+  browser.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+    if (sender.id !== browser.runtime.id || msg?.type !== 'sct-claim-tour') return;
+    if (claimingTour) { sendResponse(false); return; }
+    // Two Canvas tabs can open together. Only one can consume the pending welcome.
+    claimingTour = true;
+    (async () => {
+      try {
+        const { sct_tour } = await browser.storage.local.get('sct_tour');
+        if (sct_tour) await browser.storage.local.remove('sct_tour');
+        sendResponse(Boolean(sct_tour));
+      } catch (error) {
+        console.error('Canvas Go:', error);
+        sendResponse(false);
+      } finally {
+        claimingTour = false;
+      }
+    })();
+    return true;
+  });
   // Bulk download with notes: the content script sends a PDF + notes, gets the PDF with the notes drawn on it.
   // Here and not in the content script, so pdf-lib (~500 KB) isn't loaded on every Canvas page.
   browser.runtime.onMessage.addListener((msg, sender, sendResponse) => {
