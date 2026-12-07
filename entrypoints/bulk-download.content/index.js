@@ -163,12 +163,12 @@ function startBulkDownload(list, courseId, settings) {
     return v === null ? null : v === 'notes' ? withNotes : new Map();
   }
 
-  function setRowState(f, state) {
+  function setRowState(f, state, err) {
     const btn = document.querySelector(`#context_module_item_${f.itemId} .sct-bd-icon`);
     if (!btn) return;
     btn.dataset.state = state || '';
     btn.innerHTML = state === 'done' ? ICON.done : state === 'error' ? ICON.retry : ICON.download;
-    btn.title = state === 'done' ? t('bd_done') : state === 'error' ? t('bd_failed') : t('bd_download');
+    btn.title = state === 'done' ? t('bd_done') : state === 'error' ? t('bd_failed') + (err ? ' (' + (err.message || err) + ')' : '') : t('bd_download');
     // The check mark is only feedback: back to the download icon, so it can be downloaded again.
     clearTimeout(btn.sctReset);
     if (state === 'done') btn.sctReset = setTimeout(() => setRowState(f, ''), 2500);
@@ -185,7 +185,7 @@ function startBulkDownload(list, courseId, settings) {
       console.warn('Canvas Go:', e);
       // Fetching the blob failed (e.g. CORS on a school's file server): just open the link (not with notes).
       if (f.url && !notes) { location.assign(f.url); setRowState(f, 'done'); }
-      else setRowState(f, 'error');
+      else setRowState(f, 'error', e);
     }
   }
 
@@ -217,7 +217,7 @@ function startBulkDownload(list, courseId, settings) {
       } catch (e) {
         console.warn('Canvas Go:', e);
         failed++;
-        setRowState(f, 'error');
+        setRowState(f, 'error', e);
       }
     }
 

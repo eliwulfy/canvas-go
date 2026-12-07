@@ -84,7 +84,9 @@ export async function drawNotes(PDFLib, bytes, items) {
 // Runtime messages carry JSON in Chrome: PDF bytes travel as base64.
 export function toBase64(bytes) {
   let s = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  // Array slice, not subarray: in a Firefox content script the bytes can be a wrapped page object,
+  // and subarray then throws "Permission denied to access property constructor".
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, Array.prototype.slice.call(bytes, i, i + 0x8000));
   return btoa(s);
 }
 export function fromBase64(str) {
