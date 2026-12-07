@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/assets/logo.svg" width="80" alt=""></p>
 <h1 align="center">Canvas Go</h1>
-<p align="center">A free browser extension for students using Canvas LMS.<br>Take notes on PDFs, track your grades and download course files in one go.</p>
+<p align="center"><strong>A free extension that fixes the PDF viewer in Canvas LMS.</strong><br>Get a larger preview without the extra scrollbar, zoom smoothly, and pick up where you left off.</p>
 <p align="center">
   <img src="docs/assets/chrome-web-store.svg" width="168" height="42" alt="Chrome Web Store">
   <img src="docs/assets/firefox-add-ons.svg" width="168" height="42" alt="Firefox Add-ons">
