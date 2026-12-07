@@ -38,6 +38,7 @@ export default defineContentScript({
     input.value = scale / 2;
     const result = box.querySelector('.gn-result');
     const update = () => {
+      if (Number(input.value) > scale) input.value = scale;   // a target above the maximum is never reachable
       const r = neededAverage(groups, course.apply_assignment_group_weights, Number(input.value) / scale);
       result.textContent = !r ? t('gn_none')
         : r.need <= 0 ? t('gn_safe', [r.left])

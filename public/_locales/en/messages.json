@@ -292,9 +292,9 @@
   "feat_gradeNeeded_desc": { "message": "On a course's grades page: the average you need on the ungraded assignments to reach a chosen total (uses the grade scale of the grade chart)." },
   "gn_title": { "message": "What do I need?" },
   "gn_target": { "message": "Target total:" },
-  "gn_need": { "message": "Average needed on the $1 ungraded assignments: $2" },
-  "gn_safe": { "message": "You reach this even with 0 on the $1 ungraded assignments." },
-  "gn_impossible": { "message": "Not reachable: you would need $2 on average on the $1 ungraded assignments." },
+  "gn_need": { "message": "Average needed on the ungraded assignments ($1): $2" },
+  "gn_safe": { "message": "You reach this even with 0 on the ungraded assignments ($1)." },
+  "gn_impossible": { "message": "Not reachable: you would need $2 on average on the ungraded assignments ($1)." },
   "gn_none": { "message": "No ungraded assignments left in Canvas." },
   "gn_note": { "message": "Only counts assignments in Canvas (exams graded elsewhere are not included); drop rules are ignored." },
 
