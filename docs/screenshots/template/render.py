@@ -30,12 +30,12 @@ SHOTS = {
     "05-dashboard": dict(img="dashboard.png", title="Grades and to-dos at a glance",
                          sub="Your grade on every course card and a clear To Do list",
                          crop="105,0,0.45", w="763", h="506",
-                         list=("More features|Copy any code block in one click|"
-                               "Jump to Dashboard, Modules or Grades with a keyboard shortcut|"
-                               "Open a course’s modules straight from the Courses menu|"
-                               "Reopen PDFs on the page where you left off|"
-                               "Search PDFs and see every match highlighted|"
-                               "Switch any feature on or off whenever you like"),
+                         list=("More features|code~Copy code in one click|"
+                               "keys~Keyboard shortcuts for Modules and Grades|"
+                               "modules~Modules straight from the Courses menu|"
+                               "zip~Download a module as one ZIP|"
+                               "search~Search PDFs, every match highlighted|"
+                               "toggle~Turn any feature on or off"),
                          listMore="& Many More!",
                          badges="100% free|Collects no data|Light on your browser"),
 }

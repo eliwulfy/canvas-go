@@ -50,6 +50,8 @@
   .list ul { padding: 0; }
   .list li { list-style: none; font-size: 19px; padding: 7px 0; text-wrap: pretty; border-bottom: 1px solid rgba(255, 255, 255, .12); }
   .list li:last-child { border: 0; }
+  .list li:has(.ic) { display: flex; gap: 14px; align-items: center; }
+  .list .ic { flex: none; width: 26px; height: 26px; color: #A5B4FC; }
   .list .more { margin-top: 6px; font-size: 19px; font-weight: 650; }
   .side { position: absolute; top: 200px; left: 50%; transform: translateX(-50%); display: flex; gap: 28px; }
   .side figure { position: relative; width: var(--sw, 586px); height: var(--sh, 640px); border-radius: 14px 14px 0 0; overflow: hidden;
@@ -104,7 +106,22 @@
     const [head, ...items] = q.get('list').split('|');
     const box = document.createElement('div'); box.className = 'list';
     box.innerHTML = '<h2></h2><ul></ul>'; box.querySelector('h2').textContent = head;
-    for (const t of items) box.querySelector('ul').appendChild(Object.assign(document.createElement('li'), { textContent: t }));
+    // An item may start with an icon name and "~" (icons as in the first-run welcome, tour.content.js).
+    const ICONS = {
+      code: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2"/>',
+      keys: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+      modules: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18m-12 0v11m3-5h6m-2-2 2 2-2 2"/>',
+      zip: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 3v2m0 3v2m0 3v2"/><rect x="10" y="15" width="4" height="3" rx="1"/>',
+      search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+      toggle: '<rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="16" cy="12" r="3"/>',
+    };
+    for (const t of items) {
+      const [icon, text] = t.includes('~') ? t.split('~') : [null, t];
+      const li = document.createElement('li');
+      if (ICONS[icon]) li.innerHTML = `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[icon]}</svg>`;
+      li.append(text);
+      box.querySelector('ul').appendChild(li);
+    }
     if (q.get('listMore')) {
       box.appendChild(Object.assign(document.createElement('p'), { className: 'more', textContent: q.get('listMore') }));
     }
