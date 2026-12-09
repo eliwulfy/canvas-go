@@ -7,57 +7,49 @@ and `npm run zip:firefox` (Firefox: `...-firefox.zip` + `...-sources.zip` for Mo
 Canvas Go
 
 ## Summary (max 132 characters, used in both stores)
-A PDF viewer that works in Canvas LMS, plus slide notes, dark mode, a grade chart, a To Do list and bulk downloads. Free.
+The Canvas PDF viewer, fixed: whole slides, notes, search, dark mode. Plus grade charts, ZIP downloads and a better To Do list.
 
 ## Description (EN)
-Canvas Go makes Canvas LMS nicer to study in, starting with a PDF viewer that works. In Canvas,
-slides open in a small box that shows half a slide. With Canvas Go you see the whole slide, with one
-scrollbar instead of two.
+Canvas Go fixes the parts of Canvas you use every day, starting with the PDF viewer.
 
-- PDF viewer: the whole slide, smooth zoom, arrow keys per slide, search with every match
-  highlighted, dark slides, and it remembers where you were.
-- Notes and highlights on your slides, included when you download the PDF.
-- To Do list with due dates, your own to-dos and recent announcements.
-- Grades: your current grade on every dashboard card, a chart with average, median and trend, and
-  "What do I need?": the average you need on the remaining assignments.
-- Modules: progress bar per module, a Continue button to the next unfinished item, and bulk
-  download of files (also as one ZIP).
-- Dark mode for all of Canvas, a copy button on code blocks, and keyboard shortcuts (g d, g m, g c).
+📄 See the whole slide instead of half a slide in a small box
+🔍 Zoom smoothly, search with Ctrl+F, flip slides with the arrow keys
+📌 Reopen every PDF where you left off
+✏️ Put notes and highlights on your slides and keep them in the download
+🌙 Turn all of Canvas dark, PDF slides included
+📊 See your grades in a chart and what you need to reach your target
+🎓 Show your current grade on every course card
+📦 Select files from a module and download them in one ZIP
+📈 Track your progress per module
+✅ Plan with a clearer To Do list and a weekly progress bar
+⚡ Copy code in one click, use keyboard shortcuts, and MANY more!
 
-It works on any school's Canvas, and every feature can be turned off in the Canvas Go menu in the
-Canvas sidebar. Free, no account, no ads.
+🔒 Free, no account, no tracking
+💾 Your settings and notes stay in your browser
+⚙️ Turn any feature on or off in the Canvas Go menu
 
-Your school uses its own Canvas address? Open it, click the Canvas Go icon and choose "Enable here".
-
-Privacy: Canvas Go collects nothing. It only talks to your own Canvas site with your own login, and
-keeps its settings and your notes in your browser.
-
-Canvas Go is not affiliated with or endorsed by Instructure. Canvas is a trademark of Instructure, Inc.
+Works on any school's Canvas. Not affiliated with Instructure. Canvas is a trademark of Instructure, Inc.
 
 ## Description (NL)
-Canvas Go maakt studeren in Canvas LMS aangenamer, te beginnen met een PDF-viewer die werkt. In Canvas
-openen slides in een klein vak waarin maar een halve slide past. Met Canvas Go zie je de hele slide,
-met één scrollbalk in plaats van twee.
+Canvas Go verbetert de delen van Canvas die je elke dag gebruikt, te beginnen met de PDF-viewer.
 
-- PDF-viewer: de hele slide, vloeiend zoomen, pijltjestoetsen per slide, zoeken met elke treffer
-  gemarkeerd, donkere slides, en hij onthoudt waar je was.
-- Notities en markeringen op je slides, die mee in de gedownloade PDF komen.
-- To Do-lijst met deadlines, eigen taken en recente aankondigingen.
-- Cijfers: je huidige cijfer op elke cursuskaart, een grafiek met gemiddelde, mediaan en trend, en
-  "Wat heb ik nodig?": het gemiddelde dat je nog nodig hebt op de resterende opdrachten.
-- Modules: voortgangsbalk per module, een Verder-knop naar het volgende onafgewerkte item, en
-  bestanden in bulk downloaden (ook als één ZIP).
-- Donkere modus voor heel Canvas, een kopieerknop bij codeblokken en sneltoetsen (g d, g m, g c).
+📄 Zie de hele slide in plaats van een halve slide in een klein vak
+🔍 Zoom vloeiend, zoek met Ctrl+F, blader met de pijltjestoetsen
+📌 Open elke PDF weer waar je gebleven was
+✏️ Zet notities en markeringen op je slides en houd ze in de download
+🌙 Maak heel Canvas donker, PDF-slides inbegrepen
+📊 Zie je cijfers in een grafiek en wat je nodig hebt voor je doel
+🎓 Toon je huidige cijfer op elke cursuskaart
+📦 Selecteer bestanden uit een module en download ze in één ZIP
+📈 Volg je voortgang per module
+✅ Plan met een duidelijkere To Do-lijst en een voortgangsbalk per week
+⚡ Kopieer code met één klik, gebruik sneltoetsen, en nog VEEL meer!
 
-Het werkt op de Canvas van elke school, en elke functie kan uit in het Canvas Go-menu in de zijbalk
-van Canvas. Gratis, zonder account, zonder reclame.
+🔒 Gratis, zonder account, zonder tracking
+💾 Je instellingen en notities blijven in je browser
+⚙️ Zet elke functie aan of uit in het Canvas Go-menu
 
-Gebruikt je school een eigen Canvas-adres? Open het, klik op het Canvas Go-icoon en kies "Hier inschakelen".
-
-Privacy: Canvas Go verzamelt niets. Het praat alleen met je eigen Canvas, met je eigen login, en
-bewaart instellingen en notities in je browser.
-
-Canvas Go is niet verbonden aan of goedgekeurd door Instructure. Canvas is een handelsmerk van Instructure, Inc.
+Werkt op de Canvas van elke school. Niet verbonden aan Instructure. Canvas is een handelsmerk van Instructure, Inc.
 
 ## Category
 Chrome: Productivity → Education. Firefox: Other.
