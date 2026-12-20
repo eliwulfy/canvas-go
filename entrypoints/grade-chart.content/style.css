@@ -50,6 +50,8 @@
 }
 #sct-grade-chart .gc-title { color: var(--gc-strong); font-weight: 700; font-size: 1rem; }
 #sct-grade-chart .gc-legend { color: var(--gc-muted); font-size: 12px; }
+#sct-grade-chart .gc-scale { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--gc-muted); font-size: 12px; }
+#sct-grade-chart .gc-scale select { width: auto; margin: 0; padding: 2px 4px; height: auto; font-size: 12px; color: var(--gc-text); background: var(--gc-surface); border: 1px solid var(--gc-border); border-radius: 4px; }
 #sct-grade-chart .gc-legend b { font-size: 14px; margin: 0 4px 0 12px; }
 #sct-grade-chart .gc-stats { display: flex; background: var(--gc-surface); border-bottom: 1px solid var(--gc-border); }
 #sct-grade-chart .gc-stat { flex: 1; padding: 14px 8px; text-align: center; }

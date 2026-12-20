@@ -69,7 +69,8 @@ function renderChart(table, grades, scale) {
   wrap.innerHTML =
     '<div class="gc-head"><span class="gc-title"></span><span class="gc-legend">' +
       '<b style="color:var(--gc-brand)">▬</b><span data-t="gc_you"></span>' +
-      '<b style="color:var(--gc-class)">- -</b><span data-t="gc_class"></span></span></div>' +
+      '<b style="color:var(--gc-class)">- -</b><span data-t="gc_class"></span></span>' +
+      '<label class="gc-scale"><span></span><select>' + [10, 20, 100].map((v) => `<option value="${v}">/${v}</option>`).join('') + '</select></label></div>' +
     '<div class="gc-stats">' +
       '<div class="gc-stat"><div class="gc-label" data-t="gc_average"></div><div class="gc-value" data-v="avg"></div></div>' +
       '<div class="gc-stat"><div class="gc-label" data-t="gc_median"></div><div class="gc-value" data-v="median"></div></div>' +
@@ -78,6 +79,14 @@ function renderChart(table, grades, scale) {
     '</div>' +
     '<canvas></canvas><div class="gc-tip"></div>';
   wrap.querySelector('.gc-title').textContent = t('gc_title');
+  // Same setting as "Show grades out of" in the menu; reload so "What do I need?" follows too.
+  const scaleSelect = wrap.querySelector('.gc-scale select');
+  wrap.querySelector('.gc-scale span').textContent = t('opt_gradeScale');
+  scaleSelect.value = String(scale);
+  scaleSelect.addEventListener('change', async () => {
+    await browser.storage.local.set({ gradeScale: Number(scaleSelect.value) });
+    location.reload();
+  });
   wrap.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
   const setValue = (key, text, suffix) => {
     const el = wrap.querySelector(`[data-v="${key}"]`);
