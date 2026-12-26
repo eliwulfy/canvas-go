@@ -40,6 +40,14 @@ export default defineConfig({
         absoluteSrc: resolve('node_modules/pdf-lib/dist/pdf-lib.min.js'),
         relativeDest: 'vendor/pdf-lib.min.js',
       });
+      // Licence texts of the bundled libraries must travel with the extension (WXT's npm package has none: public/licenses).
+      for (const [lib, file] of [['pdf-lib', 'LICENSE.md'], ['@pdf-lib/standard-fonts', 'LICENSE.md'], ['@pdf-lib/upng', 'LICENSE'],
+        ['pako', 'LICENSE'], ['tslib', 'LICENSE.txt'], ['fflate', 'LICENSE']]) {
+        files.push({
+          absoluteSrc: resolve('node_modules', lib, file),
+          relativeDest: `licenses/${lib.replace(/^@/, '').replace('/', '-')}.txt`,
+        });
+      }
     },
   },
 });

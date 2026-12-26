@@ -3,7 +3,7 @@
   "description": "Handy extras for Canvas LMS: better PDF viewer, quick links and more.",
   "private": true,
   "license": "GPL-3.0-only",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "module",
   "scripts": {
     "dev": "wxt",
