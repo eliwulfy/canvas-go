@@ -1,4 +1,4 @@
-"""Render the framed store shots (1280x800) and README copies (1200 px wide).
+"""Render the framed store shots (1280x800) and README copies (the same at 2x, 2560x1600).
 
 Usage: python docs/screenshots/template/render.py [name ...]   (no names: all shots)
 Needs Google Chrome (headless, own temporary profile) and Pillow.
@@ -43,16 +43,17 @@ SHOTS = {
 
 def render(name, opts):
     url = (HERE / "frame.html").as_uri() + "?" + urllib.parse.urlencode(opts)
-    out = ROOT / "store" / f"{name}.png"
-    with tempfile.TemporaryDirectory() as prof:
-        subprocess.run([CHROME, "--headless=new", f"--user-data-dir={prof}", "--hide-scrollbars",
-                        "--allow-file-access-from-files", "--force-device-scale-factor=1",
-                        "--window-size=1280,800", "--virtual-time-budget=2000",
-                        f"--screenshot={out}", url], check=True, capture_output=True)
-    img = Image.open(out)
-    assert img.size == (1280, 800), img.size
-    img.convert("RGB").save(out, optimize=True)
-    img.convert("RGB").resize((1200, 750), Image.LANCZOS).save(ROOT / "readme" / f"{name}.png", optimize=True)
+    # The stores require exactly 1280x800; the README gets twice the pixels, so it stays sharp on high-DPI screens.
+    for folder, scale in (("store", 1), ("readme", 2)):
+        out = ROOT / folder / f"{name}.png"
+        with tempfile.TemporaryDirectory() as prof:
+            subprocess.run([CHROME, "--headless=new", f"--user-data-dir={prof}", "--hide-scrollbars",
+                            "--allow-file-access-from-files", f"--force-device-scale-factor={scale}",
+                            "--window-size=1280,800", "--virtual-time-budget=2000",
+                            f"--screenshot={out}", url], check=True, capture_output=True)
+        img = Image.open(out)
+        assert img.size == (1280 * scale, 800 * scale), img.size
+        img.convert("RGB").save(out, optimize=True)
     print("ok", name)
 
 
