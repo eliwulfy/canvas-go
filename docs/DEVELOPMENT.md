@@ -1,6 +1,6 @@
 # Developing Canvas Go
 
-Current plan and progress: [plan-0.5.md](plan-0.5.md). Work in small steps, one commit per step.
+Work in small steps, one commit per step.
 
 ## Commands
 - `npm run dev`: hot-reloading build in `.output/chrome-mv3-dev` (no browser is launched). In dev
