@@ -3,11 +3,10 @@
 <p align="center"><strong>A free browser extension that makes Canvas LMS nicer to study in.</strong><br>
 A PDF viewer that works, dark mode, a grade chart, bulk downloads and more. For Chrome and Firefox.</p>
 <p align="center">
-  <!-- Chrome: replace the search link with https://chromewebstore.google.com/detail/<item id> once published. -->
-  <a href="https://chromewebstore.google.com/search/Canvas%20Go"><img src="docs/assets/chrome-web-store.svg" height="56" alt="Available in the Chrome Web Store"></a>
+  <a href="https://chromewebstore.google.com/detail/canvas-go/hgcnnjpnjengbangjmjlpjffbnoophcf"><img src="docs/assets/chrome-web-store.svg" height="56" alt="Available in the Chrome Web Store"></a>
   <a href="https://addons.mozilla.org/firefox/addon/canvas-go/"><img src="docs/assets/firefox-add-ons.svg" height="56" alt="Get the Firefox add-on"></a>
 </p>
-<p align="center"><sub>Store listings go live soon · <a href="#install">Build from source</a></sub></p>
+<p align="center"><sub>Firefox version awaiting review by Mozilla · <a href="#install">Build from source</a></sub></p>
 
 ## Features
 
@@ -49,7 +48,10 @@ Every feature can be turned off in the **Canvas Go** menu in the Canvas sidebar.
 
 ## Install
 
-Store versions are on the way. Until then, build it yourself: run `npm install` once, then build for your browser.
+- **Chrome, Edge and other Chromium browsers**: [Chrome Web Store](https://chromewebstore.google.com/detail/canvas-go/hgcnnjpnjengbangjmjlpjffbnoophcf).
+- **Firefox**: awaiting review by Mozilla, soon on [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/canvas-go/).
+
+Or build it yourself: run `npm install` once, then build for your browser.
 
 - **Chrome**: run `npm run build`. In `chrome://extensions`, turn on **Developer mode** and load `.output/chrome-mv3` with **Load unpacked**.
 - **Firefox**: run `npm run build:firefox`. In `about:debugging`, open **This Firefox** and load `.output/firefox-mv2/manifest.json` as a temporary add-on.
