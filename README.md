@@ -6,7 +6,7 @@ A PDF viewer that works, dark mode, a grade chart, bulk downloads and more. For 
   <a href="https://chromewebstore.google.com/detail/canvas-go/hgcnnjpnjengbangjmjlpjffbnoophcf"><img src="docs/assets/chrome-web-store.svg" height="56" alt="Available in the Chrome Web Store"></a>
   <a href="https://addons.mozilla.org/firefox/addon/canvas-go/"><img src="docs/assets/firefox-add-ons.svg" height="56" alt="Get the Firefox add-on"></a>
 </p>
-<p align="center"><sub>Firefox version awaiting review by Mozilla · <a href="#install">Build from source</a></sub></p>
+<p align="center"><sub><a href="#install">Build from source</a></sub></p>
 
 ## Features
 
@@ -49,7 +49,7 @@ Every feature can be turned off in the **Canvas Go** menu in the Canvas sidebar.
 ## Install
 
 - **Chrome, Edge and other Chromium browsers**: [Chrome Web Store](https://chromewebstore.google.com/detail/canvas-go/hgcnnjpnjengbangjmjlpjffbnoophcf).
-- **Firefox**: awaiting review by Mozilla, soon on [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/canvas-go/).
+- **Firefox**: [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/canvas-go/).
 
 Or build it yourself: run `npm install` once, then build for your browser.
 
